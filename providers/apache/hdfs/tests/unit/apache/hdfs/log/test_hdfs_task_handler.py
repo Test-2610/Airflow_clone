@@ -1,0 +1,378 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+from __future__ import annotations
+
+import os
+import tempfile
+from pathlib import Path
+from unittest import mock
+from unittest.mock import PropertyMock
+
+import pytest
+from hdfs import HdfsError
+
+from airflow.providers.apache.hdfs.hooks.webhdfs import WebHDFSHook
+from airflow.providers.apache.hdfs.log.hdfs_task_handler import HdfsRemoteLogIO, HdfsTaskHandler
+from airflow.providers.common.compat.sdk import timezone
+from airflow.utils.state import TaskInstanceState
+
+from tests_common.test_utils.config import conf_vars
+from tests_common.test_utils.db import clear_db_dags, clear_db_runs
+
+pytestmark = pytest.mark.db_test
+
+DEFAULT_DATE = timezone.datetime(2020, 8, 10)
+
+
+class TestHdfsRemoteLogIOFromConfig:
+    @conf_vars(
+        {
+            ("logging", "base_log_folder"): "~/airflow/logs",
+            ("logging", "remote_base_log_folder"): "hdfs://namenode/remote/log/location",
+            ("logging", "delete_local_logs"): "True",
+        }
+    )
+    def test_from_config(self) -> None:
+        subject = HdfsRemoteLogIO.from_config()
+
+        assert subject.remote_base == "/remote/log/location"
+        assert subject.base_log_folder == Path(os.path.expanduser("~/airflow/logs"))
+        assert subject.delete_local_copy is True
+
+    @conf_vars(
+        {
+            ("logging", "base_log_folder"): "/tmp/airflow/logs",
+            ("logging", "remote_base_log_folder"): "hdfs://namenode/remote/log/location",
+            ("logging", "delete_local_logs"): "False",
+            ("logging", "remote_task_handler_kwargs"): '{"delete_local_copy": true, "max_bytes": 1024}',
+        }
+    )
+    def test_from_config_applies_io_kwargs_and_filters_file_handler_kwargs(self) -> None:
+        subject = HdfsRemoteLogIO.from_config()
+
+        assert subject.delete_local_copy is True
+        assert not hasattr(subject, "max_bytes")
+
+    @conf_vars({("logging", "remote_task_handler_kwargs"): '["not", "a", "dict"]'})
+    def test_from_config_rejects_non_dict_remote_task_handler_kwargs(self) -> None:
+        with pytest.raises(ValueError, match="remote_task_handler_kwargs"):
+            HdfsRemoteLogIO.from_config()
+
+    def test_provider_registers_hdfs_scheme(self) -> None:
+        from airflow.providers_manager import ProvidersManager
+
+        manager = ProvidersManager()
+        if not hasattr(manager, "remote_logging_handler_by_scheme"):
+            pytest.skip("Airflow core does not support remote logging provider dispatch")
+
+        info = manager.remote_logging_handler_by_scheme("hdfs")
+
+        assert info is not None
+        assert info.classpath == "airflow.providers.apache.hdfs.log.hdfs_task_handler.HdfsRemoteLogIO"
+
+    @pytest.mark.parametrize(
+        "manager_classpath",
+        [
+            pytest.param("airflow.providers_manager.ProvidersManager", id="core"),
+            pytest.param(
+                "airflow.sdk.providers_manager_runtime.ProvidersManagerTaskRuntime", id="task-runtime"
+            ),
+        ],
+    )
+    @conf_vars(
+        {
+            ("logging", "remote_logging"): "True",
+            ("logging", "remote_base_log_folder"): "hdfs://namenode/remote/log/location",
+            ("logging", "remote_log_conn_id"): "webhdfs_default",
+        }
+    )
+    def test_resolve_remote_task_log_uses_provider_dispatch_not_local_settings(self, manager_classpath):
+        factory = pytest.importorskip("airflow._shared.logging.factory")
+        from airflow._shared.module_loading import import_string
+        from airflow.configuration import conf
+
+        with mock.patch.object(factory, "discover_remote_log_handler", autospec=True) as legacy_discover:
+            remote_task_log, conn_id = factory.resolve_remote_task_log(
+                conf=conf,
+                providers_manager=import_string(manager_classpath)(),
+                import_string=import_string,
+            )
+
+        assert isinstance(remote_task_log, HdfsRemoteLogIO)
+        assert remote_task_log.remote_base == "/remote/log/location"
+        assert conn_id == "webhdfs_default"
+        legacy_discover.assert_not_called()
+
+
+@pytest.fixture
+def hdfs_hook():
+    hook = mock.create_autospec(WebHDFSHook, instance=True)
+    with mock.patch.object(HdfsRemoteLogIO, "hook", new=hook):
+        yield hook
+
+
+class TestHdfsTaskHandler:
+    @pytest.fixture(autouse=True)
+    def ti(self, create_task_instance, create_log_template):
+        create_log_template("{try_number}.log")
+        ti = create_task_instance(
+            dag_id="dag_for_testing_hdfs_task_handler",
+            task_id="task_for_testing_hdfs_log_handler",
+            logical_date=DEFAULT_DATE,
+            start_date=DEFAULT_DATE,
+            dagrun_state=TaskInstanceState.RUNNING,
+            state=TaskInstanceState.RUNNING,
+        )
+        ti.try_number = 1
+        ti.hostname = "localhost"
+        ti.raw = False
+        yield ti
+        clear_db_runs()
+        clear_db_dags()
+
+    def setup_method(self):
+        self.hdfs_log_folder = "hdfs://namenode/remote/log/location"
+        self.remote_log_location = "remote/log/location/1.log"
+        self.local_log_location = str(Path(tempfile.gettempdir()) / "local/log/location")
+        self.hdfs_task_handler = HdfsTaskHandler(
+            base_log_folder=self.local_log_location,
+            hdfs_log_folder=self.hdfs_log_folder,
+            delete_local_copy=True,
+        )
+
+    def test_hook(self) -> None:
+        assert isinstance(self.hdfs_task_handler.io.hook, WebHDFSHook)
+
+    def test_set_context_raw(self, ti) -> None:
+        ti.raw = True
+        mock_open = mock.mock_open()
+        with mock.patch("airflow.providers.apache.hdfs.log.hdfs_task_handler.open", mock_open):
+            self.hdfs_task_handler.set_context(ti)
+
+        assert self.hdfs_task_handler.upload_on_close is False
+        mock_open.assert_not_called()
+
+    def test_set_context_not_raw(self, ti) -> None:
+        mock_open = mock.mock_open()
+        with mock.patch("airflow.providers.apache.hdfs.log.hdfs_task_handler.open", mock_open):
+            self.hdfs_task_handler.io.upload = mock.MagicMock()
+            self.hdfs_task_handler.set_context(ti)
+
+        assert self.hdfs_task_handler.upload_on_close is True
+        mock_open.assert_called_once_with(self.hdfs_task_handler.handler.baseFilename, "w")
+        mock_open().write.assert_not_called()
+
+    @mock.patch(
+        "airflow.providers.apache.hdfs.log.hdfs_task_handler.HdfsRemoteLogIO.hook", new_callable=PropertyMock
+    )
+    def test_hdfs_read(self, mock_hook) -> None:
+        expected_file_path = os.path.join(self.hdfs_task_handler.io.remote_base, "1.log")
+        mock_hook.return_value.get_conn.return_value.list.return_value = [("1.log", {"type": "FILE"})]
+        mock_hook.return_value.read_file.return_value = b"mock_content"
+        dummy_ti = "dummy_ti"
+        messages, logs = self.hdfs_task_handler.io.read("1.log", dummy_ti)
+        mock_hook.return_value.get_conn.return_value.list.assert_called_once_with(
+            self.hdfs_task_handler.io.remote_base, status=True
+        )
+        mock_hook.return_value.read_file.assert_called_once_with(expected_file_path)
+        assert messages == [expected_file_path]
+        assert logs == ["mock_content"]
+
+    @mock.patch(
+        "airflow.providers.apache.hdfs.log.hdfs_task_handler.HdfsRemoteLogIO.hook", new_callable=PropertyMock
+    )
+    def test_hdfs_read_not_exists(self, mock_hook) -> None:
+        mock_hook.return_value.get_conn.return_value.list.return_value = [("10.log", {"type": "FILE"})]
+        dummy_ti = "dummy_ti"
+        messages, logs = self.hdfs_task_handler.io.read("1.log", dummy_ti)
+        mock_hook.return_value.read_file.assert_not_called()
+        assert messages == [f"No logs found on hdfs for ti={dummy_ti}"]
+        assert logs == []
+
+    @mock.patch.object(HdfsRemoteLogIO, "hook", new_callable=PropertyMock)
+    def test_hdfs_read_of_a_directory_reads_the_files_in_its_subdirectories(self, mock_hook) -> None:
+        # An asset watcher's directory on one triggerer: the older parts of its log are in "rotated".
+        job_dir = os.path.join(self.hdfs_task_handler.io.remote_base, "triggers", "w")
+        listing = {
+            job_dir: [("trigger.log", {"type": "FILE"}), ("rotated", {"type": "DIRECTORY"})],
+            os.path.join(job_dir, "rotated"): [("trigger.000001.log", {"type": "FILE"})],
+        }
+        stored = {"trigger.000001.log": b"older", "trigger.log": b"newest"}
+        mock_hook.return_value.check_for_path.side_effect = lambda path: path in listing
+        mock_hook.return_value.get_conn.return_value.list.side_effect = lambda path, status: listing[path]
+        mock_hook.return_value.read_file.side_effect = lambda path: stored[os.path.basename(path)]
+
+        messages, logs = self.hdfs_task_handler.io.read("triggers/w/", "dummy_ti")
+
+        assert messages == [
+            os.path.join(job_dir, "rotated", "trigger.000001.log"),
+            os.path.join(job_dir, "trigger.log"),
+        ]
+        assert logs == ["older", "newest"]
+
+    def test_hdfs_read_includes_the_trigger_logs_stored_beside_the_task_log(self, hdfs_hook) -> None:
+        stored = {"1.log": b"task", "1.log.trigger.4.log": b"trigger on job 4", "10.log": b"another try"}
+        hdfs_hook.get_conn.return_value.list.return_value = [
+            (name, {"type": "FILE"}) for name in reversed(stored)
+        ]
+        hdfs_hook.read_file.side_effect = lambda path: stored[os.path.basename(path)]
+
+        messages, logs = self.hdfs_task_handler.io.read("1.log", "dummy_ti")
+
+        remote_base = self.hdfs_task_handler.io.remote_base
+        assert messages == [
+            os.path.join(remote_base, "1.log"),
+            os.path.join(remote_base, "1.log.trigger.4.log"),
+        ]
+        assert logs == ["task", "trigger on job 4"]
+
+    def test_hdfs_read_skips_a_temp_file_left_by_an_interrupted_overwrite(self, hdfs_hook) -> None:
+        stored = {"1.log": b"task", "1.log.temp-1796501141636844": b"partial copy of task"}
+        hdfs_hook.get_conn.return_value.list.return_value = [(name, {"type": "FILE"}) for name in stored]
+        hdfs_hook.read_file.side_effect = lambda path: stored[os.path.basename(path)]
+
+        messages, logs = self.hdfs_task_handler.io.read("1.log", "dummy_ti")
+
+        assert messages == [os.path.join(self.hdfs_task_handler.io.remote_base, "1.log")]
+        assert logs == ["task"]
+
+    def test_hdfs_read_when_the_directory_does_not_exist(self, hdfs_hook) -> None:
+        hdfs_hook.get_conn.return_value.list.side_effect = HdfsError(
+            "File does not exist", exception="FileNotFoundException"
+        )
+        hdfs_hook.check_for_path.return_value = False
+
+        messages, logs = self.hdfs_task_handler.io.read("1.log", "dummy_ti")
+
+        hdfs_hook.read_file.assert_not_called()
+        assert messages == ["No logs found on hdfs for ti=dummy_ti"]
+        assert logs == []
+
+    @pytest.mark.parametrize(
+        ("file_exists", "expected_logs", "no_logs"),
+        [(True, ["task"], []), (False, [], ["No logs found on hdfs for ti=dummy_ti"])],
+    )
+    def test_hdfs_read_when_an_existing_directory_cannot_be_listed(
+        self, hdfs_hook, file_exists, expected_logs, no_logs
+    ):
+        # Such as a permission denied, or a standby namenode: the task log is still read by its exact name.
+        file_path = os.path.join(self.hdfs_task_handler.io.remote_base, "1.log")
+        hdfs_hook.get_conn.return_value.list.side_effect = HdfsError(
+            "Permission denied", exception="AccessControlException"
+        )
+        hdfs_hook.check_for_path.return_value = file_exists
+        hdfs_hook.read_file.return_value = b"task"
+
+        messages, logs = self.hdfs_task_handler.io.read("1.log", "dummy_ti")
+
+        # No more requests than when listing works: only the exact name is looked for.
+        hdfs_hook.check_for_path.assert_called_once_with(file_path)
+        directory = os.path.dirname(file_path)
+        found = [file_path] if file_exists else []
+        assert messages == [f"Could not list HDFS directory {directory}: Permission denied", *found, *no_logs]
+        assert logs == expected_logs
+
+    @mock.patch.object(HdfsRemoteLogIO, "hook", new_callable=PropertyMock)
+    def test_hdfs_read_of_a_directory_that_does_not_exist_finds_no_logs(self, mock_hook) -> None:
+        mock_hook.return_value.check_for_path.return_value = False
+        mock_hook.return_value.get_conn.return_value.list.side_effect = HdfsError("File does not exist")
+
+        messages, logs = self.hdfs_task_handler.io.read("triggers/w/", "dummy_ti")
+
+        assert messages == ["No logs found on hdfs for ti=dummy_ti"]
+        assert logs == []
+
+    @mock.patch("shutil.rmtree")
+    def test_upload_absolute_path(self, mock_rmtree, ti) -> None:
+        base_path = Path(self.local_log_location)
+        base_path.mkdir(parents=True, exist_ok=True)
+        test_file = base_path / "test.log"
+        test_file.write_text("log content")
+        absolute_path = str(test_file.resolve())
+        relative_path = test_file.relative_to(base_path)
+        expected_remote_loc = os.path.join(self.hdfs_task_handler.io.remote_base, str(relative_path))
+
+        self.hdfs_task_handler.io.hook = mock.MagicMock(spec=WebHDFSHook)
+        self.hdfs_task_handler.io.hook.load_file = mock.MagicMock()
+        self.hdfs_task_handler.io.upload(absolute_path, ti)
+        self.hdfs_task_handler.io.hook.load_file.assert_called_once_with(test_file, expected_remote_loc)
+        mock_rmtree.assert_called_once_with(os.path.dirname(str(test_file)))
+
+    @mock.patch("shutil.rmtree")
+    def test_upload_relative_path(self, mock_rmtree, ti) -> None:
+        base_path = Path(self.local_log_location)
+        base_path.mkdir(parents=True, exist_ok=True)
+        test_file = base_path / "relative.log"
+        test_file.write_text("relative log content")
+        relative_path = "relative.log"
+        expected_remote_loc = os.path.join(self.hdfs_task_handler.io.remote_base, relative_path)
+        self.hdfs_task_handler.io.hook = mock.MagicMock(spec=WebHDFSHook)
+        self.hdfs_task_handler.io.hook.load_file = mock.MagicMock()
+        self.hdfs_task_handler.io.upload(relative_path, ti)
+        self.hdfs_task_handler.io.hook.load_file.assert_called_once_with(test_file, expected_remote_loc)
+        mock_rmtree.assert_called_once_with(os.path.dirname(str(test_file)))
+
+    def test_close_uploads_once(self, ti) -> None:
+        self.hdfs_task_handler.set_context(ti)
+        self.hdfs_task_handler.io.upload = mock.MagicMock()
+        self.hdfs_task_handler.close()
+        self.hdfs_task_handler.io.upload.assert_called_once_with(self.hdfs_task_handler.log_relative_path, ti)
+
+        self.hdfs_task_handler.io.upload.reset_mock()
+        self.hdfs_task_handler.close()
+        self.hdfs_task_handler.io.upload.assert_not_called()
+
+    def test_read_remote_logs_found(self, ti) -> None:
+        self.hdfs_task_handler._render_filename = lambda ti, try_number: "dummy.log"
+        self.hdfs_task_handler.io.read = mock.MagicMock(return_value=([], ["dummy log"]))
+        messages, logs = self.hdfs_task_handler._read_remote_logs(ti, try_number=1)
+        assert messages == []
+        assert logs == ["dummy log"]
+
+    def test_read_remote_logs_not_found(self, ti) -> None:
+        self.hdfs_task_handler._render_filename = lambda ti, try_number: "dummy.log"
+        self.hdfs_task_handler.io.read = mock.MagicMock(
+            return_value=([f"No logs found on hdfs for ti={ti}"], [])
+        )
+        messages, logs = self.hdfs_task_handler._read_remote_logs(ti, try_number=1)
+        assert [f"No logs found on hdfs for ti={ti}"]
+        assert logs == []
+
+    @pytest.mark.parametrize(
+        ("delete_local_copy", "expected_existence_of_local_copy"),
+        [(True, False), (False, True)],
+    )
+    def test_close_with_delete_local_logs_conf(
+        self, ti, tmp_path_factory, delete_local_copy, expected_existence_of_local_copy
+    ):
+        local_log_dir = tmp_path_factory.mktemp("local-hdfs-log-location")
+        local_log_file = local_log_dir / "1.log"
+        local_log_file.write_text("test")
+        with conf_vars({("logging", "delete_local_logs"): str(delete_local_copy)}):
+            handler = HdfsTaskHandler(
+                base_log_folder=str(local_log_dir),
+                hdfs_log_folder=self.hdfs_log_folder,
+                delete_local_copy=delete_local_copy,
+            )
+        handler.log.info("test")
+        handler.local_base = local_log_dir
+        with mock.patch.object(handler.io, "hook") as mock_hook:
+            mock_hook.load_file.return_value = None
+            handler.set_context(ti)
+            assert handler.upload_on_close
+            handler.close()
+        assert os.path.exists(handler.handler.baseFilename) == expected_existence_of_local_copy
