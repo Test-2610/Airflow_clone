@@ -301,26 +301,26 @@ class TestPool:
             }
         }
 
-    def test_get_pool(self):
+    def test_get_pool(self) -> None:
         self.add_pools()
         pool = Pool.get_pool(pool_name=self.pools[0].pool)
         assert pool.pool == self.pools[0].pool
 
-    def test_get_pool_non_existing(self):
+    def test_get_pool_non_existing(self) -> None:
         self.add_pools()
         assert not Pool.get_pool(pool_name="test")
 
-    def test_get_pool_bad_name(self):
+    def test_get_pool_bad_name(self) -> None:
         for name in ("", "    "):
             assert not Pool.get_pool(pool_name=name)
 
-    def test_get_pools(self):
+    def test_get_pools(self) -> None:
         self.add_pools()
         pools = sorted(Pool.get_pools(), key=lambda p: p.pool)
         assert pools[0].pool == self.pools[0].pool
         assert pools[1].pool == self.pools[1].pool
 
-    def test_default_team_pool_name(self):
+    def test_default_team_pool_name(self) -> None:
         assert Pool.get_default_team_pool_name("team_a") == "default_pool_team_a"
 
     def test_create_pool(self, session):
@@ -349,11 +349,11 @@ class TestPool:
         assert pool.pool == self.pools[-1].pool
         assert session.scalar(select(func.count()).select_from(Pool)) == self.TOTAL_POOL_COUNT - 1
 
-    def test_delete_pool_non_existing(self):
+    def test_delete_pool_non_existing(self) -> None:
         with pytest.raises(PoolNotFound, match="^Pool 'test' doesn't exist$"):
             Pool.delete_pool(name="test")
 
-    def test_delete_default_pool_not_allowed(self):
+    def test_delete_default_pool_not_allowed(self) -> None:
         with pytest.raises(AirflowException, match="^default_pool cannot be deleted$"):
             Pool.delete_pool(Pool.DEFAULT_POOL_NAME)
 

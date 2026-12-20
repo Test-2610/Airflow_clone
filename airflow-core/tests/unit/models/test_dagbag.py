@@ -75,7 +75,7 @@ class TestDBDagBag:
         self.db_dag_bag = DBDagBag()
         self.session = MagicMock()
 
-    def test__read_dag_stores_and_returns_dag(self):
+    def test__read_dag_stores_and_returns_dag(self) -> None:
         """It should store the SerializedDAG with its hash, and return it."""
         mock_dag = MagicMock(spec=SerializedDAG)
         mock_serdag = MagicMock(spec=SerializedDagModel)
@@ -90,7 +90,7 @@ class TestDBDagBag:
         assert (entry.dag, entry.dag_hash) == (mock_dag, "hash1")
         assert mock_serdag.load_op_links is True
 
-    def test__read_dag_returns_none_when_no_dag(self):
+    def test__read_dag_returns_none_when_no_dag(self) -> None:
         """It should return None and not modify _dags when no DAG is present."""
         mock_serdag = MagicMock(spec=SerializedDagModel)
         mock_serdag.dag = None
@@ -101,7 +101,7 @@ class TestDBDagBag:
         assert result is None
         assert "v1" not in self.db_dag_bag._dags
 
-    def test_get_dag_fetches_from_db_on_miss(self):
+    def test_get_dag_fetches_from_db_on_miss(self) -> None:
         """It should query the DB and cache the result (with its hash) when not in cache."""
         mock_dag = MagicMock(spec=SerializedDAG)
         mock_serdag = MagicMock(spec=SerializedDagModel)
@@ -119,7 +119,7 @@ class TestDBDagBag:
         entry = self.db_dag_bag._dags["v1"]
         assert (entry.dag, entry.dag_hash) == (mock_dag, "hash1")
 
-    def test_get_dag_serves_within_revalidation_window_without_query(self):
+    def test_get_dag_serves_within_revalidation_window_without_query(self) -> None:
         """A recently validated entry is served straight from cache with no DB query at all."""
         mock_dag = MagicMock(spec=SerializedDAG)
         # Just-validated entry, well within the (default 30s) revalidation window.
@@ -131,7 +131,7 @@ class TestDBDagBag:
         self.session.scalar.assert_not_called()  # no revalidation query inside the window
         self.session.get.assert_not_called()
 
-    def test_get_dag_serves_stale_within_window_even_if_db_changed(self):
+    def test_get_dag_serves_stale_within_window_even_if_db_changed(self) -> None:
         """Inside the window the cached copy is served even if the DB has since changed.
 
         This is the intended throttle tradeoff: staleness is bounded by the window, not zero.
@@ -147,7 +147,7 @@ class TestDBDagBag:
         self.session.scalar.assert_not_called()
         self.session.get.assert_not_called()
 
-    def test_get_dag_revalidates_after_window_and_serves_when_hash_matches(self):
+    def test_get_dag_revalidates_after_window_and_serves_when_hash_matches(self) -> None:
         """Past the window, a hit is revalidated by hash and served (window restarted)."""
         mock_dag = MagicMock(spec=SerializedDAG)
         # last_validated=0.0 is far in the past, so the entry is revalidated.
@@ -163,7 +163,7 @@ class TestDBDagBag:
         # The window is restarted so the next hit can skip the query.
         assert self.db_dag_bag._dags["v1"].last_validated > 0.0
 
-    def test_get_dag_reloads_when_version_updated_in_place(self):
+    def test_get_dag_reloads_when_version_updated_in_place(self) -> None:
         """A version updated in place (same id, new hash) must be reloaded, not served stale."""
         stale_dag = MagicMock(spec=SerializedDAG)
         fresh_dag = MagicMock(spec=SerializedDAG)
@@ -186,7 +186,7 @@ class TestDBDagBag:
         entry = self.db_dag_bag._dags["v1"]
         assert (entry.dag, entry.dag_hash) == (fresh_dag, "new_hash")
 
-    def test_get_dag_reloads_when_cached_version_deleted(self):
+    def test_get_dag_reloads_when_cached_version_deleted(self) -> None:
         """A cached entry whose serialized row no longer exists must not be served."""
         stale_dag = MagicMock(spec=SerializedDAG)
         self.db_dag_bag._dags["v1"] = _CacheEntry(stale_dag, "old_hash", 0.0)
@@ -198,7 +198,7 @@ class TestDBDagBag:
         assert result is None
         assert "v1" not in self.db_dag_bag._dags
 
-    def test_get_dag_returns_none_when_not_found(self):
+    def test_get_dag_returns_none_when_not_found(self) -> None:
         """It should return None if version_id not found in DB."""
         self.session.get.return_value = None
 
@@ -315,7 +315,7 @@ class TestDBDagBagCache:
         if expected_maxsize is not None:
             assert dag_bag._dags.maxsize == expected_maxsize
 
-    def test_clear_cache_with_caching(self):
+    def test_clear_cache_with_caching(self) -> None:
         """Test clear_cache() with caching enabled."""
         dag_bag = _stub_dag_bag(cache_size=10, cache_ttl=60)
 
@@ -344,7 +344,7 @@ class TestDBDagBagCache:
         ]
         assert not missing
 
-    def test_api_server_reports_under_its_own_namespace(self):
+    def test_api_server_reports_under_its_own_namespace(self) -> None:
         from airflow.api_fastapi.common.dagbag import create_dag_bag
 
         assert create_dag_bag()._stats_prefix == "api_server.dag_bag"
@@ -404,12 +404,12 @@ class TestDBDagBagCache:
             with pytest.raises(ValueError, match=re.escape(expected_message)):
                 _create_scheduler_dag_bag()
 
-    def test_cached_bag_requires_non_empty_stats_prefix(self):
+    def test_cached_bag_requires_non_empty_stats_prefix(self) -> None:
         """A cache with no namespace to report under must fail at wiring time, not mid-request."""
         with pytest.raises(ValueError, match="requires a stats_prefix"):
             CachedDBDagBag(cache_size=10, cache_ttl=60, stats_prefix="")
 
-    def test_plain_bag_emits_no_metrics(self):
+    def test_plain_bag_emits_no_metrics(self) -> None:
         """The unbounded base implementation does not report component cache metrics."""
         dag_bag = DBDagBag()
         mock_serdag = MagicMock()
@@ -423,7 +423,7 @@ class TestDBDagBagCache:
         mock_stats.incr.assert_not_called()
         mock_stats.gauge.assert_not_called()
 
-    def test_clear_cache_without_caching(self):
+    def test_clear_cache_without_caching(self) -> None:
         """Test clear_cache() without caching enabled."""
         dag_bag = DBDagBag()
 
@@ -435,7 +435,7 @@ class TestDBDagBagCache:
         assert count == 1
         assert len(dag_bag._dags) == 0
 
-    def test_ttl_cache_expiry(self):
+    def test_ttl_cache_expiry(self) -> None:
         """Test that cached DAGs expire after TTL."""
         # TTLCache defaults to time.monotonic which time_machine cannot control.
         # Use time.time as the timer so time_machine can advance it.
@@ -450,7 +450,7 @@ class TestDBDagBagCache:
         with time_machine.travel("2025-01-01 00:00:02", tick=False):
             assert dag_bag._dags.get("test_version_id") is None
 
-    def test_lru_eviction(self):
+    def test_lru_eviction(self) -> None:
         """Test that LRU eviction works when cache is full."""
         dag_bag = _stub_dag_bag(cache_size=2)
 
@@ -493,7 +493,7 @@ class TestDBDagBagCache:
 
         assert not errors
 
-    def test_read_dag_stores_in_bounded_cache(self):
+    def test_read_dag_stores_in_bounded_cache(self) -> None:
         """Test that _read_dag stores DAG in bounded cache when cache_size > 0."""
         dag_bag = _stub_dag_bag(cache_size=10, cache_ttl=60)
 
@@ -506,7 +506,7 @@ class TestDBDagBagCache:
         assert result == mock_sdm.dag
         assert "test_version" in dag_bag._dags
 
-    def test_read_dag_stores_in_unbounded_dict(self):
+    def test_read_dag_stores_in_unbounded_dict(self) -> None:
         """Test that _read_dag stores DAG in unbounded dict when no cache_size."""
         dag_bag = DBDagBag()
 
@@ -519,7 +519,7 @@ class TestDBDagBagCache:
         assert result == mock_sdm.dag
         assert "test_version" in dag_bag._dags
 
-    def test_iter_all_latest_version_dags_does_not_cache(self):
+    def test_iter_all_latest_version_dags_does_not_cache(self) -> None:
         """Test that iter_all_latest_version_dags does not cache to prevent thrashing."""
         dag_bag = _stub_dag_bag(cache_size=10, cache_ttl=60)
 

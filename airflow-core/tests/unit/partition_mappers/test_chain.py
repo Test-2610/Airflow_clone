@@ -41,7 +41,7 @@ class _InvalidIterableMapper(PartitionMapper):
 
 
 class TestChainMapper:
-    def test_to_downstream(self):
+    def test_to_downstream(self) -> None:
         sm = ChainMapper(StartOfHourMapper(), StartOfDayMapper(input_format="%Y-%m-%dT%H"))
         assert sm.to_downstream("2024-01-15T10:30:00") == "2024-01-15"
 
@@ -61,17 +61,17 @@ class TestChainMapper:
     def test_to_partition_date_delegates_to_last_mapper(self, chain, downstream_key, expected):
         assert chain.to_partition_date(downstream_key) == expected
 
-    def test_to_downstream_invalid_non_iterable_return(self):
+    def test_to_downstream_invalid_non_iterable_return(self) -> None:
         sm = ChainMapper(IdentityMapper(), _InvalidReturnMapper())
         with pytest.raises(TypeError, match="must return a string or iterable of strings"):
             sm.to_downstream("key")
 
-    def test_to_downstream_invalid_iterable_contents(self):
+    def test_to_downstream_invalid_iterable_contents(self) -> None:
         sm = ChainMapper(IdentityMapper(), _InvalidIterableMapper())
         with pytest.raises(TypeError, match="must return an iterable of strings"):
             sm.to_downstream("key")
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         sm = ChainMapper(StartOfHourMapper(), StartOfDayMapper(input_format="%Y-%m-%dT%H"))
         result = sm.serialize()
         assert result == {
@@ -81,7 +81,7 @@ class TestChainMapper:
             ],
         }
 
-    def test_deserialize(self):
+    def test_deserialize(self) -> None:
         sm = ChainMapper(StartOfHourMapper(), StartOfDayMapper(input_format="%Y-%m-%dT%H"))
         serialized = sm.serialize()
         restored = ChainMapper.deserialize(serialized)
@@ -89,7 +89,7 @@ class TestChainMapper:
         assert len(restored.mappers) == 2
         assert restored.to_downstream("2024-01-15T10:30:00") == "2024-01-15"
 
-    def test_max_downstream_keys_encode_decode_roundtrip(self):
+    def test_max_downstream_keys_encode_decode_roundtrip(self) -> None:
         """max_downstream_keys=5 survives encode_partition_mapper → decode_partition_mapper."""
         mapper = ChainMapper(
             StartOfHourMapper(), StartOfDayMapper(input_format="%Y-%m-%dT%H"), max_downstream_keys=5
@@ -97,7 +97,7 @@ class TestChainMapper:
         restored = decode_partition_mapper(encode_partition_mapper(mapper))
         assert restored.max_downstream_keys == 5
 
-    def test_max_downstream_keys_absent_from_default_encoded_payload(self):
+    def test_max_downstream_keys_absent_from_default_encoded_payload(self) -> None:
         """max_downstream_keys must NOT appear in the encoded payload when not set (zero-bloat contract)."""
         mapper = ChainMapper(StartOfHourMapper(), StartOfDayMapper(input_format="%Y-%m-%dT%H"))
         encoded_var = encode_partition_mapper(mapper)[Encoding.VAR]

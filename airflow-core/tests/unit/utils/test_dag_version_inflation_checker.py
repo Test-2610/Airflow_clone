@@ -38,7 +38,7 @@ class TestRuntimeVaryingValueAnalyzer:
         self.from_imports = {}
         self.analyzer = RuntimeVaryingValueAnalyzer(self.varying_vars, self.imports, self.from_imports)
 
-    def test_is_runtime_varying_attribute_call__detects_datetime_now(self):
+    def test_is_runtime_varying_attribute_call__detects_datetime_now(self) -> None:
         """datetime.now() should be recognized as runtime-varying."""
         code = "datetime.now()"
         call_node = ast.parse(code, mode="eval").body
@@ -50,7 +50,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is True
 
-    def test_is_runtime_varying_attribute_call__ignores_static_method(self):
+    def test_is_runtime_varying_attribute_call__ignores_static_method(self) -> None:
         """Static methods like str.upper() should NOT be detected."""
         code = "str.upper('hello')"
         call_node = ast.parse(code, mode="eval").body
@@ -60,7 +60,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is False
 
-    def test_is_runtime_varying_attribute_call__handles_aliased_imports(self):
+    def test_is_runtime_varying_attribute_call__handles_aliased_imports(self) -> None:
         """
         Should detect runtime-varying calls even with import aliases.
 
@@ -75,7 +75,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is True
 
-    def test_is_runtime_varying_name_call__detects_uuid4(self):
+    def test_is_runtime_varying_name_call__detects_uuid4(self) -> None:
         """Detect uuid4() when imported as "from uuid import uuid4."""
         code = "uuid4()"
         call_node = ast.parse(code, mode="eval").body
@@ -86,7 +86,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is True
 
-    def test_is_runtime_varying_name_call__ignores_regular_function(self):
+    def test_is_runtime_varying_name_call__ignores_regular_function(self) -> None:
         code = "my_function()"
         call_node = ast.parse(code, mode="eval").body
 
@@ -95,7 +95,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is False
 
-    def test_has_varying_arguments__detects_varying_positional_arg(self):
+    def test_has_varying_arguments__detects_varying_positional_arg(self) -> None:
         """
         Detect when a positional argument is runtime-varying.
 
@@ -109,7 +109,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is True
 
-    def test_has_varying_arguments__detects_varying_keyword_arg(self):
+    def test_has_varying_arguments__detects_varying_keyword_arg(self) -> None:
         """
         Detect when a keyword argument is runtime-varying.
 
@@ -123,7 +123,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is True
 
-    def test_has_varying_arguments__returns_false_for_static_args(self):
+    def test_has_varying_arguments__returns_false_for_static_args(self) -> None:
         """
         Static arguments should return False.
 
@@ -136,7 +136,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is False
 
-    def test_is_runtime_varying_call__true_when_function_itself_varies(self):
+    def test_is_runtime_varying_call__true_when_function_itself_varies(self) -> None:
         """
         Return True when the function call itself is runtime-varying.
 
@@ -150,7 +150,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is True
 
-    def test_is_runtime_varying_call__true_when_argument_varies(self):
+    def test_is_runtime_varying_call__true_when_argument_varies(self) -> None:
         """
         Return True when arguments contain runtime-varying values.
 
@@ -164,7 +164,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is True
 
-    def test_is_runtime_varying_call__false_when_completely_static(self):
+    def test_is_runtime_varying_call__false_when_completely_static(self) -> None:
         """Return False when both function and arguments are static."""
         code = 'print("hello")'
         call_node = ast.parse(code, mode="eval").body
@@ -173,7 +173,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result is False
 
-    def test_get_varying_source__detects_direct_call(self):
+    def test_get_varying_source__detects_direct_call(self) -> None:
         """Detect direct runtime-varying function calls."""
         code = "datetime.now()"
         node = ast.parse(code, mode="eval").body
@@ -183,7 +183,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result == "datetime.now()"
 
-    def test_get_varying_source__detects_variable_reference(self):
+    def test_get_varying_source__detects_variable_reference(self) -> None:
         """
         Detect when a variable holds a runtime-varying value.
 
@@ -197,7 +197,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result == "datetime.now()"
 
-    def test_get_varying_source__detects_in_fstring(self):
+    def test_get_varying_source__detects_in_fstring(self) -> None:
         """
         Detect runtime-varying values embedded in f-strings.
 
@@ -211,7 +211,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result == "datetime.now()"
 
-    def test_get_varying_source__detects_in_list(self):
+    def test_get_varying_source__detects_in_list(self) -> None:
         """
         Detect runtime-varying values inside list literals.
 
@@ -225,7 +225,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result == "datetime.now()"
 
-    def test_get_varying_source__detects_in_dict_value(self):
+    def test_get_varying_source__detects_in_dict_value(self) -> None:
         """
         Detect runtime-varying values in dictionary values.
 
@@ -239,7 +239,7 @@ class TestRuntimeVaryingValueAnalyzer:
 
         assert result == "datetime.now()"
 
-    def test_get_varying_source__detects_in_binary_operation(self):
+    def test_get_varying_source__detects_in_binary_operation(self) -> None:
         """
         Detect runtime-varying values in binary operations.
 
@@ -254,7 +254,7 @@ class TestRuntimeVaryingValueAnalyzer:
         assert result is not None
         assert "datetime.now()" in result
 
-    def test_get_varying_source__returns_none_for_static_values(self):
+    def test_get_varying_source__returns_none_for_static_values(self) -> None:
         """
         Return None for completely static values.
 
@@ -314,7 +314,7 @@ class TestDAGTaskDetector:
 
         assert result is expected
 
-    def test_is_task_constructor__true_when_inside_dag_context(self):
+    def test_is_task_constructor__true_when_inside_dag_context(self) -> None:
         """
         Any function call inside a Dag with-block is considered a task.
 
@@ -330,7 +330,7 @@ class TestDAGTaskDetector:
 
         assert result is True
 
-    def test_is_task_constructor__false_when_outside_dag_context(self):
+    def test_is_task_constructor__false_when_outside_dag_context(self) -> None:
         """Same call outside Dag context is NOT automatically a task."""
         code = "PythonOperator(task_id='my_task')"
         call_node = ast.parse(code, mode="eval").body
@@ -338,7 +338,7 @@ class TestDAGTaskDetector:
         result = self.detector.is_task_constructor(call_node)
         assert result is False
 
-    def test_is_task_constructor__true_when_dag_passed_as_argument(self):
+    def test_is_task_constructor__true_when_dag_passed_as_argument(self) -> None:
         """
         Detect task when dag= parameter references a Dag instance.
 
@@ -351,7 +351,7 @@ class TestDAGTaskDetector:
         result = self.detector.is_task_constructor(call_node)
         assert result is True
 
-    def test_is_task_constructor__true_when_dag_in_positional_args(self):
+    def test_is_task_constructor__true_when_dag_in_positional_args(self) -> None:
         """
         Detect task even when Dag is passed as positional argument.
 
@@ -364,7 +364,7 @@ class TestDAGTaskDetector:
         result = self.detector.is_task_constructor(call_node)
         assert result is True
 
-    def test_is_task_decorator__check_when_normal_decorator(self):
+    def test_is_task_decorator__check_when_normal_decorator(self) -> None:
         code = dedent(
             """
             @task(task_id='task_id')
@@ -377,7 +377,7 @@ class TestDAGTaskDetector:
         assert isinstance(call_node[0], ast.FunctionDef)
         assert self.detector.is_task_decorator(call_node[0].decorator_list[0]) is True
 
-    def test_is_task_decorator__check_when_attribute_decorator(self):
+    def test_is_task_decorator__check_when_attribute_decorator(self) -> None:
         code = dedent(
             """
             @sdk.task
@@ -390,7 +390,7 @@ class TestDAGTaskDetector:
         assert isinstance(call_node[0], ast.FunctionDef)
         assert self.detector.is_task_decorator(call_node[0].decorator_list[0]) is True
 
-    def test_enter_and_exit_dag_context(self):
+    def test_enter_and_exit_dag_context(self) -> None:
         """Properly track entering and exiting Dag with-blocks."""
         assert self.detector.is_in_dag_context is False
 
@@ -400,7 +400,7 @@ class TestDAGTaskDetector:
         self.detector.exit_dag_context()
         assert self.detector.is_in_dag_context is False
 
-    def test_register_dag_instance(self):
+    def test_register_dag_instance(self) -> None:
         """Remember variable names that hold Dag instances."""
         assert "my_dag" not in self.detector.dag_instances
 
@@ -416,7 +416,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         """Each test gets a fresh checker instance"""
         self.checker = AirflowRuntimeVaryingValueChecker()
 
-    def test_visit_import__tracks_simple_import(self):
+    def test_visit_import__tracks_simple_import(self) -> None:
         """Remember simple imports like 'import datetime'."""
         code = "import datetime"
         tree = ast.parse(code)
@@ -426,7 +426,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         assert "datetime" in self.checker.imports
         assert self.checker.imports["datetime"] == "datetime"
 
-    def test_visit_import__tracks_aliased_import(self):
+    def test_visit_import__tracks_aliased_import(self) -> None:
         """Remember import aliases like 'import datetime as dt'."""
         code = "import datetime as dt"
         tree = ast.parse(code)
@@ -436,7 +436,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         assert "dt" in self.checker.imports
         assert self.checker.imports["dt"] == "datetime"
 
-    def test_visit_importfrom__tracks_from_import(self):
+    def test_visit_importfrom__tracks_from_import(self) -> None:
         """Remember 'from X import Y' style imports."""
         code = "from datetime import now"
         tree = ast.parse(code)
@@ -446,7 +446,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         assert "now" in self.checker.from_imports
         assert self.checker.from_imports["now"] == ("datetime", "now")
 
-    def test_visit_importfrom__tracks_aliased_from_import(self):
+    def test_visit_importfrom__tracks_aliased_from_import(self) -> None:
         """Remember aliases in from imports."""
         code = "from datetime import now as current_time"
         tree = ast.parse(code)
@@ -456,7 +456,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         assert "current_time" in self.checker.from_imports
         assert self.checker.from_imports["current_time"] == ("datetime", "now")
 
-    def test_visit_assign__registers_dag_instance(self):
+    def test_visit_assign__registers_dag_instance(self) -> None:
         """When assigning DAG(), remember the variable name."""
         code = dedent(
             """
@@ -470,7 +470,7 @@ class TestAirflowRuntimeVaryingValueChecker:
 
         assert "my_dag" in self.checker.dag_detector.dag_instances
 
-    def test_visit_assign__tracks_varying_variable(self):
+    def test_visit_assign__tracks_varying_variable(self) -> None:
         """When assigning a runtime-varying value, track the variable."""
         code = dedent(
             """
@@ -486,7 +486,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         line, source = self.checker.varying_vars["current_time"]
         assert "datetime.now()" in source
 
-    def test_visit_assign__warns_on_dag_with_varying_value(self):
+    def test_visit_assign__warns_on_dag_with_varying_value(self) -> None:
         """Warn when Dag constructor uses runtime-varying values."""
         code = dedent(
             """
@@ -502,7 +502,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         assert len(self.checker.static_check_result.warnings) == 1
         assert any("Dag constructor" in w.message for w in self.checker.static_check_result.warnings.values())
 
-    def test_visit_call__detects_task_in_dag_context(self):
+    def test_visit_call__detects_task_in_dag_context(self) -> None:
         """Detect task creation inside Dag with block."""
         code = dedent(
             """
@@ -521,7 +521,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         assert len(self.checker.static_check_result.warnings) == 1
         assert any("PythonOperator" in w.code for w in self.checker.static_check_result.warnings.values())
 
-    def test_visit_for__warns_on_varying_range(self):
+    def test_visit_for__warns_on_varying_range(self) -> None:
         """Warn when for-loop range is runtime-varying."""
         code = dedent(
             """
@@ -549,7 +549,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         assert len(warnings) == 1
         assert any("BashTask" in w.code for w in warnings)
 
-    def test_check_and_warn__creates_warning_for_varying_arg(self):
+    def test_check_and_warn__creates_warning_for_varying_arg(self) -> None:
         """Create a warning when detecting varying positional argument."""
         code = 'DAG(f"dag_{datetime.now()}")'
         call_node = ast.parse(code, mode="eval").body
@@ -563,7 +563,7 @@ class TestAirflowRuntimeVaryingValueChecker:
         assert WarningContext.DAG_CONSTRUCTOR.value in warning.message
         assert "datetime.now()" in warning.code
 
-    def test_check_and_warn__creates_warning_for_varying_kwarg(self):
+    def test_check_and_warn__creates_warning_for_varying_kwarg(self) -> None:
         """Create a warning when detecting varying keyword argument"""
         code = "DAG(dag_id=datetime.now())"
         call_node = ast.parse(code, mode="eval").body
@@ -591,7 +591,7 @@ class TestIntegrationScenarios:
         checker.visit(tree)
         return list(checker.static_check_result.warnings.values())
 
-    def test_antipattern__dynamic_dag_id_with_timestamp(self):
+    def test_antipattern__dynamic_dag_id_with_timestamp(self) -> None:
         """ANTI-PATTERN: Using timestamps in Dag IDs."""
         code = dedent(
             """
@@ -607,7 +607,7 @@ class TestIntegrationScenarios:
         assert len(warnings) == 1
         assert any("datetime.now()" in w.code for w in warnings)
 
-    def test_define_dag_with_block(self):
+    def test_define_dag_with_block(self) -> None:
         code = dedent(
             """
             from airflow import DAG
@@ -649,7 +649,7 @@ class TestIntegrationScenarios:
         assert any("dt.now()" in w.code for w in warnings)
         assert any("default_args" in w.code for w in warnings)
 
-    def test_correct_pattern__static_dag_with_runtime_context(self):
+    def test_correct_pattern__static_dag_with_runtime_context(self) -> None:
         code = dedent(
             """
             from airflow import DAG
@@ -699,7 +699,7 @@ class TestIntegrationScenarios:
         assert any("Param(default=f'manual_run_{datetime.now().isoformat()}'" in w.code for w in warnings)
         assert any("current_timestamp" in w.code for w in warnings)
 
-    def test_dag_decorator_pattern__currently_not_detected(self):
+    def test_dag_decorator_pattern__currently_not_detected(self) -> None:
         """
         PATTERN: @dag decorator usage
         """
@@ -722,7 +722,7 @@ class TestIntegrationScenarios:
         warnings = self._check_code(code)
         assert len(warnings) == 1
 
-    def test_dag_generated_in_for_or_function_statement(self):
+    def test_dag_generated_in_for_or_function_statement(self) -> None:
         """
         There are runtime-varying case in create_dag function.
         But the function doesn't use in here so doesn't make warning
@@ -786,7 +786,7 @@ class TestIntegrationScenarios:
         warnings = self._check_code(code)
         assert len(warnings) == 4
 
-    def test_import_dag_from_sdk_module(self):
+    def test_import_dag_from_sdk_module(self) -> None:
         code = dedent(
             """
             from airflow import sdk
@@ -809,7 +809,7 @@ class TestIntegrationScenarios:
         warnings = self._check_code(code)
         assert len(warnings) == 1
 
-    def test_dag_subclass_from_another_module(self):
+    def test_dag_subclass_from_another_module(self) -> None:
         code = dedent(
             """
             from company.dags import TeamDAG
@@ -822,7 +822,7 @@ class TestIntegrationScenarios:
         warnings = self._check_code(code)
         assert len(warnings) == 1
 
-    def test_import_dag_from_aliased_sdk_module(self):
+    def test_import_dag_from_aliased_sdk_module(self) -> None:
         code = dedent(
             """
             import airflow.sdk as sdk
@@ -835,7 +835,7 @@ class TestIntegrationScenarios:
         warnings = self._check_code(code)
         assert len(warnings) == 1
 
-    def test_python_task_with_task_decorator(self):
+    def test_python_task_with_task_decorator(self) -> None:
         code = dedent(
             """
             from airflow.sdk import task, DAG
@@ -868,7 +868,7 @@ class TestIntegrationScenarios:
         warnings = self._check_code(code)
         assert len(warnings) == 1
 
-    def test_nested_non_dag_with_does_not_exit_dag_context(self):
+    def test_nested_non_dag_with_does_not_exit_dag_context(self) -> None:
         """A non-Dag with-statement nested inside a Dag with-block must not exit the Dag context."""
         code = dedent(
             """
@@ -888,7 +888,7 @@ class TestIntegrationScenarios:
         warnings = self._check_code(code)
         assert len(warnings) == 1
 
-    def test_nested_dag_named_with_does_not_exit_outer_dag_context(self):
+    def test_nested_dag_named_with_does_not_exit_outer_dag_context(self) -> None:
         """A nested with-statement whose context manager merely looks like a Dag must not exit the Dag context."""
         code = dedent(
             """
@@ -906,7 +906,7 @@ class TestIntegrationScenarios:
         warnings = self._check_code(code)
         assert len(warnings) == 1
 
-    def test_task_inside_nested_non_dag_with_is_still_flagged(self):
+    def test_task_inside_nested_non_dag_with_is_still_flagged(self) -> None:
         """A task constructed inside a nested non-Dag with-block is still in Dag context."""
         code = dedent(
             """
@@ -922,7 +922,7 @@ class TestIntegrationScenarios:
         warnings = self._check_code(code)
         assert len(warnings) == 1
 
-    def test_task_outside_dag_with_not_flagged(self):
+    def test_task_outside_dag_with_not_flagged(self) -> None:
         """Tasks genuinely outside any Dag block must not be flagged."""
         code = dedent(
             """

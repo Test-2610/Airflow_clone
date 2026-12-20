@@ -45,7 +45,7 @@ from airflow.serialization.enums import Encoding
 
 
 class TestFanOutMapper:
-    def test_week_to_seven_daily_keys(self):
+    def test_week_to_seven_daily_keys(self) -> None:
         """A weekly upstream key produces seven consecutive daily keys."""
         mapper = FanOutMapper(upstream_mapper=StartOfWeekMapper(), window=WeekWindow())
         # 2024-01-15 is a Monday, so it's already the week start under the default ISO week.
@@ -60,7 +60,7 @@ class TestFanOutMapper:
             "2024-01-21",
         ]
 
-    def test_normalises_mid_week_upstream_to_week_start(self):
+    def test_normalises_mid_week_upstream_to_week_start(self) -> None:
         """An upstream timestamp on Wednesday still yields the seven days from Monday."""
         mapper = FanOutMapper(upstream_mapper=StartOfWeekMapper(), window=WeekWindow())
         result = list(mapper.to_downstream("2024-01-17T13:42:00"))
@@ -74,26 +74,26 @@ class TestFanOutMapper:
             "2024-01-21",
         ]
 
-    def test_day_to_24_hourly_keys(self):
+    def test_day_to_24_hourly_keys(self) -> None:
         """A daily upstream key produces 24 consecutive hourly keys."""
         mapper = FanOutMapper(upstream_mapper=StartOfDayMapper(), window=DayWindow())
         result = list(mapper.to_downstream("2024-01-15T03:30:00"))
         assert result == [f"2024-01-15T{hour:02d}" for hour in range(24)]
 
-    def test_month_to_daily_keys(self):
+    def test_month_to_daily_keys(self) -> None:
         """A monthly upstream key produces one downstream key per day of the month."""
         mapper = FanOutMapper(upstream_mapper=StartOfMonthMapper(), window=MonthWindow())
         result = list(mapper.to_downstream("2024-02-10T00:00:00"))
         # February 2024 has 29 days (leap year).
         assert result == [f"2024-02-{day:02d}" for day in range(1, 30)]
 
-    def test_quarter_to_three_monthly_keys(self):
+    def test_quarter_to_three_monthly_keys(self) -> None:
         """A quarterly upstream key produces three monthly keys."""
         mapper = FanOutMapper(upstream_mapper=StartOfQuarterMapper(), window=QuarterWindow())
         result = list(mapper.to_downstream("2024-02-10T00:00:00"))
         assert result == ["2024-01", "2024-02", "2024-03"]
 
-    def test_year_to_twelve_monthly_keys(self):
+    def test_year_to_twelve_monthly_keys(self) -> None:
         """A yearly upstream key produces twelve monthly keys."""
         mapper = FanOutMapper(upstream_mapper=StartOfYearMapper(), window=YearWindow())
         result = list(mapper.to_downstream("2024-07-04T00:00:00"))
@@ -114,12 +114,12 @@ class TestFanOutMapper:
         mapper = FanOutMapper(upstream_mapper=StartOfWeekMapper(), window=window)
         assert isinstance(mapper.downstream_mapper, expected_cls)
 
-    def test_no_default_for_hour_window_requires_explicit_downstream_mapper(self):
+    def test_no_default_for_hour_window_requires_explicit_downstream_mapper(self) -> None:
         """HourWindow has no default downstream_mapper (no minute-level mapper exists)."""
         with pytest.raises(ValueError, match="HourWindow"):
             FanOutMapper(upstream_mapper=StartOfDayMapper(), window=HourWindow())
 
-    def test_explicit_downstream_mapper_overrides_default(self):
+    def test_explicit_downstream_mapper_overrides_default(self) -> None:
         """Passing downstream_mapper explicitly overrides the lookup."""
         custom_downstream = StartOfDayMapper(output_format="%Y/%m/%d")
         mapper = FanOutMapper(
@@ -138,7 +138,7 @@ class TestFanOutMapper:
             "2024/01/21",
         ]
 
-    def test_non_temporal_downstream_mapper_falls_back_to_str(self):
+    def test_non_temporal_downstream_mapper_falls_back_to_str(self) -> None:
         """A downstream_mapper without ``format`` falls back to the isoformat middle layer.
 
         Documents the contract in ``_format_with``: temporal mappers use
@@ -159,7 +159,7 @@ class TestFanOutMapper:
         # WeekWindow yields 7 naive datetimes; without ``format`` each is rendered via ``isoformat()``.
         assert result == [f"2024-01-{day:02d}T00:00:00" for day in range(15, 22)]
 
-    def test_chained_fan_out_upstream_rejected(self):
+    def test_chained_fan_out_upstream_rejected(self) -> None:
         """An upstream_mapper that itself returns multiple keys is not supported."""
         # FanOutMapper's upstream_mapper must produce a single coarse key, so
         # nesting one FanOutMapper inside another is rejected with a clear
@@ -181,7 +181,7 @@ class TestFanOutMapper:
         ):
             list(outer.to_downstream("2024-02-10T00:00:00"))
 
-    def test_serialize_roundtrip(self):
+    def test_serialize_roundtrip(self) -> None:
         """Serialize + deserialize reconstructs an equivalent mapper (explicit downstream mapper)."""
         mapper = FanOutMapper(
             upstream_mapper=StartOfWeekMapper(timezone="UTC"),
@@ -315,19 +315,19 @@ class TestFanOutMapper:
             mapper.to_downstream("2024-03-04T00:00:00")
         )
 
-    def test_max_downstream_keys_encode_decode_roundtrip(self):
+    def test_max_downstream_keys_encode_decode_roundtrip(self) -> None:
         """max_downstream_keys=5 survives encode_partition_mapper → decode_partition_mapper."""
         mapper = FanOutMapper(upstream_mapper=StartOfWeekMapper(), window=WeekWindow(), max_downstream_keys=5)
         restored = decode_partition_mapper(encode_partition_mapper(mapper))
         assert restored.max_downstream_keys == 5
 
-    def test_max_downstream_keys_absent_from_default_encoded_payload(self):
+    def test_max_downstream_keys_absent_from_default_encoded_payload(self) -> None:
         """max_downstream_keys must NOT appear in the encoded payload when not set (zero-bloat contract)."""
         mapper = FanOutMapper(upstream_mapper=StartOfWeekMapper(), window=WeekWindow())
         encoded_var = encode_partition_mapper(mapper)[Encoding.VAR]
         assert "max_downstream_keys" not in encoded_var
 
-    def test_max_downstream_keys_defaults_to_none_when_absent(self):
+    def test_max_downstream_keys_defaults_to_none_when_absent(self) -> None:
         """A payload lacking max_downstream_keys (e.g. serialized by an older Airflow) decodes to None.
 
         This is the real backward-compatibility path: the scheduler reads

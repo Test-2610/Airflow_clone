@@ -648,7 +648,7 @@ class TestTaskInstance:
         assert ti.state == State.SUCCESS
 
     @pytest.mark.usefixtures("test_pool")
-    def test_pool_slots_property(self):
+    def test_pool_slots_property(self) -> None:
         """
         test that try to create a task with pool_slots less than 1
         """
@@ -2308,7 +2308,7 @@ class TestTaskInstance:
         )
         assert not ti.is_schedulable
 
-    def test_is_schedulable_task_non_empty_operator(self):
+    def test_is_schedulable_task_non_empty_operator(self) -> None:
         dag = DAG(dag_id="test_dag")
 
         regular_task = BashOperator(task_id="regular", bash_command="echo test", dag=dag)
@@ -2351,7 +2351,7 @@ class TestTaskInstance:
         params = process_params(ti.task.dag, ti.task, dag_run.conf, suppress_exception=False)
         assert params["override"] is False
 
-    def test_set_duration(self):
+    def test_set_duration(self) -> None:
         task = EmptyOperator(task_id="op", email="test@test.test")
         ti = _create_task_instance(task=task, dag_version_id=mock.MagicMock())
         ti.start_date = datetime.datetime(2018, 10, 1, 1)
@@ -2359,7 +2359,7 @@ class TestTaskInstance:
         ti.set_duration()
         assert ti.duration == 3600
 
-    def test_set_duration_empty_dates(self):
+    def test_set_duration_empty_dates(self) -> None:
         task = EmptyOperator(task_id="op", email="test@test.test")
         ti = _create_task_instance(task=task, dag_version_id=mock.MagicMock())
         ti.set_duration()
@@ -6465,12 +6465,12 @@ class TestMakeTaskCarrier:
         ):
             yield
 
-    def test_make_task_carrier_returns_traceparent(self):
+    def test_make_task_carrier_returns_traceparent(self) -> None:
         carrier = new_task_run_carrier(new_dagrun_trace_carrier())
         assert isinstance(carrier, dict)
         assert "traceparent" in carrier
 
-    def test_make_task_carrier_child_of_parent(self):
+    def test_make_task_carrier_child_of_parent(self) -> None:
         parent_carrier = new_dagrun_trace_carrier()
         child_carrier = new_task_run_carrier(parent_carrier)
 
@@ -6484,7 +6484,7 @@ class TestMakeTaskCarrier:
         assert child_trace_id == parent_trace_id
         assert child_trace_id != 0
 
-    def test_make_task_carrier_with_none_carrier(self):
+    def test_make_task_carrier_with_none_carrier(self) -> None:
         carrier = new_task_run_carrier(None)
         assert isinstance(carrier, dict)
         assert "traceparent" in carrier

@@ -1310,7 +1310,7 @@ class TestSerializedBaseOperator:
         # leaking a lot of state)
         assert caplog.messages == ["test"]
 
-    def test_resume_execution(self):
+    def test_resume_execution(self) -> None:
         from airflow.models.trigger import TriggerFailureReason
         from airflow.sdk.exceptions import TaskDeferralTimeout
 
@@ -1322,7 +1322,7 @@ class TestSerializedBaseOperator:
                 context={},
             )
 
-    def test_deserialize_datetime_with_template_string(self):
+    def test_deserialize_datetime_with_template_string(self) -> None:
         """Test that _deserialize_datetime handles template strings correctly."""
         from airflow.providers.standard.operators.trigger_dagrun import TriggerDagRunOperator
         from airflow.serialization.serialized_objects import DagSerialization

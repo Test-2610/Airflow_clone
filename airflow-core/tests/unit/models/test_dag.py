@@ -423,13 +423,13 @@ class TestDag:
         clear_db_dags()
         clear_db_assets()
 
-    def test_dag_naive_default_args_start_date(self):
+    def test_dag_naive_default_args_start_date(self) -> None:
         dag = DAG("DAG", schedule=None, default_args={"start_date": datetime.datetime(2018, 1, 1)})
         assert dag.timezone == settings.TIMEZONE
         dag = DAG("DAG", schedule=None, start_date=datetime.datetime(2018, 1, 1))
         assert dag.timezone == settings.TIMEZONE
 
-    def test_dag_none_default_args_start_date(self):
+    def test_dag_none_default_args_start_date(self) -> None:
         """
         Tests if a start_date of None in default_args
         works.
@@ -480,7 +480,7 @@ class TestDag:
         assert jinja_env.filters["hello"] == jinja_udf
         assert jinja_env.globals["foo"] == "bar"
 
-    def test_set_jinja_env_additional_option(self):
+    def test_set_jinja_env_additional_option(self) -> None:
         dag = DAG(
             dag_id="test-dag",
             schedule=None,
@@ -492,7 +492,7 @@ class TestDag:
 
         assert jinja_env.undefined is jinja2.StrictUndefined
 
-    def test_template_undefined(self):
+    def test_template_undefined(self) -> None:
         dag = DAG("test-dag", schedule=None, template_undefined=jinja2.Undefined)
         jinja_env = dag.get_template_env()
         assert jinja_env.undefined is jinja2.Undefined
@@ -965,7 +965,7 @@ class TestDag:
             "AIRFLOW__CORE__MAX_CONSECUTIVE_FAILED_DAG_RUNS_PER_DAG": "4",
         },
     )
-    def test_existing_dag_is_paused_config(self):
+    def test_existing_dag_is_paused_config(self) -> None:
         # config should be set properly
         assert conf.getint("core", "max_consecutive_failed_dag_runs_per_dag") == 4
         # checking the default value is coming from config
@@ -1230,7 +1230,7 @@ class TestDag:
         session.execute(delete(DagModel).where(DagModel.dag_id == dag_id))
         session.close()
 
-    def test_dag_naive_default_args_start_date_with_timezone(self):
+    def test_dag_naive_default_args_start_date_with_timezone(self) -> None:
         local_tz = pendulum.timezone("Europe/Zurich")
         default_args = {"start_date": datetime.datetime(2018, 1, 1, tzinfo=local_tz)}
 
@@ -1419,7 +1419,7 @@ class TestDag:
         assert model.next_dagrun is None
         assert model.next_dagrun_create_after is None
 
-    def test_fractional_seconds(self):
+    def test_fractional_seconds(self) -> None:
         """
         Tests if fractional seconds are stored in the database
         """
@@ -1443,7 +1443,7 @@ class TestDag:
         assert start_date == run.logical_date, "dag run logical_date loses precision"
         assert start_date == run.start_date, "dag run start_date loses precision "
 
-    def test_rich_comparison_ops(self):
+    def test_rich_comparison_ops(self) -> None:
         test_dag_id = "test_rich_comparison_ops"
 
         class DAGsubclass(DAG):
@@ -1529,7 +1529,7 @@ class TestDag:
         assert dag.timetable == expected_timetable
         assert coerce_to_core_timetable(dag.timetable).description == interval_description
 
-    def test_timetable_and_description_from_asset(self):
+    def test_timetable_and_description_from_asset(self) -> None:
         uri = "test://asset"
         dag = DAG(
             "test_schedule_interval_arg", schedule=[Asset(uri=uri, group="test-group")], start_date=TEST_DATE
@@ -1750,7 +1750,7 @@ class TestDag:
         sdag = dag_maker.serialized_dag
         sdag.validate_partition_key("a" * 250)  # must not raise
 
-    def test_dag_add_task_sets_default_task_group(self):
+    def test_dag_add_task_sets_default_task_group(self) -> None:
         dag = DAG(dag_id="test_dag_add_task_sets_default_task_group", schedule=None, start_date=DEFAULT_DATE)
         task_without_task_group = EmptyOperator(task_id="task_without_group_id")
         default_task_group = TaskGroupContext.get_current(dag)
@@ -2590,7 +2590,7 @@ my_postgres_conn:
         task_instance: TI = task_instances[0]
         assert task_instance.state == ti_state_end
 
-    def test_next_dagrun_info_once(self):
+    def test_next_dagrun_info_once(self) -> None:
         dag = DAG("test_scheduler_dagrun_once", start_date=timezone.datetime(2015, 1, 1), schedule="@once")
         scheduler_dag = create_scheduler_dag(dag)
 
@@ -2696,7 +2696,7 @@ my_postgres_conn:
         assert next_info.logical_date == timezone.datetime(2020, 1, 5)
 
     @time_machine.travel(timezone.datetime(2020, 5, 4))
-    def test_next_dagrun_info_timedelta_schedule_and_catchup_true(self):
+    def test_next_dagrun_info_timedelta_schedule_and_catchup_true(self) -> None:
         """
         Test that the dag file processor creates multiple dagruns
         if a dag is scheduled with 'timedelta' and catchup=True
@@ -2773,7 +2773,7 @@ my_postgres_conn:
         assert next_info is None, "failed next_dagrun_info should return None"
         _check_logs(caplog.records, data_interval)
 
-    def test_next_dagrun_after_auto_align(self):
+    def test_next_dagrun_after_auto_align(self) -> None:
         """
         Test if the schedule will be auto aligned with the start_date
         such that if the start_date coincides with the schedule the first
@@ -2853,7 +2853,7 @@ my_postgres_conn:
         assert next_info.logical_date.hour == 10
         assert next_info.logical_date.minute == 10
 
-    def test_next_dagrun_info_on_29_feb(self):
+    def test_next_dagrun_info_on_29_feb(self) -> None:
         dag = DAG(
             "test_scheduler_dagrun_29_feb", start_date=timezone.datetime(2024, 1, 1), schedule="0 0 29 2 *"
         )
@@ -4023,7 +4023,7 @@ class TestDagModelPartitionMapperInfo:
         dm.partition_mapper_info = info
         assert dm.is_rollup_asset(name=name, uri=uri) is expected
 
-    def test_is_rollup_asset_raises_when_field_missing(self):
+    def test_is_rollup_asset_raises_when_field_missing(self) -> None:
         # ``is_rollup`` is required by the TypedDict contract; a missing field
         # signals a serialization bug that must surface, not silently default.
         dm = DagModel(dag_id="d")
@@ -4058,7 +4058,7 @@ class TestDagModelPartitionMapperInfo:
         dm.partition_mapper_info = info
         assert dm.has_rollup_mappers is expected
 
-    def test_has_rollup_mappers_raises_when_field_missing(self):
+    def test_has_rollup_mappers_raises_when_field_missing(self) -> None:
         # ``is_rollup`` is required by the TypedDict contract; a missing field
         # signals a serialization bug that must surface, not silently default.
         dm = DagModel(dag_id="d")
@@ -4644,7 +4644,7 @@ class TestTaskClearingSetupTeardownBehavior:
             ).tasks
         )
 
-    def test_get_flat_relative_ids_with_setup(self):
+    def test_get_flat_relative_ids_with_setup(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, w1, w2, w3, w4, t1 = self.make_tasks(dag, "s1, w1, w2, w3, w4, t1")
 
@@ -4688,7 +4688,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert self.cleared_downstream(w3) == {s1, w3, t1, w4}
         assert self.cleared_upstream(w3) == {s1, w1, w2, w3, t1}
 
-    def test_get_flat_relative_ids_with_setup_nested_ctx_mgr(self):
+    def test_get_flat_relative_ids_with_setup_nested_ctx_mgr(self) -> None:
         """Let's test some gnarlier cases here"""
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2 = self.make_tasks(dag, "s1, t1, s2, t2")
@@ -4699,7 +4699,7 @@ class TestTaskClearingSetupTeardownBehavior:
                     BaseOperator(task_id="w3")
         # to_do: implement tests
 
-    def test_get_flat_relative_ids_with_setup_nested_no_ctx_mgr(self):
+    def test_get_flat_relative_ids_with_setup_nested_no_ctx_mgr(self) -> None:
         """Let's test some gnarlier cases here"""
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2, w3 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2, w3")
@@ -4725,7 +4725,7 @@ class TestTaskClearingSetupTeardownBehavior:
         # t1 not included because t1 is not downstream
         assert self.cleared_downstream(w3) == {s2, w3, t2}
 
-    def test_get_flat_relative_ids_follows_teardowns(self):
+    def test_get_flat_relative_ids_follows_teardowns(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, w1, w2, t1 = self.make_tasks(dag, "s1, w1, w2, t1")
         s1 >> w1 >> [w2, t1]
@@ -4743,7 +4743,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert w1.get_flat_relative_ids(upstream=False) == {"t1", "w2", "s2"}
         assert self.cleared_downstream(w1) == {s1, w1, w2, t1, s2}
 
-    def test_get_flat_relative_ids_two_tasks_diff_setup_teardowns(self):
+    def test_get_flat_relative_ids_two_tasks_diff_setup_teardowns(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2")
         s1 >> w1 >> [w2, t1]
@@ -4758,7 +4758,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert set(w2.get_upstreams_only_setups_and_teardowns()) == {s2, t2}
         assert self.cleared_downstream(w2) == {s2, w2, t2}
 
-    def test_get_flat_relative_ids_one_task_multiple_setup_teardowns(self):
+    def test_get_flat_relative_ids_one_task_multiple_setup_teardowns(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1a, s1b, t1, s2, t2, s3, t3a, t3b, w1, w2 = self.make_tasks(
                 dag, "s1a, s1b, t1, s2, t2, s3, t3a, t3b, w1, w2"
@@ -4780,7 +4780,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert set(w2.get_upstreams_only_setups_and_teardowns()) == {s2, t2, s3, t3a, t3b}
         assert self.cleared_downstream(w2) == {s2, s3, w2, t2, t3a, t3b}
 
-    def test_get_flat_relative_ids_with_setup_and_groups(self):
+    def test_get_flat_relative_ids_with_setup_and_groups(self) -> None:
         """
         This is a dag with a setup / teardown at dag level and two task groups that have
         their own setups / teardowns.
@@ -4847,7 +4847,7 @@ class TestTaskClearingSetupTeardownBehavior:
             "g2.w2",
         }
 
-    def test_clear_upstream_not_your_setup(self):
+    def test_clear_upstream_not_your_setup(self) -> None:
         """
         When you have a work task that comes after a setup, then if you clear upstream
         the setup (and its teardown) will be cleared even though strictly speaking you don't
@@ -4863,7 +4863,7 @@ class TestTaskClearingSetupTeardownBehavior:
             # is upstream of w2) and t1 since it's the teardown for s1 even though not downstream of w1
             assert self.cleared_upstream(w2) == {s1, w2, t1}
 
-    def test_clearing_teardown_no_clear_setup(self):
+    def test_clearing_teardown_no_clear_setup(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, w1, t1 = self.make_tasks(dag, "s1, w1, t1")
             s1 >> t1
@@ -4875,7 +4875,7 @@ class TestTaskClearingSetupTeardownBehavior:
             # though, of course, clearing w1 clears them all
             assert self.cleared_downstream(w1) == {s1, w1, t1}
 
-    def test_clearing_setup_clears_teardown(self):
+    def test_clearing_setup_clears_teardown(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, w1, t1 = self.make_tasks(dag, "s1, w1, t1")
             s1 >> t1
@@ -4922,7 +4922,7 @@ class TestTaskClearingSetupTeardownBehavior:
             ).tasks
         } == expected
 
-    def test_get_flat_relative_ids_two_tasks_diff_setup_teardowns_deeper(self):
+    def test_get_flat_relative_ids_two_tasks_diff_setup_teardowns_deeper(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2, s3, w3, t3 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2, s3, w3, t3")
         s1 >> w1 >> t1
@@ -4948,7 +4948,7 @@ class TestTaskClearingSetupTeardownBehavior:
         # but, t3 is included since it's a teardown for s2
         assert self.cleared_downstream(w1) == {s1, w1, t1, s2, w2, t2, t3}
 
-    def test_clearing_behavior_multiple_setups_for_work_task(self):
+    def test_clearing_behavior_multiple_setups_for_work_task(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2, s3, w3, t3 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2, s3, w3, t3")
         s1 >> t1
@@ -4967,7 +4967,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert self.cleared_neither(s3) == {s3, t3}
         assert self.cleared_neither(s2) == {s2, t2}
 
-    def test_clearing_behavior_multiple_setups_for_work_task2(self):
+    def test_clearing_behavior_multiple_setups_for_work_task2(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1, s2, t2, w1, w2, s3, w3, t3 = self.make_tasks(dag, "s1, t1, s2, t2, w1, w2, s3, w3, t3")
         s1 >> t1
@@ -5038,7 +5038,7 @@ class TestTaskClearingSetupTeardownBehavior:
         # s2 included since upstream, and t2 included since s2 included
         assert self.cleared_upstream(t1) == {s1, t1, s2, t2, w1}
 
-    def test_clearing_behavior_just_teardown(self):
+    def test_clearing_behavior_just_teardown(self) -> None:
         with DAG(dag_id="test_dag", schedule=None, start_date=pendulum.now()) as dag:
             s1, t1 = self.make_tasks(dag, "s1, t1")
         s1 >> t1
@@ -5051,7 +5051,7 @@ class TestTaskClearingSetupTeardownBehavior:
         assert self.cleared_downstream(s1) == {s1, t1}
         assert self.cleared_neither(s1) == {s1, t1}
 
-    def test_validate_setup_teardown_trigger_rule(self):
+    def test_validate_setup_teardown_trigger_rule(self) -> None:
         with DAG(
             dag_id="direct_setup_trigger_rule", start_date=pendulum.now(), schedule=None, catchup=False
         ) as dag:

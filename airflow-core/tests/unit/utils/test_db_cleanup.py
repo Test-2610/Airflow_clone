@@ -276,7 +276,7 @@ class TestDBCleanup:
                 inspect_mock.return_value.get_table_names.return_value = [archive]
                 assert _get_archived_table_names([requested], session) == [archive]
 
-    def test_history_alias_selects_only_history_archives(self):
+    def test_history_alias_selects_only_history_archives(self) -> None:
         history_archive = f"{ARCHIVE_TABLE_PREFIX}task_instance_history__20260929"
         attempt_archives = [
             f"{ARCHIVE_TABLE_PREFIX}{name}__20261005"
@@ -722,7 +722,7 @@ class TestDBCleanup:
             assert archive_statements
             assert "Moving data from dag_run to table" in output
 
-    def test_skip_archive_keeps_latest_dag_run_per_dag(self):
+    def test_skip_archive_keeps_latest_dag_run_per_dag(self) -> None:
         base_date = pendulum.DateTime(2022, 1, 1, tzinfo=pendulum.timezone("UTC"))
         bundle_name = f"testing-{uuid4()}"
         dag_ids = [f"test-dag-{uuid4()}", f"test-dag-{uuid4()}"]
@@ -901,7 +901,7 @@ class TestDBCleanup:
 
         assert "Found 1 row in table audit.log meeting deletion criteria." in capsys.readouterr().out
 
-    def test_dag_version_cleanup_skips_versions_pinned_by_task_instance(self):
+    def test_dag_version_cleanup_skips_versions_pinned_by_task_instance(self) -> None:
         """db clean must skip dag_version rows still referenced by a task instance.
 
         ``task_instance.dag_version_id`` is ``ON DELETE RESTRICT``, so deleting a referenced
@@ -1093,7 +1093,7 @@ class TestDBCleanup:
                 "log_level": "warning",
             } in cap_structlog, cap_structlog.entries
 
-    def test_table_config_skip_if_referenced_requires_pk_column(self):
+    def test_table_config_skip_if_referenced_requires_pk_column(self) -> None:
         """A misconfigured skip_if_referenced (pk not in columns) must fail fast at construction."""
         with pytest.raises(ValueError, match="referenced_pk_column"):
             _TableConfig(
@@ -1104,7 +1104,7 @@ class TestDBCleanup:
                 # "id" intentionally omitted from extra_columns
             )
 
-    def test_table_config_rejects_both_dag_id_column_and_scope(self):
+    def test_table_config_rejects_both_dag_id_column_and_scope(self) -> None:
         """A table reaches its Dag one way or the other, so naming both ways must fail fast."""
         with pytest.raises(ValueError, match="both dag_id_column_name and"):
             _TableConfig(
@@ -1116,7 +1116,7 @@ class TestDBCleanup:
                 extra_columns=["dagrun_id"],
             )
 
-    def test_table_config_dag_id_scope_requires_fk_column(self):
+    def test_table_config_dag_id_scope_requires_fk_column(self) -> None:
         """A dag_id_scope whose fk_column is not selected must fail fast at construction."""
         with pytest.raises(ValueError, match="fk_column"):
             _TableConfig(
@@ -1126,7 +1126,7 @@ class TestDBCleanup:
                 # "dagrun_id" intentionally omitted from extra_columns
             )
 
-    def test_do_delete_checks_batch_existence_without_counting_rows(self):
+    def test_do_delete_checks_batch_existence_without_counting_rows(self) -> None:
         session = MagicMock(spec=Session)
         session.get_bind.return_value.dialect.name = "sqlite"
         session.scalars.return_value.one.return_value = False
@@ -1165,7 +1165,7 @@ class TestDBCleanup:
         reflect_tables_mock.assert_called_once_with(["dag_version"], session)
         assert session.commit.call_count == 2
 
-    def test_do_delete_directly_rolls_back_on_failure(self):
+    def test_do_delete_directly_rolls_back_on_failure(self) -> None:
         session = MagicMock(spec=Session)
         session.get_bind.return_value.dialect.name = "mysql"
         session.scalars.return_value.one.return_value = 1
@@ -1188,7 +1188,7 @@ class TestDBCleanup:
         session.rollback.assert_called_once_with()
         assert session.get_bind.call_count == 1
 
-    def test_do_delete_propagates_original_error_when_rollback_fails(self):
+    def test_do_delete_propagates_original_error_when_rollback_fails(self) -> None:
         session = MagicMock(spec=Session)
         session.get_bind.return_value.dialect.name = "mysql"
         session.scalars.return_value.one.return_value = 1
@@ -1271,7 +1271,7 @@ class TestDBCleanup:
         assert len(archived_table_names) == 0
 
     @pytest.mark.backend("mysql")
-    def test_db_clean_does_not_deadlock_on_fk_violation_mysql(self):
+    def test_db_clean_does_not_deadlock_on_fk_violation_mysql(self) -> None:
         clean_before_date = _create_pinned_dag_version_cleanup_data(
             base_date=pendulum.DateTime(2022, 1, 1, tzinfo=pendulum.timezone("UTC"))
         )
@@ -1312,7 +1312,7 @@ class TestDBCleanup:
             assert _get_dag_version_archive_table_names(session=session) == []
 
     @pytest.mark.backend("postgres")
-    def test_db_clean_failure_path_does_not_break_postgres(self):
+    def test_db_clean_failure_path_does_not_break_postgres(self) -> None:
         clean_before_date = _create_pinned_dag_version_cleanup_data(
             base_date=pendulum.DateTime(2022, 1, 1, tzinfo=pendulum.timezone("UTC"))
         )
@@ -1331,7 +1331,7 @@ class TestDBCleanup:
         with create_session() as session:
             assert _get_dag_version_archive_table_names(session=session) == []
 
-    def test_no_models_missing(self):
+    def test_no_models_missing(self) -> None:
         """
         1. Verify that for all tables in `airflow.models`, we either have them enabled in db cleanup,
         or documented in the exclusion list in this test.
@@ -1417,7 +1417,7 @@ class TestDBCleanup:
         assert set(all_models) - exclusion_list.union(config_dict) == set()
         assert exclusion_list.isdisjoint(config_dict)
 
-    def test_dag_id_column_name_matches_schema(self):
+    def test_dag_id_column_name_matches_schema(self) -> None:
         """
         Regression guard: every dag_id_column_name in config_dict must be an actual column in its
         database table, so that --dag-ids filtering never raises UndefinedColumn.
@@ -1527,7 +1527,7 @@ class TestDBCleanup:
 
         assert output == expected
 
-    def test_user_did_not_confirm(self):
+    def test_user_did_not_confirm(self) -> None:
         tables = ["table1", "table2"]
         with (
             pytest.raises(SystemExit) as cm,
@@ -1606,7 +1606,7 @@ class TestDBCleanup:
                 [("testval-1.1", "testval-1.2"), ("testval-2.1", "testval-2.2")]
             )
 
-    def test_dump_table_to_file_raises_if_format_not_supported(self):
+    def test_dump_table_to_file_raises_if_format_not_supported(self) -> None:
         with pytest.raises(AirflowException) as exc_info:
             _dump_table_to_file(
                 target_table="mytable",
@@ -2170,7 +2170,7 @@ def create_tis(base_date, num_tis, run_type=DagRunType.SCHEDULED):
 
 @pytest.mark.db_test
 class TestTaskStoreCleanup:
-    def test_expired_rows_deleted(self):
+    def test_expired_rows_deleted(self) -> None:
         cfg = config_dict["task_state_store"]
         now = pendulum.now(tz="UTC")
         past = now.subtract(days=30)
@@ -2270,7 +2270,7 @@ class TestConnectionTestRequestCleanup:
 
         clear_db_connection_tests()
 
-    def test_extra_filters_keep_in_flight_rows(self):
+    def test_extra_filters_keep_in_flight_rows(self) -> None:
         """Even past the cutoff, PENDING/QUEUED/RUNNING rows survive cleanup; SUCCESS/FAILED don't."""
 
         import uuid6
@@ -2325,16 +2325,16 @@ class TestConnectionTestRequestCleanup:
 class TestCallbackCleanupConfig:
     """The callback table is registered under the name it actually has in the schema."""
 
-    def test_callback_is_configured_under_its_current_name(self):
+    def test_callback_is_configured_under_its_current_name(self) -> None:
         # The table was renamed from callback_request to callback; a config entry naming a
         # table that does not exist is skipped with a warning, so the rows are never purged.
         assert "callback" in config_dict
         assert "callback_request" not in config_dict
 
-    def test_removed_tables_are_not_configured(self):
+    def test_removed_tables_are_not_configured(self) -> None:
         assert "sla_miss" not in config_dict
 
-    def test_cleaning_callback_pulls_in_its_dependent_deadline_rows(self):
+    def test_cleaning_callback_pulls_in_its_dependent_deadline_rows(self) -> None:
         # deadline.callback_id cascades from callback, so deadline has to be cleaned
         # (and archived) first, or those rows would vanish unrecorded.
         selected, _ = _effective_table_names(table_names=["callback"])
@@ -2464,7 +2464,7 @@ class TestCallbackCleanup:
                 == 1
             )
 
-    def test_recent_finished_callback_is_kept(self):
+    def test_recent_finished_callback_is_kept(self) -> None:
         recent = pendulum.now(tz="UTC")
         cutoff = pendulum.now(tz="UTC").subtract(days=1)
 
@@ -2477,7 +2477,7 @@ class TestCallbackCleanup:
         with create_session() as session:
             assert self._count_callbacks(session, callback_id) == 1
 
-    def test_finished_callbacks_are_archived_not_just_deleted(self):
+    def test_finished_callbacks_are_archived_not_just_deleted(self) -> None:
         """Archiving is the default path, so the purged rows must be recoverable."""
         from airflow.models.callback import Callback
 
@@ -2508,7 +2508,7 @@ class TestCallbackCleanup:
             assert archived == 1
             assert session.scalar(select(func.count()).select_from(Callback)) == 0
 
-    def test_deadline_of_a_runnable_callback_is_not_cascade_deleted(self):
+    def test_deadline_of_a_runnable_callback_is_not_cascade_deleted(self) -> None:
         """deadline.callback_id is ON DELETE CASCADE, so purging a live callback would drop its deadline."""
         old = pendulum.now(tz="UTC").subtract(days=30)
         cutoff = pendulum.now(tz="UTC").subtract(days=1)
@@ -2563,7 +2563,7 @@ class TestPartitionedAssetKeyLogCleanup:
         session.flush()
         return row.id
 
-    def test_only_orphaned_key_log_rows_are_purged(self):
+    def test_only_orphaned_key_log_rows_are_purged(self) -> None:
         from airflow.models.asset import AssetPartitionDagRun, PartitionedAssetKeyLog
 
         old = pendulum.now(tz="UTC").subtract(days=30)
@@ -2686,7 +2686,7 @@ class TestBundleManifestCleanup:
             ("other", "dag_bundle_manifest_ref"),
         }
 
-    def test_manifest_is_purged_once_the_release_reference_moves_off_it(self):
+    def test_manifest_is_purged_once_the_release_reference_moves_off_it(self) -> None:
         now = pendulum.now(tz="UTC")
         old = now.subtract(days=30)
         with create_session() as session:
@@ -2715,7 +2715,7 @@ class TestBundleManifestCleanup:
         self._clean_manifests(now.subtract(days=1))
         assert self._get_surviving_manifests() == {("x", "second"), ("y", "second")}
 
-    def test_a_reference_needs_its_manifest_and_keeps_it(self):
+    def test_a_reference_needs_its_manifest_and_keeps_it(self) -> None:
         with create_session() as session:
             session.add_all(
                 [
@@ -2863,7 +2863,7 @@ class TestSchemaQualifiedTableConfig:
     instead of silently skipping it.
     """
 
-    def test_table_config_parses_schema_qualified_table_name(self):
+    def test_table_config_parses_schema_qualified_table_name(self) -> None:
         config = _TableConfig(table_name="my_schema.some_table", recency_column_name="date_done")
         assert config.schema_name == "my_schema"
         assert config.bare_table_name == "some_table"
@@ -2871,7 +2871,7 @@ class TestSchemaQualifiedTableConfig:
         assert config.orm_model.schema == "my_schema"
         assert config.orm_model.name == "some_table"
 
-    def test_table_config_without_schema_prefix(self):
+    def test_table_config_without_schema_prefix(self) -> None:
         config = _TableConfig(table_name="some_table", recency_column_name="date_done")
         assert config.schema_name is None
         assert config.bare_table_name == "some_table"
@@ -2887,7 +2887,7 @@ class TestTaskRescheduleCleanup:
         yield
         drop_tables_with_prefix("_airflow_")
 
-    def test_cleanup_task_reschedule(self):
+    def test_cleanup_task_reschedule(self) -> None:
         base_date = pendulum.DateTime(2023, 1, 1, tzinfo=pendulum.timezone("UTC"))
         bundle_name = "testing"
         with create_session() as session:
@@ -2945,7 +2945,7 @@ class TestTaskRescheduleCleanup:
             assert len(remaining) == 1
             assert remaining[0].id == tr_new.id
 
-    def test_cleanup_task_reschedule_as_task_instance_dependent(self):
+    def test_cleanup_task_reschedule_as_task_instance_dependent(self) -> None:
         base_date = pendulum.DateTime(2023, 1, 1, tzinfo=pendulum.timezone("UTC"))
         bundle_name = "testing"
         with create_session() as session:

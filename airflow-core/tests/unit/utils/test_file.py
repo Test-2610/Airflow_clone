@@ -75,13 +75,13 @@ class TestCorrectMaybeZipped:
 
 
 class TestOpenMaybeZipped:
-    def test_open_maybe_zipped_normal_file(self):
+    def test_open_maybe_zipped_normal_file(self) -> None:
         test_file_path = os.path.join(TEST_DAGS_FOLDER, "no_dags.py")
         with open_maybe_zipped(test_file_path, "r") as test_file:
             content = test_file.read()
         assert isinstance(content, str)
 
-    def test_open_maybe_zipped_normal_file_with_zip_in_name(self):
+    def test_open_maybe_zipped_normal_file_with_zip_in_name(self) -> None:
         path = "/path/to/fakearchive.zip.other/file.txt"
         with mock.patch("builtins.open", mock.mock_open(read_data="data")) as mock_file:
             open_maybe_zipped(path)
@@ -102,7 +102,7 @@ class TestOpenMaybeZipped:
 
 
 class TestDagFileHelpers:
-    def test_find_path_from_directory_regex_ignore(self):
+    def test_find_path_from_directory_regex_ignore(self) -> None:
         should_ignore = [
             "test_invalid_cron.py",
             "test_invalid_param.py",
@@ -113,7 +113,7 @@ class TestDagFileHelpers:
         assert files
         assert all(os.path.basename(file) not in should_ignore for file in files)
 
-    def test_find_path_from_directory_glob_ignore(self):
+    def test_find_path_from_directory_glob_ignore(self) -> None:
         should_ignore = {
             "should_ignore_this.py",
             "test_explicit_ignore.py",
@@ -142,13 +142,13 @@ class TestDagFileHelpers:
             f"actual_included_filenames: {pformat(actual_included_filenames)}\nexpected_included_filenames: {pformat(should_not_ignore)}"
         )
 
-    def test_might_contain_dag_with_default_callable(self):
+    def test_might_contain_dag_with_default_callable(self) -> None:
         file_path_with_dag = os.path.join(TEST_DAGS_FOLDER, "test_scheduler_dags.py")
 
         assert file_utils.might_contain_dag(file_path=file_path_with_dag, safe_mode=True, conf=conf)
 
     @conf_vars({("core", "might_contain_dag_callable"): "unit.utils.test_file.might_contain_dag"})
-    def test_might_contain_dag(self):
+    def test_might_contain_dag(self) -> None:
         """Test might_contain_dag_callable"""
         file_path_with_dag = os.path.join(TEST_DAGS_FOLDER, "test_scheduler_dags.py")
 
@@ -160,7 +160,7 @@ class TestDagFileHelpers:
         # With safe_mode is False, the user defined callable won't be invoked
         assert file_utils.might_contain_dag(file_path=file_path_with_dag, safe_mode=False, conf=conf)
 
-    def test_get_modules(self):
+    def test_get_modules(self) -> None:
         file_path = os.path.join(TEST_DAGS_FOLDER, "test_imports.py")
 
         modules = list(file_utils.iter_airflow_imports(file_path))
@@ -178,7 +178,7 @@ class TestDagFileHelpers:
         assert "airflow.if_branch" not in modules
         assert "airflow.else_branch" not in modules
 
-    def test_get_modules_from_invalid_file(self):
+    def test_get_modules_from_invalid_file(self) -> None:
         file_path = os.path.join(TEST_DAGS_FOLDER, "README.md")  # just getting a non-python file
 
         # should not error

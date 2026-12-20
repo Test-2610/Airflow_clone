@@ -55,7 +55,7 @@ def get_unique_module_name(base_name="test_module"):
 class TestGetAttrWithDeprecation:
     """Tests for the getattr_with_deprecation function."""
 
-    def test_getattr_with_deprecation_specific_class(self):
+    def test_getattr_with_deprecation_specific_class(self) -> None:
         """Test deprecated import for a specific class."""
         imports = {"OldClass": "new.module.NewClass"}
 
@@ -81,7 +81,7 @@ class TestGetAttrWithDeprecation:
                 assert "old.module.OldClass" in str(w[0].message)
                 assert "new.module.NewClass" in str(w[0].message)
 
-    def test_getattr_with_deprecation_wildcard(self):
+    def test_getattr_with_deprecation_wildcard(self) -> None:
         """Test deprecated import using wildcard pattern."""
         imports = {"*": "new.module"}
 
@@ -107,7 +107,7 @@ class TestGetAttrWithDeprecation:
                 assert "old.module.SomeAttribute" in str(w[0].message)
                 assert "new.module.SomeAttribute" in str(w[0].message)
 
-    def test_getattr_with_deprecation_wildcard_with_override(self):
+    def test_getattr_with_deprecation_wildcard_with_override(self) -> None:
         """Test wildcard pattern with override deprecated classes."""
         imports = {"*": "new.module"}
         override_deprecated_classes = {"SomeAttribute": "override.module.OverrideClass"}
@@ -134,7 +134,7 @@ class TestGetAttrWithDeprecation:
                 assert "old.module.SomeAttribute" in str(w[0].message)
                 assert "override.module.OverrideClass" in str(w[0].message)
 
-    def test_getattr_with_deprecation_specific_class_priority(self):
+    def test_getattr_with_deprecation_specific_class_priority(self) -> None:
         """Test that specific class mapping takes priority over wildcard."""
         imports = {"SpecificClass": "specific.module.SpecificClass", "*": "wildcard.module"}
 
@@ -160,7 +160,7 @@ class TestGetAttrWithDeprecation:
                 assert "old.module.SpecificClass" in str(w[0].message)
                 assert "specific.module.SpecificClass" in str(w[0].message)
 
-    def test_getattr_with_deprecation_attribute_not_found(self):
+    def test_getattr_with_deprecation_attribute_not_found(self) -> None:
         """Test AttributeError when attribute not found."""
         imports = {"ExistingClass": "new.module.ExistingClass"}
 
@@ -173,7 +173,7 @@ class TestGetAttrWithDeprecation:
                 name="NonExistentClass",
             )
 
-    def test_getattr_with_deprecation_import_error(self):
+    def test_getattr_with_deprecation_import_error(self) -> None:
         """Test ImportError when target module cannot be imported."""
         imports = {"*": "nonexistent.module"}
 
@@ -190,7 +190,7 @@ class TestGetAttrWithDeprecation:
                     name="SomeAttribute",
                 )
 
-    def test_getattr_with_deprecation_with_extra_message(self):
+    def test_getattr_with_deprecation_with_extra_message(self) -> None:
         """Test that extra message is included in warning."""
         imports = {"*": "new.module"}
         extra_message = "This is an extra message"
@@ -294,7 +294,7 @@ class TestAddDeprecatedClasses:
             assert isinstance(sys.modules[module_name], ModuleType)
             assert hasattr(sys.modules[module_name], "__getattr__")
 
-    def test_add_deprecated_classes_doesnt_override_existing(self):
+    def test_add_deprecated_classes_doesnt_override_existing(self) -> None:
         """Test that add_deprecated_classes doesn't override existing modules."""
         module_name = get_unique_module_name("existing_module")
         full_module_name = f"airflow.test.{module_name}"
@@ -462,7 +462,7 @@ class TestAddDeprecatedClasses:
                     assert issubclass(w[0].category, DeprecatedImportWarning)
                     assert f"{full_virtual_module_name}.VirtualClass" in str(w[0].message)
 
-    def test_add_deprecated_classes_current_module_not_in_sys_modules(self):
+    def test_add_deprecated_classes_current_module_not_in_sys_modules(self) -> None:
         """Test add_deprecated_classes raises error when current module not in sys.modules."""
         nonexistent_module = "nonexistent.module.name"
 
@@ -472,7 +472,7 @@ class TestAddDeprecatedClasses:
                 package=nonexistent_module,
             )
 
-    def test_add_deprecated_classes_with_custom_message(self):
+    def test_add_deprecated_classes_with_custom_message(self) -> None:
         """Test add_deprecated_classes with custom message parameter."""
         module_name = get_unique_module_name("custom_msg_module")
         full_module_name = f"airflow.test.{module_name}"
@@ -510,7 +510,7 @@ class TestAddDeprecatedClasses:
                     assert str(w[0].message) == expected
                     assert "Please use" not in str(w[0].message)
 
-    def test_add_deprecated_classes_preserves_existing_module_attributes(self):
+    def test_add_deprecated_classes_preserves_existing_module_attributes(self) -> None:
         """Test that add_deprecated_classes preserves existing module attributes."""
         module_name = get_unique_module_name("preserve_module")
         full_module_name = f"airflow.test.{module_name}"

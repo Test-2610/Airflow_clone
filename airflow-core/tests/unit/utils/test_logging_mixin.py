@@ -83,7 +83,7 @@ class TestLoggingMixin:
         handler1.set_context.assert_called_once_with(value)
         handler2.set_context.assert_called_once_with(value)
 
-    def test_default_logger_name(self):
+    def test_default_logger_name(self) -> None:
         """
         Ensure that by default, object logger name is equals to its module and class path.
         """
@@ -93,7 +93,7 @@ class TestLoggingMixin:
 
         assert DummyClass().log.name == "unit.utils.test_logging_mixin.DummyClass"
 
-    def test_log_config_logger_name_correctly_prefix_logger_name(self):
+    def test_log_config_logger_name_correctly_prefix_logger_name(self) -> None:
         """
         Ensure that when a class has `_log_config_logger_name`, it is used as prefix in the final logger
         name.
@@ -112,7 +112,7 @@ class TestLoggingMixin:
 
 
 class TestStreamLogWriter:
-    def test_write(self):
+    def test_write(self) -> None:
         logger = mock.MagicMock()
         logger.log = mock.MagicMock()
 
@@ -130,7 +130,7 @@ class TestStreamLogWriter:
 
         assert log._buffer == ""
 
-    def test_flush(self):
+    def test_flush(self) -> None:
         logger = mock.MagicMock()
         logger.log = mock.MagicMock()
 
@@ -146,28 +146,28 @@ class TestStreamLogWriter:
 
         assert log._buffer == ""
 
-    def test_isatty(self):
+    def test_isatty(self) -> None:
         logger = mock.MagicMock()
         logger.log = mock.MagicMock()
 
         log = StreamLogWriter(logger, 1)
         assert not log.isatty()
 
-    def test_encoding(self):
+    def test_encoding(self) -> None:
         logger = mock.MagicMock()
         logger.log = mock.MagicMock()
 
         log = StreamLogWriter(logger, 1)
         assert log.encoding == "undefined"
 
-    def test_iobase_compatibility(self):
+    def test_iobase_compatibility(self) -> None:
         log = StreamLogWriter(None, 1)
 
         assert not log.closed
         # has no specific effect
         log.close()
 
-    def test_textio_compatibility(self):
+    def test_textio_compatibility(self) -> None:
         log = StreamLogWriter(logging.getLogger(__name__), 1)
 
         # Make sure some common operations won't fail

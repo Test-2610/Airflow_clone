@@ -60,7 +60,7 @@ print(f"{os.getpid()} {child.pid}", flush=True)
 time.sleep(300)
 """
 
-    def test_reap_process_group(self):
+    def test_reap_process_group(self) -> None:
         """
         Spin up a process that can't be killed by SIGTERM and make sure
         it gets killed anyway.
@@ -114,7 +114,7 @@ class TestExecuteInSubProcess:
         execute_in_subprocess(["bash", "-c", 'echo "My value is ${VALUE}"'], env=dict(VALUE="1"))
         assert "My value is 1" in caplog.text
 
-    def test_should_raise_exception(self):
+    def test_should_raise_exception(self) -> None:
         with pytest.raises(CalledProcessError):
             process_utils.execute_in_subprocess(["bash", "-c", "exit 1"])
 
@@ -125,7 +125,7 @@ class TestExecuteInSubProcess:
 
 @pytest.mark.db_test
 class TestKillChildProcessesByPids:
-    def test_should_kill_process(self):
+    def test_should_kill_process(self) -> None:
         process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)"])
 
         assert psutil.pid_exists(process.pid)
@@ -162,7 +162,7 @@ class TestKillChildProcessesByPids:
 
 
 class TestPatchEnviron:
-    def test_should_update_variable_and_restore_state_when_exit(self):
+    def test_should_update_variable_and_restore_state_when_exit(self) -> None:
         with mock.patch.dict("os.environ", {"TEST_NOT_EXISTS": "BEFORE", "TEST_EXISTS": "BEFORE"}):
             del os.environ["TEST_NOT_EXISTS"]
 
@@ -176,7 +176,7 @@ class TestPatchEnviron:
             assert os.environ["TEST_EXISTS"] == "BEFORE"
             assert "TEST_NOT_EXISTS" not in os.environ
 
-    def test_should_restore_state_when_exception(self):
+    def test_should_restore_state_when_exception(self) -> None:
         with mock.patch.dict("os.environ", {"TEST_NOT_EXISTS": "BEFORE", "TEST_EXISTS": "BEFORE"}):
             del os.environ["TEST_NOT_EXISTS"]
 
@@ -194,7 +194,7 @@ class TestPatchEnviron:
 
 
 class TestCheckIfPidfileProcessIsRunning:
-    def test_ok_if_no_file(self):
+    def test_ok_if_no_file(self) -> None:
         check_if_pidfile_process_is_running("some/pid/file", process_name="test")
 
     def test_remove_if_no_process(self, tmp_path):
@@ -235,21 +235,21 @@ ALL_MP_METHODS = ["fork", "spawn", "forkserver"]
 
 
 class TestResolveMpStartMethod:
-    def test_unset_returns_none(self):
+    def test_unset_returns_none(self) -> None:
         assert process_utils.resolve_mp_start_method("scheduler") is None
 
     @conf_vars({("core", "mp_start_method"): "forkserver"})
-    def test_core_value_used(self):
+    def test_core_value_used(self) -> None:
         assert process_utils.resolve_mp_start_method("scheduler") == "forkserver"
         assert process_utils.resolve_mp_start_method("triggerer") == "forkserver"
 
     @conf_vars({("core", "mp_start_method"): "forkserver", ("scheduler", "mp_start_method"): "fork"})
-    def test_component_overrides_core(self):
+    def test_component_overrides_core(self) -> None:
         assert process_utils.resolve_mp_start_method("scheduler") == "fork"
         assert process_utils.resolve_mp_start_method("triggerer") == "forkserver"
 
     @conf_vars({("core", "mp_start_method"): "   "})
-    def test_blank_returns_none(self):
+    def test_blank_returns_none(self) -> None:
         assert process_utils.resolve_mp_start_method("scheduler") is None
 
 

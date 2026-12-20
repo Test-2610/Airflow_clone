@@ -95,7 +95,7 @@ class UriTestCaseConfig:
         self.description = description
 
     @staticmethod
-    def uri_test_name(func, num, param):
+    def uri_test_name(func, num, param) -> str:
         return f"{func.__name__}_{num}_{param.args[0].description.replace(' ', '_')}"
 
 

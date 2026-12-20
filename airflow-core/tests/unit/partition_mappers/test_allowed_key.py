@@ -25,39 +25,39 @@ from airflow.serialization.enums import Encoding
 
 
 class TestAllowedKeyMapper:
-    def test_to_downstream(self):
+    def test_to_downstream(self) -> None:
         pm = AllowedKeyMapper(["us", "eu", "apac"])
         assert pm.to_downstream("us") == "us"
         assert pm.to_downstream("eu") == "eu"
 
-    def test_to_downstream_invalid_key(self):
+    def test_to_downstream_invalid_key(self) -> None:
         pm = AllowedKeyMapper(["us", "eu"])
         with pytest.raises(ValueError, match="not in allowed keys"):
             pm.to_downstream("apac")
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         pm = AllowedKeyMapper(["a", "b", "c"])
         assert pm.serialize() == {"allowed_keys": ["a", "b", "c"]}
 
-    def test_deserialize(self):
+    def test_deserialize(self) -> None:
         pm = AllowedKeyMapper.deserialize({"allowed_keys": ["x", "y"]})
         assert isinstance(pm, AllowedKeyMapper)
         assert pm.allowed_keys == ["x", "y"]
 
-    def test_empty_allowed_keys(self):
+    def test_empty_allowed_keys(self) -> None:
         pm = AllowedKeyMapper([])
         assert pm.serialize() == {"allowed_keys": []}
         with pytest.raises(ValueError, match="not in allowed keys"):
             pm.to_downstream("any")
 
-    def test_max_downstream_keys_encode_decode_roundtrip(self):
+    def test_max_downstream_keys_encode_decode_roundtrip(self) -> None:
         """max_downstream_keys=5 survives encode_partition_mapper → decode_partition_mapper."""
 
         mapper = AllowedKeyMapper(["us", "eu", "apac", "latam", "africa"], max_downstream_keys=5)
         restored = decode_partition_mapper(encode_partition_mapper(mapper))
         assert restored.max_downstream_keys == 5
 
-    def test_max_downstream_keys_absent_from_default_encoded_payload(self):
+    def test_max_downstream_keys_absent_from_default_encoded_payload(self) -> None:
         """max_downstream_keys must NOT appear in the encoded payload when not set (zero-bloat contract)."""
 
         mapper = AllowedKeyMapper(["us", "eu"])

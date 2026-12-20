@@ -172,11 +172,11 @@ class TestVariable:
         with pytest.raises(KeyError):
             Variable.get(key="key")
 
-    def test_variable_set_get_round_trip(self):
+    def test_variable_set_get_round_trip(self) -> None:
         Variable.set("tested_var_set_id", "Monday morning breakfast")
         assert Variable.get("tested_var_set_id") == "Monday morning breakfast"
 
-    def test_set_val_rejects_non_string_with_clear_error(self):
+    def test_set_val_rejects_non_string_with_clear_error(self) -> None:
         var = Variable(key="a_key")
         with pytest.raises(TypeError, match="Variable value must be a string, got list"):
             var.val = ["a", "b"]
@@ -363,7 +363,7 @@ class TestVariable:
 
         assert Variable.get("absent_key", session=session) == "30"
 
-    def test_get_rejects_session_in_execution_context(self):
+    def test_get_rejects_session_in_execution_context(self) -> None:
         """Reads from an execution context go via the Execution API, where a session is meaningless."""
         task_runner = mock.Mock(SUPERVISOR_COMMS=mock.Mock())
         with (
@@ -372,7 +372,7 @@ class TestVariable:
         ):
             Variable.get("some_key", session=mock.Mock())
 
-    def test_variable_set_get_round_trip_json(self):
+    def test_variable_set_get_round_trip_json(self) -> None:
         value = {"a": 17, "b": 47}
         Variable.set(key="tested_var_set_id", value=value, serialize_json=True)
         assert value == Variable.get("tested_var_set_id", deserialize_json=True)
@@ -438,11 +438,11 @@ class TestVariable:
         Variable.set(key=test_key, value="", session=session)
         assert Variable.get("test_key", session=session) == ""
 
-    def test_get_non_existing_var_should_return_default(self):
+    def test_get_non_existing_var_should_return_default(self) -> None:
         default_value = "some default val"
         assert default_value == Variable.get("thisIdDoesNotExist", default_var=default_value)
 
-    def test_get_non_existing_var_should_raise_key_error(self):
+    def test_get_non_existing_var_should_raise_key_error(self) -> None:
         with pytest.raises(KeyError):
             Variable.get("thisIdDoesNotExist")
 
@@ -450,10 +450,10 @@ class TestVariable:
         with pytest.raises(KeyError):
             Variable.update(key="thisIdDoesNotExist", value="value", session=session)
 
-    def test_get_non_existing_var_with_none_default_should_return_none(self):
+    def test_get_non_existing_var_with_none_default_should_return_none(self) -> None:
         assert Variable.get("thisIdDoesNotExist", default_var=None) is None
 
-    def test_get_non_existing_var_should_not_deserialize_json_default(self):
+    def test_get_non_existing_var_should_not_deserialize_json_default(self) -> None:
         default_value = "}{ this is a non JSON default }{"
         assert default_value == Variable.get(
             "thisIdDoesNotExist", default_var=default_value, deserialize_json=True

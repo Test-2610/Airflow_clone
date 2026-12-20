@@ -30,30 +30,30 @@ from airflow.serialization.enums import Encoding
 
 
 class TestProductMapper:
-    def test_to_downstream(self):
+    def test_to_downstream(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper())
         assert pm.to_downstream("2024-01-15T10:30:00|2024-01-15T10:30:00") == "2024-01-15T10|2024-01-15"
 
-    def test_to_downstream_wrong_segment_count(self):
+    def test_to_downstream_wrong_segment_count(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper())
         with pytest.raises(ValueError, match="Expected 2 segments"):
             pm.to_downstream("2024-01-15T10:30:00|2024-01-15T10:30:00|extra")
 
-    def test_to_downstream_single_segment_for_two_mappers(self):
+    def test_to_downstream_single_segment_for_two_mappers(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper())
         with pytest.raises(ValueError, match="Expected 2 segments"):
             pm.to_downstream("2024-01-15T10:30:00")
 
-    def test_custom_delimiter(self):
+    def test_custom_delimiter(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper(), delimiter="::")
         assert pm.to_downstream("2024-01-15T10:30:00::2024-01-15T10:30:00") == "2024-01-15T10::2024-01-15"
 
-    def test_custom_delimiter_wrong_segment_count(self):
+    def test_custom_delimiter_wrong_segment_count(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper(), delimiter="::")
         with pytest.raises(ValueError, match="Expected 2 segments"):
             pm.to_downstream("2024-01-15T10:30:00::2024-01-15T10:30:00::extra")
 
-    def test_serialize(self):
+    def test_serialize(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper())
         result = pm.serialize()
         assert result == {
@@ -64,7 +64,7 @@ class TestProductMapper:
             ],
         }
 
-    def test_serialize_custom_delimiter(self):
+    def test_serialize_custom_delimiter(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper(), delimiter="::")
         result = pm.serialize()
         assert result == {
@@ -75,7 +75,7 @@ class TestProductMapper:
             ],
         }
 
-    def test_deserialize(self):
+    def test_deserialize(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper())
         serialized = pm.serialize()
         restored = ProductMapper.deserialize(serialized)
@@ -84,7 +84,7 @@ class TestProductMapper:
         assert restored.delimiter == "|"
         assert restored.to_downstream("2024-01-15T10:30:00|2024-01-15T10:30:00") == "2024-01-15T10|2024-01-15"
 
-    def test_deserialize_custom_delimiter(self):
+    def test_deserialize_custom_delimiter(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper(), delimiter="::")
         serialized = pm.serialize()
         restored = ProductMapper.deserialize(serialized)
@@ -94,7 +94,7 @@ class TestProductMapper:
             restored.to_downstream("2024-01-15T10:30:00::2024-01-15T10:30:00") == "2024-01-15T10::2024-01-15"
         )
 
-    def test_deserialize_backward_compat(self):
+    def test_deserialize_backward_compat(self) -> None:
         """Deserializing data without delimiter field defaults to '|'."""
         data = {
             "mappers": [
@@ -105,19 +105,19 @@ class TestProductMapper:
         restored = ProductMapper.deserialize(data)
         assert restored.delimiter == "|"
 
-    def test_three_mappers(self):
+    def test_three_mappers(self) -> None:
         pm = ProductMapper(StartOfHourMapper(), StartOfDayMapper(), IdentityMapper())
         assert (
             pm.to_downstream("2024-01-15T10:30:00|2024-01-15T10:30:00|raw") == "2024-01-15T10|2024-01-15|raw"
         )
 
-    def test_max_downstream_keys_encode_decode_roundtrip(self):
+    def test_max_downstream_keys_encode_decode_roundtrip(self) -> None:
         """max_downstream_keys=5 survives encode_partition_mapper → decode_partition_mapper."""
         mapper = ProductMapper(StartOfHourMapper(), StartOfDayMapper(), max_downstream_keys=5)
         restored = decode_partition_mapper(encode_partition_mapper(mapper))
         assert restored.max_downstream_keys == 5
 
-    def test_max_downstream_keys_absent_from_default_encoded_payload(self):
+    def test_max_downstream_keys_absent_from_default_encoded_payload(self) -> None:
         """max_downstream_keys must NOT appear in the encoded payload when not set (zero-bloat contract)."""
         mapper = ProductMapper(StartOfHourMapper(), StartOfDayMapper())
         encoded_var = encode_partition_mapper(mapper)[Encoding.VAR]

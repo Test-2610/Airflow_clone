@@ -96,7 +96,7 @@ def _make_deferred_path_bundle(tmp_path: Path) -> _DeferredPathBundle:
 
 
 class TestCliUtil:
-    def test_metrics_build(self):
+    def test_metrics_build(self) -> None:
         func_name = "test"
         namespace = Namespace(dag_id="foo", task_id="bar", subcommand="test")
         metrics = cli._build_metrics(func_name, namespace)
@@ -125,7 +125,7 @@ class TestCliUtil:
     def test_metrics_build_team_name(self, func_name, namespace, expected_team_name):
         assert cli._build_metrics(func_name, namespace).get("team_name") == expected_team_name
 
-    def test_fail_function(self):
+    def test_fail_function(self) -> None:
         """
         Actual function is failing and fail needs to be propagated.
         :return:
@@ -133,7 +133,7 @@ class TestCliUtil:
         with pytest.raises(NotImplementedError):
             fail_func(Namespace())
 
-    def test_success_function(self):
+    def test_success_function(self) -> None:
         """
         Test success function but with failing callback.
         In this case, failure should not propagate.
@@ -142,10 +142,10 @@ class TestCliUtil:
         with fail_action_logger_callback():
             success_func(Namespace())
 
-    def test_process_subdir_path_with_placeholder(self):
+    def test_process_subdir_path_with_placeholder(self) -> None:
         assert os.path.join(settings.DAGS_FOLDER, "abc") == cli.process_subdir("DAGS_FOLDER/abc")
 
-    def test_get_dags(self):
+    def test_get_dags(self) -> None:
         dags = cli.get_dags(None, "test_example_bash_operator")
         assert len(dags) == 1
 
@@ -906,7 +906,7 @@ class TestCliUtil:
         assert command == expected_command
         assert not any("S3CRET" in argument or "FIRST" in argument for argument in command)
 
-    def test_short_secret_is_not_masked_inside_other_arguments(self):
+    def test_short_secret_is_not_masked_inside_other_arguments(self) -> None:
         """A short secret only masks the option value, not every token containing its text."""
         command = ["airflow", "users", "create", "-u", "alice", "-r", "Admin", "-p", "a"]
         with mock.patch.object(sys, "argv", command):
@@ -1012,7 +1012,7 @@ class TestCliUtil:
 
         assert log.team_name == "payments"
 
-    def test_dag_cli_records_the_dag_id_in_the_audit_log(self):
+    def test_dag_cli_records_the_dag_id_in_the_audit_log(self) -> None:
         """``DAG.cli()``'s parser drops ``dag_id``, so the Dag has to supply it before dispatch."""
         dag = DAG("dag_cli_audit_log")
 
@@ -1028,18 +1028,18 @@ class TestCliUtil:
         assert rows[0]["event"] == "cli_task_list"
         assert rows[0]["dag_id"] == "dag_cli_audit_log"
 
-    def test_setup_locations_relative_pid_path(self):
+    def test_setup_locations_relative_pid_path(self) -> None:
         relative_pid_path = "fake.pid"
         pid_full_path = os.path.join(os.getcwd(), relative_pid_path)
         pid, _, _, _ = cli.setup_locations(process="fake_process", pid=relative_pid_path)
         assert pid == pid_full_path
 
-    def test_setup_locations_absolute_pid_path(self):
+    def test_setup_locations_absolute_pid_path(self) -> None:
         abs_pid_path = os.path.join(os.getcwd(), "fake.pid")
         pid, _, _, _ = cli.setup_locations(process="fake_process", pid=abs_pid_path)
         assert pid == abs_pid_path
 
-    def test_setup_locations_none_pid_path(self):
+    def test_setup_locations_none_pid_path(self) -> None:
         process_name = "fake_process"
         default_pid_path = os.path.join(settings.AIRFLOW_HOME, f"airflow-{process_name}.pid")
         pid, _, _, _ = cli.setup_locations(process=process_name)

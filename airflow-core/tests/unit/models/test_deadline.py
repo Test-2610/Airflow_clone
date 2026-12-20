@@ -509,7 +509,7 @@ class TestCalculatedDeadlineReferences:
             )
             assert result is None
 
-    def test_average_runtime_min_runs_validation(self):
+    def test_average_runtime_min_runs_validation(self) -> None:
         """Test that min_runs must be at least 1."""
         with pytest.raises(ValueError, match="min_runs must be at least 1"):
             DeadlineReference.AVERAGE_RUNTIME(max_runs=10, min_runs=0)
@@ -615,7 +615,7 @@ class TestCalculatedDeadlineReferences:
 class TestDeadlineReference:
     """DeadlineReference lives in definitions/deadlines.py but properly testing them requires DB access."""
 
-    def test_deadline_reference_creation(self):
+    def test_deadline_reference_creation(self) -> None:
         """Test that DeadlineReference provides consistent interface and types."""
         fixed_reference = DeadlineReference.FIXED_DATETIME(DEFAULT_DATE)
         assert isinstance(fixed_reference, FixedDatetimeDeadline)
@@ -727,11 +727,11 @@ class TestCustomDeadlineReference:
             DeadlineReference.TYPES.DAGRUN_QUEUED, DeadlineReference.TYPES.DAGRUN_CREATED
         )
 
-    def test_add_custom_reference_invalid_inheritance(self):
+    def test_add_custom_reference_invalid_inheritance(self) -> None:
         with pytest.raises(ValueError, match="must inherit from BaseDeadlineReference"):
             DeadlineReference._add_custom_reference_to_namespace(self.MyInvalidCustomRef)
 
-    def test_add_custom_reference_invalid_timing(self):
+    def test_add_custom_reference_invalid_timing(self) -> None:
         invalid_timing = ("not", "a", "valid", "timing")
 
         with pytest.raises(
@@ -743,7 +743,7 @@ class TestCustomDeadlineReference:
         ):
             DeadlineReference._add_custom_reference_to_namespace(self.MyCustomRef, invalid_timing)
 
-    def test_custom_reference_discoverable_on_deadline_reference(self):
+    def test_custom_reference_discoverable_on_deadline_reference(self) -> None:
         # Custom references are only registered on DeadlineReference, not on ReferenceModels.
         # During deserialization, custom refs are discovered via __class_path in the
         # serialized data (using import_string), not through ReferenceModels lookup.
@@ -753,7 +753,7 @@ class TestCustomDeadlineReference:
         found_instance = getattr(DeadlineReference, self.MyCustomRef.__name__)
         assert isinstance(found_instance, self.MyCustomRef)
 
-    def test_reparsing_the_same_reference_rebinds_the_shorthand(self):
+    def test_reparsing_the_same_reference_rebinds_the_shorthand(self) -> None:
         """
         A Dag re-parse builds a new class object for the same reference.
 
@@ -770,7 +770,7 @@ class TestCustomDeadlineReference:
 
         assert DeadlineReference.Reparsed.__class__ is second
 
-    def test_reparsing_the_same_reference_replaces_its_types_entry(self):
+    def test_reparsing_the_same_reference_replaces_its_types_entry(self) -> None:
         """A re-parse must replace the reference's classification entry rather than append beside it."""
         first = self.create_custom_ref_named("Reparsed", "team_a.refs")
         DeadlineReference._add_custom_reference_to_namespace(first)
@@ -783,7 +783,7 @@ class TestCustomDeadlineReference:
         assert second in DeadlineReference.TYPES.DAGRUN_CREATED
         assert first not in DeadlineReference.TYPES.DAGRUN_CREATED
 
-    def test_reclassifying_a_reference_moves_it_between_types(self):
+    def test_reclassifying_a_reference_moves_it_between_types(self) -> None:
         """Re-registering under a different classification must not leave it in the one it left."""
         first = self.create_custom_ref_named("Reclassified", "team_a.refs")
         DeadlineReference._add_custom_reference_to_namespace(first)
@@ -796,7 +796,7 @@ class TestCustomDeadlineReference:
         assert second not in DeadlineReference.TYPES.DAGRUN_CREATED
         assert first not in DeadlineReference.TYPES.DAGRUN_CREATED
 
-    def test_a_saved_types_value_survives_a_registration_under_the_other_type(self):
+    def test_a_saved_types_value_survives_a_registration_under_the_other_type(self) -> None:
         """Registering under one classification must not invalidate a saved copy of the other."""
         queued = DeadlineReference.TYPES.DAGRUN_QUEUED
         DeadlineReference._add_custom_reference_to_namespace(
@@ -808,7 +808,7 @@ class TestCustomDeadlineReference:
 
         assert later in DeadlineReference.TYPES.DAGRUN_QUEUED
 
-    def test_a_saved_types_value_can_be_reused(self):
+    def test_a_saved_types_value_can_be_reused(self) -> None:
         """A saved TYPES value must stay valid after a registration under that same classification."""
         queued = DeadlineReference.TYPES.DAGRUN_QUEUED
         first = self.create_custom_ref_named("First", "team_a.refs")
@@ -848,7 +848,7 @@ class TestCustomDeadlineReference:
         assert second in DeadlineReference.TYPES.DAGRUN_QUEUED
         assert first.evaluation_timing == second.evaluation_timing == DAGRUN_QUEUED_TIMING
 
-    def test_a_contested_name_is_not_rebound_by_a_later_claimant(self):
+    def test_a_contested_name_is_not_rebound_by_a_later_claimant(self) -> None:
         """A third claim is recorded alongside the others, and still does not get the shorthand."""
         for module in ("team_a.refs", "team_b.reports", "team_c.other"):
             DeadlineReference._add_custom_reference_to_namespace(
@@ -864,7 +864,7 @@ class TestCustomDeadlineReference:
             "team_c.other.Contested",
         ]
 
-    def test_an_invalid_claim_does_not_unbind_the_existing_one(self):
+    def test_an_invalid_claim_does_not_unbind_the_existing_one(self) -> None:
         """A claim that fails validation must leave the namespace as it found it."""
         first = self.create_custom_ref_named("Contested", "team_a.refs")
         DeadlineReference._add_custom_reference_to_namespace(first)
@@ -877,7 +877,7 @@ class TestCustomDeadlineReference:
         assert DeadlineReference.Contested.__class__ is first
         assert "Contested" not in DeadlineReference._contested_reference_names
 
-    def test_shadowing_a_builtin_reference_raises(self):
+    def test_shadowing_a_builtin_reference_raises(self) -> None:
         """A builtin must never be unbound, so this is an error rather than a contested name."""
         with pytest.raises(ValueError, match="DeadlineReference.DAGRUN_QUEUED_AT already exists"):
             DeadlineReference._add_custom_reference_to_namespace(
@@ -886,7 +886,7 @@ class TestCustomDeadlineReference:
 
         assert DeadlineReference.DAGRUN_QUEUED_AT is not None
 
-    def test_register_custom_reference_is_a_deprecated_shim(self):
+    def test_register_custom_reference_is_a_deprecated_shim(self) -> None:
         reference = self.create_custom_ref_named("ViaShim", "team_a.refs")
 
         with pytest.warns(RemovedInAirflow4Warning, match="register_custom_reference is deprecated"):
@@ -989,7 +989,7 @@ class TestDeadlineReferenceDecorator:
             DeadlineReference.TYPES.DAGRUN_QUEUED, DeadlineReference.TYPES.DAGRUN_CREATED
         )
 
-    def test_deadline_reference_decorator_with_invalid_class(self):
+    def test_deadline_reference_decorator_with_invalid_class(self) -> None:
         """Test that the decorator raises error for invalid classes."""
         with pytest.raises(ValueError, match="InvalidDecoratedRef must inherit from BaseDeadlineReference"):
 
@@ -1042,7 +1042,7 @@ class TestDeadlineReferenceDecorator:
             DeadlineReference.TYPES.DAGRUN_QUEUED, DeadlineReference.TYPES.DAGRUN_CREATED
         )
 
-    def test_deadline_reference_decorator_without_parentheses_invalid_class(self):
+    def test_deadline_reference_decorator_without_parentheses_invalid_class(self) -> None:
         """Test that the bare form must inherit the base class."""
         with pytest.raises(ValueError, match="InvalidBareRef must inherit from BaseDeadlineReference"):
 

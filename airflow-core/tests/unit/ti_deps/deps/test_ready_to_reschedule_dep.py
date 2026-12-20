@@ -143,21 +143,21 @@ class TestNotInReschedulePeriodDep:
         ti.task.reschedule = False
         assert ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_should_pass_if_no_reschedule_record_exists(self):
+    def test_should_pass_if_no_reschedule_record_exists(self) -> None:
         ti = self._get_task_instance(State.NONE)
         assert ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_should_pass_after_reschedule_date_one(self):
+    def test_should_pass_after_reschedule_date_one(self) -> None:
         ti = self._get_task_instance(State.UP_FOR_RESCHEDULE)
         self._create_task_reschedule(ti, -1)
         assert ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_should_pass_after_reschedule_date_multiple(self):
+    def test_should_pass_after_reschedule_date_multiple(self) -> None:
         ti = self._get_task_instance(State.UP_FOR_RESCHEDULE)
         self._create_task_reschedule(ti, [-21, -11, -1])
         assert ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_should_fail_before_reschedule_date_even_if_task_is_not_reschedule_mode(self):
+    def test_should_fail_before_reschedule_date_even_if_task_is_not_reschedule_mode(self) -> None:
         """
         When a task is in UP_FOR_RESCHEDULE state but the operator itself is not in reschedule mode
         (i.e. reschedule was triggered by infrastructure/startup failure), we still must respect the
@@ -168,12 +168,12 @@ class TestNotInReschedulePeriodDep:
         self._create_task_reschedule(ti, 1)
         assert not ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_should_fail_before_reschedule_date_one(self):
+    def test_should_fail_before_reschedule_date_one(self) -> None:
         ti = self._get_task_instance(State.UP_FOR_RESCHEDULE)
         self._create_task_reschedule(ti, 1)
         assert not ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_should_fail_before_reschedule_date_multiple(self):
+    def test_should_fail_before_reschedule_date_multiple(self) -> None:
         ti = self._get_task_instance(State.UP_FOR_RESCHEDULE)
         self._create_task_reschedule(ti, [-19, -9, 1])
         # Last TaskReschedule doesn't meet requirements
@@ -188,26 +188,26 @@ class TestNotInReschedulePeriodDep:
         ti = self._get_task_instance(State.UP_FOR_RETRY, map_index=42)
         assert ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_mapped_should_pass_if_no_reschedule_record_exists(self):
+    def test_mapped_should_pass_if_no_reschedule_record_exists(self) -> None:
         ti = self._get_task_instance(State.NONE, map_index=42)
         assert ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_mapped_should_pass_after_reschedule_date_one(self):
+    def test_mapped_should_pass_after_reschedule_date_one(self) -> None:
         ti = self._get_task_instance(State.UP_FOR_RESCHEDULE, map_index=42)
         self._create_task_reschedule(ti, [-1])
         assert ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_mapped_task_should_pass_after_reschedule_date_multiple(self):
+    def test_mapped_task_should_pass_after_reschedule_date_multiple(self) -> None:
         ti = self._get_task_instance(State.UP_FOR_RESCHEDULE, map_index=42)
         self._create_task_reschedule(ti, [-21, -11, -1])
         assert ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_mapped_task_should_fail_before_reschedule_date_one(self):
+    def test_mapped_task_should_fail_before_reschedule_date_one(self) -> None:
         ti = self._get_task_instance(State.UP_FOR_RESCHEDULE, map_index=42)
         self._create_task_reschedule(ti, 1)
         assert not ReadyToRescheduleDep().is_met(ti=ti)
 
-    def test_mapped_task_should_fail_before_reschedule_date_multiple(self):
+    def test_mapped_task_should_fail_before_reschedule_date_multiple(self) -> None:
         ti = self._get_task_instance(State.UP_FOR_RESCHEDULE, map_index=42)
         self._create_task_reschedule(ti, [-19, -9, 1])
         # Last TaskReschedule doesn't meet requirements

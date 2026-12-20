@@ -49,19 +49,19 @@ from airflow.serialization.helpers import WindowNotSupported
 
 
 class TestHourWindow:
-    def test_yields_60_minute_period_starts(self):
+    def test_yields_60_minute_period_starts(self) -> None:
         period_start = datetime(2024, 6, 10, 14)
         members = list(HourWindow().to_upstream(period_start))
         assert members == [datetime(2024, 6, 10, 14, m) for m in range(60)]
 
 
 class TestDayWindow:
-    def test_yields_24_hourly_period_starts(self):
+    def test_yields_24_hourly_period_starts(self) -> None:
         period_start = datetime(2024, 6, 10)
         members = list(DayWindow().to_upstream(period_start))
         assert members == [datetime(2024, 6, 10, h) for h in range(24)]
 
-    def test_day_window_yields_24_naive_steps_regardless_of_dst(self):
+    def test_day_window_yields_24_naive_steps_regardless_of_dst(self) -> None:
         """DayWindow always yields exactly 24 naive steps; it does not know about DST."""
         # 2024-03-10: US Eastern spring-forward (clocks skip 02:00 → 03:00).
         spring_forward = datetime(2024, 3, 10)
@@ -81,7 +81,7 @@ class TestDayWindow:
         ),
         strict=True,
     )
-    def test_day_window_rollup_under_yields_on_spring_forward_with_local_tz(self):
+    def test_day_window_rollup_under_yields_on_spring_forward_with_local_tz(self) -> None:
         """
         Rollup with a local-timezone upstream mapper is unsatisfiable on spring-forward days.
 
@@ -103,7 +103,7 @@ class TestDayWindow:
 
 
 class TestWeekWindow:
-    def test_yields_seven_daily_period_starts(self):
+    def test_yields_seven_daily_period_starts(self) -> None:
         # 2024-06-10 is a Monday.
         period_start = datetime(2024, 6, 10)
         members = list(WeekWindow().to_upstream(period_start))
@@ -119,15 +119,15 @@ class TestWeekWindow:
 
 
 class TestMonthWindow:
-    def test_yields_all_days_in_february_leap_year(self):
+    def test_yields_all_days_in_february_leap_year(self) -> None:
         members = list(MonthWindow().to_upstream(datetime(2024, 2, 1)))
         assert members == [datetime(2024, 2, d) for d in range(1, 30)]
 
-    def test_crosses_year_boundary(self):
+    def test_crosses_year_boundary(self) -> None:
         members = list(MonthWindow().to_upstream(datetime(2024, 12, 1)))
         assert members == [datetime(2024, 12, d) for d in range(1, 32)]
 
-    def test_rejects_non_day_one_input(self):
+    def test_rejects_non_day_one_input(self) -> None:
         # A custom decode_downstream that yields Jan 31 would crash month
         # arithmetic later; surface the contract violation explicitly instead.
         with pytest.raises(ValueError, match="expects a period start on day 1"):
@@ -135,28 +135,28 @@ class TestMonthWindow:
 
 
 class TestQuarterWindow:
-    def test_yields_three_monthly_period_starts(self):
+    def test_yields_three_monthly_period_starts(self) -> None:
         # Q2 starts at 2024-04-01.
         members = list(QuarterWindow().to_upstream(datetime(2024, 4, 1)))
         assert members == [datetime(2024, 4, 1), datetime(2024, 5, 1), datetime(2024, 6, 1)]
 
-    def test_rejects_non_day_one_input(self):
+    def test_rejects_non_day_one_input(self) -> None:
         with pytest.raises(ValueError, match="expects a period start on day 1"):
             list(QuarterWindow().to_upstream(datetime(2024, 1, 31)))
 
 
 class TestYearWindow:
-    def test_yields_twelve_monthly_period_starts(self):
+    def test_yields_twelve_monthly_period_starts(self) -> None:
         members = list(YearWindow().to_upstream(datetime(2024, 1, 1)))
         assert members == [datetime(2024, m, 1) for m in range(1, 13)]
 
-    def test_rejects_non_day_one_input(self):
+    def test_rejects_non_day_one_input(self) -> None:
         with pytest.raises(ValueError, match="expects a period start on day 1"):
             list(YearWindow().to_upstream(datetime(2024, 1, 31)))
 
 
 class TestDirection:
-    def test_default_direction_is_forward(self):
+    def test_default_direction_is_forward(self) -> None:
         assert WeekWindow().direction is Window.Direction.FORWARD
 
     @pytest.mark.parametrize(
@@ -206,7 +206,7 @@ class TestDirection:
         assert result == expected
         assert result[-1] == anchor
 
-    def test_month_backward_trailing_not_calendar_month(self):
+    def test_month_backward_trailing_not_calendar_month(self) -> None:
         """Month backward yields the trailing period (prev_month_start, anchor], not a calendar month."""
         anchor = datetime(2024, 3, 1)
         result = list(MonthWindow(direction=Window.Direction.BACKWARD).to_upstream(anchor))
@@ -276,7 +276,7 @@ class TestDirection:
 
 
 class TestRollupMapperComposition:
-    def test_to_downstream_delegates_to_upstream_mapper(self):
+    def test_to_downstream_delegates_to_upstream_mapper(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfWeekMapper(),
             window=WeekWindow(),
@@ -284,11 +284,11 @@ class TestRollupMapperComposition:
         # Wednesday 2024-06-12 belongs to the week starting Monday 2024-06-10.
         assert mapper.to_downstream("2024-06-12T14:30:00") == "2024-06-10 (W24)"
 
-    def test_is_rollup_flag(self):
+    def test_is_rollup_flag(self) -> None:
         mapper = RollupMapper(upstream_mapper=StartOfWeekMapper(), window=WeekWindow())
         assert mapper.is_rollup is True
 
-    def test_hour_rollup_to_upstream_keys(self):
+    def test_hour_rollup_to_upstream_keys(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfHourMapper(input_format="%Y-%m-%dT%H:%M", output_format="%Y-%m-%dT%H"),
             window=HourWindow(),
@@ -296,7 +296,7 @@ class TestRollupMapperComposition:
         upstream = mapper.to_upstream("2024-06-10T14")
         assert upstream == frozenset(f"2024-06-10T14:{m:02d}" for m in range(60))
 
-    def test_day_rollup_to_upstream_keys(self):
+    def test_day_rollup_to_upstream_keys(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfDayMapper(input_format="%Y-%m-%dT%H", output_format="%Y-%m-%d"),
             window=DayWindow(),
@@ -304,7 +304,7 @@ class TestRollupMapperComposition:
         upstream = mapper.to_upstream("2024-06-10")
         assert upstream == frozenset(f"2024-06-10T{h:02d}" for h in range(24))
 
-    def test_day_rollup_honours_timezone_in_encode(self):
+    def test_day_rollup_honours_timezone_in_encode(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfDayMapper(
                 input_format="%Y-%m-%dT%H%z",
@@ -316,7 +316,7 @@ class TestRollupMapperComposition:
         upstream = mapper.to_upstream("2024-06-10")
         assert upstream == frozenset(f"2024-06-10T{h:02d}+0800" for h in range(24))
 
-    def test_week_rollup_with_default_format(self):
+    def test_week_rollup_with_default_format(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfWeekMapper(input_format="%Y-%m-%d", output_format="%Y-%m-%d"),
             window=WeekWindow(),
@@ -334,7 +334,7 @@ class TestRollupMapperComposition:
             }
         )
 
-    def test_week_rollup_accepts_custom_output_format(self):
+    def test_week_rollup_accepts_custom_output_format(self) -> None:
         # decode_downstream lives on the mapper, so any format embedding the date works.
         mapper = RollupMapper(
             upstream_mapper=StartOfWeekMapper(
@@ -346,7 +346,7 @@ class TestRollupMapperComposition:
         upstream = mapper.to_upstream("Week-of-2024-06-10")
         assert upstream == frozenset(f"2024-06-{10 + i:02d}" for i in range(7))
 
-    def test_week_rollup_raises_when_downstream_key_has_no_date(self):
+    def test_week_rollup_raises_when_downstream_key_has_no_date(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfWeekMapper(input_format="%Y-%m-%d"),
             window=WeekWindow(),
@@ -354,14 +354,14 @@ class TestRollupMapperComposition:
         with pytest.raises(ValueError, match="StartOfWeekMapper.decode_downstream could not parse"):
             mapper.to_upstream("week-24")
 
-    def test_quarter_rollup_to_upstream_keys(self):
+    def test_quarter_rollup_to_upstream_keys(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfQuarterMapper(input_format="%Y-%m"),
             window=QuarterWindow(),
         )
         assert mapper.to_upstream("2024-Q2") == frozenset({"2024-04", "2024-05", "2024-06"})
 
-    def test_quarter_rollup_raises_when_marker_missing(self):
+    def test_quarter_rollup_raises_when_marker_missing(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfQuarterMapper(input_format="%Y-%m"),
             window=QuarterWindow(),
@@ -369,7 +369,7 @@ class TestRollupMapperComposition:
         with pytest.raises(ValueError, match="StartOfQuarterMapper.decode_downstream could not parse"):
             mapper.to_upstream("2024-06")
 
-    def test_quarter_rollup_accepts_reordered_output_format(self):
+    def test_quarter_rollup_accepts_reordered_output_format(self) -> None:
         # ``{quarter}`` and ``%Y`` can appear in any order; the format-derived
         # regex pulls out both via named groups.
         mapper = RollupMapper(
@@ -378,14 +378,14 @@ class TestRollupMapperComposition:
         )
         assert mapper.to_upstream("Q2/2024") == frozenset({"2024-04", "2024-05", "2024-06"})
 
-    def test_year_rollup_to_upstream_keys(self):
+    def test_year_rollup_to_upstream_keys(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfYearMapper(input_format="%Y-%m"),
             window=YearWindow(),
         )
         assert mapper.to_upstream("2024") == frozenset(f"2024-{m:02d}" for m in range(1, 13))
 
-    def test_serialize_round_trip(self):
+    def test_serialize_round_trip(self) -> None:
         mapper = RollupMapper(
             upstream_mapper=StartOfWeekMapper(input_format="%Y-%m-%d", output_format="%Y-%m-%d"),
             window=WeekWindow(),
@@ -470,14 +470,14 @@ class TestDirectionValidation:
 
 
 class TestSegmentWindow:
-    def test_to_upstream_returns_full_set_ignoring_anchor(self):
+    def test_to_upstream_returns_full_set_ignoring_anchor(self) -> None:
         w = SegmentWindow(["us", "eu", "apac"])
         result_a = frozenset(w.to_upstream("any-anchor"))
         result_b = frozenset(w.to_upstream("different-anchor"))
         assert result_a == frozenset({"us", "eu", "apac"})
         assert result_a == result_b
 
-    def test_expected_decoded_type_is_str(self):
+    def test_expected_decoded_type_is_str(self) -> None:
         assert SegmentWindow.expected_decoded_type is str
 
     @pytest.mark.parametrize(
@@ -495,15 +495,15 @@ class TestSegmentWindow:
         with pytest.raises(ValueError, match=match):
             SegmentWindow(segments)
 
-    def test_deduplication(self):
+    def test_deduplication(self) -> None:
         w = SegmentWindow(["us", "us", "eu"])
         assert frozenset(w.to_upstream("any")) == frozenset({"us", "eu"})
 
-    def test_serialize_uses_sorted_order(self):
+    def test_serialize_uses_sorted_order(self) -> None:
         w = SegmentWindow(["z", "a", "m"])
         assert w.serialize() == {"segments": ["a", "m", "z"]}
 
-    def test_deserialize_round_trip(self):
+    def test_deserialize_round_trip(self) -> None:
         w = SegmentWindow(["us", "eu", "apac"])
         restored = SegmentWindow.deserialize(w.serialize())
         assert isinstance(restored, SegmentWindow)
@@ -536,7 +536,7 @@ class TestWindowSerializationGate:
         )
 
     @pytest.mark.usefixtures("window_plugin")
-    def test_registered_custom_window_round_trips(self):
+    def test_registered_custom_window_round_trips(self) -> None:
         w = CustomRegWindow()
         restored = decode_window(encode_window(w))
         assert type(restored) is CustomRegWindow
@@ -550,13 +550,13 @@ class TestWindowSerializationGate:
         with pytest.raises(WindowNotSupported, match="UnregisteredWindow"):
             encode_window(UnregisteredWindow())
 
-    def test_unregistered_import_path_raises_on_decode(self):
+    def test_unregistered_import_path_raises_on_decode(self) -> None:
         with mock.patch("airflow.serialization.decoders.import_string") as mock_import:
             with pytest.raises(WindowNotSupported, match="os.system"):
                 decode_window({Encoding.TYPE: "os.system", Encoding.VAR: {}})
         mock_import.assert_not_called()
 
-    def test_builtin_windows_fast_path_unchanged(self):
+    def test_builtin_windows_fast_path_unchanged(self) -> None:
         # The fast-path dict must contain exactly 7 entries, one per builtin SDK class.
         # Verify that every entry maps to the canonical core import path.
         expected = {
