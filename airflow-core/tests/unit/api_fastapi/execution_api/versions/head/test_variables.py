@@ -74,7 +74,7 @@ class TestGetVariable:
             ("var2/with_slash", "slash_value"),
         ],
     )
-    def test_variable_get_from_db(self, client, session, key, value):
+    def test_variable_get_from_db(self, client, session, key, value) -> None:
         Variable.set(key=key, value=value, session=session)
         session.commit()
 
@@ -91,7 +91,7 @@ class TestGetVariable:
         "os.environ",
         {"AIRFLOW_VAR_KEY1": "VALUE"},
     )
-    def test_variable_get_from_env_var(self, client, session):
+    def test_variable_get_from_env_var(self, client, session) -> None:
         response = client.get("/execution/variables/key1")
 
         assert response.status_code == 200
@@ -108,7 +108,7 @@ class TestGetVariable:
             "Execution API should not route through Task SDK Variable.get in server context"
         ),
     )
-    def test_variable_get_uses_server_path_when_supervisor_comms_exists(self, mock_sdk_get, client):
+    def test_variable_get_uses_server_path_when_supervisor_comms_exists(self, mock_sdk_get, client) -> None:
         with force_server_context():
             response = client.get("/execution/variables/key1")
 
@@ -122,7 +122,7 @@ class TestGetVariable:
             "non/existent/slash/var",
         ],
     )
-    def test_variable_get_not_found(self, client, key):
+    def test_variable_get_not_found(self, client, key) -> None:
         response = client.get(f"/execution/variables/{key}")
 
         assert response.status_code == 404
@@ -134,7 +134,7 @@ class TestGetVariable:
         }
 
     @pytest.mark.usefixtures("access_denied")
-    def test_variable_get_access_denied(self, client, caplog):
+    def test_variable_get_access_denied(self, client, caplog) -> None:
         with caplog.at_level(logging.DEBUG):
             response = client.get("/execution/variables/key1")
 
@@ -162,7 +162,7 @@ class TestPutVariable:
             ),
         ],
     )
-    def test_should_create_variable(self, client, key, payload, session):
+    def test_should_create_variable(self, client, key, payload, session) -> None:
         response = client.put(
             f"/execution/variables/{key}",
             json=payload,
@@ -206,7 +206,7 @@ class TestPutVariable:
             pytest.param("var_create", {"description": "description"}, "missing", id="missing-value"),
         ],
     )
-    def test_variable_missing_mandatory_fields(self, client, key, payload, error_type, session):
+    def test_variable_missing_mandatory_fields(self, client, key, payload, error_type, session) -> None:
         response = client.put(
             f"/execution/variables/{key}",
             json=payload,
@@ -230,7 +230,7 @@ class TestPutVariable:
             ),
         ],
     )
-    def test_variable_adding_extra_fields(self, client, key, payload, session):
+    def test_variable_adding_extra_fields(self, client, key, payload, session) -> None:
         response = client.put(
             f"/execution/variables/{key}",
             json=payload,
@@ -246,7 +246,7 @@ class TestPutVariable:
             "var_create/with_slash",
         ],
     )
-    def test_overwriting_existing_variable(self, client, session, key):
+    def test_overwriting_existing_variable(self, client, session, key) -> None:
         Variable.set(key=key, value="value", session=session)
         session.commit()
 
@@ -264,7 +264,7 @@ class TestPutVariable:
         assert var_from_db.val == payload["value"]
 
     @pytest.mark.usefixtures("access_denied")
-    def test_post_variable_access_denied(self, client, caplog):
+    def test_post_variable_access_denied(self, client, caplog) -> None:
         with caplog.at_level(logging.DEBUG):
             key = "var_create"
             payload = {"value": "{}"}
@@ -297,7 +297,7 @@ class TestGetVariableKeys:
             pytest.param("staging_", set(), id="no-match"),
         ],
     )
-    def test_get_variable_keys(self, client, session, prefix, expected_keys):
+    def test_get_variable_keys(self, client, session, prefix, expected_keys) -> None:
         Variable.set(key="prod_db_url", value="postgres://...", session=session)
         Variable.set(key="prod_api_key", value="secret", session=session)
         Variable.set(key="dev_debug", value="true", session=session)
@@ -314,13 +314,13 @@ class TestGetVariableKeys:
         assert set(body["keys"]) == expected_keys
         assert body["total_entries"] == len(expected_keys)
 
-    def test_get_variable_keys_empty_db(self, client):
+    def test_get_variable_keys_empty_db(self, client) -> None:
         response = client.get("/execution/variables/keys")
 
         assert response.status_code == 200
         assert response.json() == {"keys": [], "total_entries": 0}
 
-    def test_get_variable_keys_paginates_with_limit_and_offset(self, client, session):
+    def test_get_variable_keys_paginates_with_limit_and_offset(self, client, session) -> None:
         for i in range(5):
             Variable.set(key=f"k{i}", value=str(i), session=session)
         session.commit()
@@ -342,7 +342,7 @@ class TestGetVariableKeys:
             pytest.param({"offset": -1}, 422, id="offset-negative"),
         ],
     )
-    def test_get_variable_keys_validates_pagination_bounds(self, client, params, expected_status):
+    def test_get_variable_keys_validates_pagination_bounds(self, client, params, expected_status) -> None:
         response = client.get("/execution/variables/keys", params=params)
         assert response.status_code == expected_status
 
@@ -355,7 +355,7 @@ class TestDeleteVariable:
             (["key3/with_slash", "key4"], "key3/with_slash"),
         ],
     )
-    def test_should_delete_variable(self, client, session, keys_to_create, key_to_delete):
+    def test_should_delete_variable(self, client, session, keys_to_create, key_to_delete) -> None:
         for i, key in enumerate(keys_to_create, 1):
             Variable.set(key=key, value=str(i))
 
@@ -369,7 +369,7 @@ class TestDeleteVariable:
         vars = session.scalars(select(Variable)).all()
         assert len(vars) == len(keys_to_create) - 1
 
-    def test_should_not_delete_variable(self, client, session):
+    def test_should_not_delete_variable(self, client, session) -> None:
         Variable.set(key="key", value="value")
 
         vars = session.scalars(select(Variable)).all()
@@ -382,7 +382,7 @@ class TestDeleteVariable:
         vars = session.scalars(select(Variable)).all()
         assert len(vars) == 1
 
-    def test_variable_delete_uses_server_path_when_supervisor_comms_exists(self, client, session):
+    def test_variable_delete_uses_server_path_when_supervisor_comms_exists(self, client, session) -> None:
         # Patched below, not by decorator: this setup must run before ``SUPERVISOR_COMMS`` is visible.
         Variable.set(key="var_server_delete", value="to_delete", session=session)
         session.commit()

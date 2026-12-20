@@ -223,7 +223,7 @@ def _clean():
 
 @pytest.mark.usefixtures("setup")
 class TestGetGanttDataEndpoint:
-    def test_should_response_200(self, test_client):
+    def test_should_response_200(self, test_client) -> None:
         with assert_queries_count(3):
             response = test_client.get(f"/gantt/{DAG_ID}/run_1")
         assert response.status_code == 200
@@ -324,7 +324,7 @@ class TestGetGanttDataEndpoint:
         assert ti["end_date"] == expected_end
         assert ti["state"] == expected_state
 
-    def test_sorted_by_task_id_and_try_number(self, test_client):
+    def test_sorted_by_task_id_and_try_number(self, test_client) -> None:
         with assert_queries_count(3):
             response = test_client.get(f"/gantt/{DAG_ID}/run_1")
         assert response.status_code == 200
@@ -333,7 +333,7 @@ class TestGetGanttDataEndpoint:
         sorted_tis = sorted(task_instances, key=lambda x: (x["task_id"], x["try_number"]))
         assert task_instances == sorted_tis
 
-    def test_timing_fields_are_returned(self, test_client):
+    def test_timing_fields_are_returned(self, test_client) -> None:
         response = test_client.get(f"/gantt/{DAG_ID}/run_1")
         assert response.status_code == 200
         data = response.json()
@@ -345,7 +345,7 @@ class TestGetGanttDataEndpoint:
         assert tis[TASK_ID_3]["scheduled_dttm"] is None
         assert tis[TASK_ID_3]["queued_dttm"] is None
 
-    def test_archived_attempts_stay_on_the_chart(self, test_client, dag_maker, session):
+    def test_archived_attempts_stay_on_the_chart(self, test_client, dag_maker, session) -> None:
         with dag_maker("gantt_cleared", serialized=True):
             EmptyOperator(task_id="work")
         dr = dag_maker.create_dagrun()
@@ -374,7 +374,7 @@ class TestGetGanttDataEndpoint:
         rows = [row for row in response.json()["task_instances"] if row["task_id"] == "work"]
         assert {row["try_number"] for row in rows} == {1, 2}
 
-    def test_loop_passes_keep_exact_identity(self, test_client, dag_maker, session):
+    def test_loop_passes_keep_exact_identity(self, test_client, dag_maker, session) -> None:
         @task_group
         def body():
             EmptyOperator(task_id="work")
@@ -408,11 +408,11 @@ class TestGetGanttDataEndpoint:
             row["loop_iteration"] == {"loop_id": "body", "iteration": row["region_index"]} for row in rows
         )
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/gantt/{DAG_ID}/run_1")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/gantt/{DAG_ID}/run_1")
         assert response.status_code == 403
 
@@ -424,7 +424,7 @@ class TestGetGanttDataEndpoint:
             pytest.param("invalid_dag", "invalid_run", id="both_invalid"),
         ],
     )
-    def test_should_response_404(self, test_client, dag_id, run_id):
+    def test_should_response_404(self, test_client, dag_id, run_id) -> None:
         with assert_queries_count(4):
             response = test_client.get(f"/gantt/{dag_id}/{run_id}")
         assert response.status_code == 404
@@ -459,7 +459,7 @@ class TestGetGanttDataEndpoint:
             ),
         ],
     )
-    def test_time_range_filters(self, test_client, params, expected_task_ids):
+    def test_time_range_filters(self, test_client, params, expected_task_ids) -> None:
         with assert_queries_count(3):
             response = test_client.get(f"/gantt/{DAG_ID}/run_1", params=params)
         assert response.status_code == 200
@@ -467,7 +467,7 @@ class TestGetGanttDataEndpoint:
         actual_task_ids = sorted(ti["task_id"] for ti in data["task_instances"])
         assert actual_task_ids == expected_task_ids
 
-    def test_null_start_date_excluded_by_past_lte(self, test_client, session):
+    def test_null_start_date_excluded_by_past_lte(self, test_client, session) -> None:
         ti = session.scalars(
             select(TaskInstance).where(
                 TaskInstance.dag_id == DAG_ID,
@@ -545,7 +545,7 @@ class TestGetGanttDataEndpoint:
             pytest.param({"mapped_task_ids": ["not_a_task"]}, [], id="unknown_task_id"),
         ],
     )
-    def test_mapped_task_instances_are_opt_in(self, test_client, params, expected_map_indexes):
+    def test_mapped_task_instances_are_opt_in(self, test_client, params, expected_map_indexes) -> None:
         response = test_client.get(f"/gantt/{DAG_ID_2}/run_2", params=params)
 
         assert response.status_code == 200, response.text
@@ -553,7 +553,7 @@ class TestGetGanttDataEndpoint:
         assert [row["map_index"] for row in rows if row["task_id"] == MAPPED_TASK_ID] == expected_map_indexes
         assert [row["task_id"] for row in rows if row["map_index"] == -1] == [TASK_ID]
 
-    def test_mapped_task_returns_every_try_ordered_by_map_index(self, test_client, session):
+    def test_mapped_task_returns_every_try_ordered_by_map_index(self, test_client, session) -> None:
         first = session.scalar(
             select(TaskInstance).where(
                 TaskInstance.dag_id == DAG_ID_2,
@@ -581,7 +581,7 @@ class TestGetGanttDataEndpoint:
         rows = [row for row in response.json()["task_instances"] if row["task_id"] == MAPPED_TASK_ID]
         assert [(row["map_index"], row["try_number"]) for row in rows] == [(0, 1), (1, 1), (1, 2), (2, 1)]
 
-    def test_run_with_only_mapped_task_instances_is_found(self, test_client, session):
+    def test_run_with_only_mapped_task_instances_is_found(self, test_client, session) -> None:
         session.execute(
             delete(TaskInstance).where(
                 TaskInstance.dag_id == DAG_ID_2,
@@ -596,12 +596,12 @@ class TestGetGanttDataEndpoint:
         assert response.status_code == 200, response.text
         assert response.json()["task_instances"] == []
 
-    def test_negative_map_index_is_rejected(self, test_client):
+    def test_negative_map_index_is_rejected(self, test_client) -> None:
         response = test_client.get(f"/gantt/{DAG_ID_2}/run_2", params={"map_index_gte": -1})
 
         assert response.status_code == 422
 
-    def test_filtered_out_existing_run_returns_empty_200(self, test_client):
+    def test_filtered_out_existing_run_returns_empty_200(self, test_client) -> None:
         with assert_queries_count(4):
             response = test_client.get(
                 f"/gantt/{DAG_ID}/run_1", params={"start_date_gte": "2025-01-01T00:00:00Z"}
@@ -612,7 +612,7 @@ class TestGetGanttDataEndpoint:
         assert data["run_id"] == "run_1"
         assert data["task_instances"] == []
 
-    def test_filtered_missing_run_still_404(self, test_client):
+    def test_filtered_missing_run_still_404(self, test_client) -> None:
         with assert_queries_count(4):
             response = test_client.get(
                 f"/gantt/{DAG_ID}/invalid_run", params={"start_date_gte": "2025-01-01T00:00:00Z"}

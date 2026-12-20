@@ -131,7 +131,7 @@ class TestNoSyncDbOnEventLoop:
         _clear_db_rows_the_routes_create()
 
     @pytest.mark.parametrize("mode", MODES)
-    def test_unlisted_routes_do_not_block_the_event_loop(self, test_client, event_loop_queries, mode):
+    def test_unlisted_routes_do_not_block_the_event_loop(self, test_client, event_loop_queries, mode) -> None:
         routes = _list_routes(test_client.app)
         assert routes, "found no routes, so this would pass vacuously"
         known = set(KNOWN_SYNC_DB)
@@ -159,7 +159,7 @@ class TestNoSyncDbOnEventLoop:
             "known_sync_db_on_event_loop.txt once fixed or the route is gone",
         ),
     )
-    def test_known_route_no_longer_blocks(self, test_client, event_loop_queries, entry):
+    def test_known_route_no_longer_blocks(self, test_client, event_loop_queries, entry) -> None:
         route, mode = entry.rsplit("::", 1)
         method, path = route.split(" ", 1)
         assert not _send_request(test_client, event_loop_queries, method, path, mode)
@@ -304,14 +304,14 @@ class TestNoThreadpoolOffload:
     listed in ``known_api_server_threadpool_offloads.txt`` next to this test.
     """
 
-    def test_no_unlisted_offload(self):
+    def test_no_unlisted_offload(self) -> None:
         unexpected = sorted(_find_offloads() - ALLOWED_OFFLOADS - set(KNOWN_OFFLOADS))
         assert not unexpected, (
             "These functions offload work to a thread. Use an async call instead, or paste the lines "
             "into known_api_server_threadpool_offloads.txt next to this test:\n" + "\n".join(unexpected)
         )
 
-    def test_allowed_offloads_still_exist(self):
+    def test_allowed_offloads_still_exist(self) -> None:
         stale = sorted(ALLOWED_OFFLOADS - _find_offloads())
         assert not stale, "These ALLOWED_OFFLOADS no longer offload, remove them:\n" + "\n".join(stale)
 
@@ -323,5 +323,5 @@ class TestNoThreadpoolOffload:
             "known_api_server_threadpool_offloads.txt once fixed or the function is gone",
         ),
     )
-    def test_known_site_no_longer_offloads(self, site):
+    def test_known_site_no_longer_offloads(self, site) -> None:
         assert site not in _find_offloads()

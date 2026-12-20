@@ -126,7 +126,7 @@ def restore_cli_parser():
 
 
 class TestCli:
-    def test_arg_flags_are_non_empty_tuples(self):
+    def test_arg_flags_are_non_empty_tuples(self) -> None:
         """Test that every Arg defines flags as a non-empty tuple with distinct values."""
         cli_args = _get_cli_args()
         assert cli_args
@@ -139,7 +139,7 @@ class TestCli:
                 f"{source}: Arg defines duplicate flags {arg.flags!r}"
             )
 
-    def test_arg_option_long_only(self):
+    def test_arg_option_long_only(self) -> None:
         """Test that single-flag CLI Arg names follow long, short, or positional conventions."""
         cli_args = _get_cli_args()
         assert cli_args
@@ -150,7 +150,7 @@ class TestCli:
         for source, arg in single_flag_args:
             _assert_valid_flag(source, arg.flags[0], allow_positional=True)
 
-    def test_arg_option_mix_short_long(self):
+    def test_arg_option_mix_short_long(self) -> None:
         """Test that multi-flag CLI Arg names use valid short and long options."""
         cli_args = _get_cli_args()
         assert cli_args
@@ -166,7 +166,7 @@ class TestCli:
             for flag in arg.flags:
                 _assert_valid_flag(source, flag, allow_positional=False)
 
-    def test_arg_help_text(self):
+    def test_arg_help_text(self) -> None:
         """Test that every Arg defines a non-empty help string."""
         cli_args = _get_cli_args()
         assert cli_args
@@ -177,7 +177,7 @@ class TestCli:
             )
             assert help_text.strip(), f"{source}: Arg {arg.flags!r} help text must not be empty"
 
-    def test_subcommand_name_and_help(self):
+    def test_subcommand_name_and_help(self) -> None:
         """Test that every command and group uses a kebab-case name and defines non-empty help."""
         command_groups = _get_command_groups()
         assert command_groups
@@ -191,7 +191,7 @@ class TestCli:
                 )
                 assert command.help.strip(), f"{group_name} > {command.name}: command help must not be empty"
 
-    def test_subcommand_conflict(self):
+    def test_subcommand_conflict(self) -> None:
         """Test that no command group contains duplicate subcommand names."""
         command_groups = _get_command_groups()
         assert command_groups
@@ -203,7 +203,7 @@ class TestCli:
             ]
             assert not duplicates, f"Command group {group_name} has duplicate subcommands: {duplicates}"
 
-    def test_subcommand_arg_name_conflict(self):
+    def test_subcommand_arg_name_conflict(self) -> None:
         """Test that no command repeats the same Arg definition."""
         command_groups = _get_command_groups()
         assert command_groups
@@ -215,7 +215,7 @@ class TestCli:
                         f"Command {group_name} > {command.name} has duplicate Arg definitions: {duplicates}"
                     )
 
-    def test_subcommand_arg_flag_conflict(self):
+    def test_subcommand_arg_flag_conflict(self) -> None:
         """Test that no command defines conflicting positional, short, or long flags."""
         command_groups = _get_command_groups()
         assert command_groups
@@ -254,7 +254,7 @@ class TestCli:
         "airflow.providers_manager.ProvidersManager.cli_command_functions",
         new_callable=mock.PropertyMock,
     )
-    def test_dynamic_conflict_detection(self, mock_cli_command_functions: MagicMock):
+    def test_dynamic_conflict_detection(self, mock_cli_command_functions: MagicMock) -> None:
         mock_cli_command_functions.return_value = [self.mock_duplicate_command]
 
         test_command = ActionCommand(
@@ -277,7 +277,7 @@ class TestCli:
         "module_pattern",
         ["airflow.auth.managers", "airflow.executors.executor_loader"],
     )
-    def test_should_not_import_in_cli_parser(self, module_pattern: str):
+    def test_should_not_import_in_cli_parser(self, module_pattern: str) -> None:
         """Test that cli_parser does not import auth_managers or executor_loader at import time."""
         # Remove the module from sys.modules if present to force a fresh import
         import sys
@@ -531,7 +531,7 @@ class TestCli:
                 # Auth manager is not in the without_check, no warning
                 mock_import_string.assert_not_called()
 
-    def test_falsy_default_value(self):
+    def test_falsy_default_value(self) -> None:
         arg = cli_config.Arg(("--test",), default=0, type=int)
         parser = argparse.ArgumentParser()
         arg.add_to_parser(parser)
@@ -551,11 +551,11 @@ class TestCli:
             (["--no-only-idle"], False),
         ],
     )
-    def test_only_idle_flag_is_tri_state(self, argv, expected):
+    def test_only_idle_flag_is_tri_state(self, argv, expected) -> None:
         args = cli_parser.get_parser().parse_args(["scheduler", *argv])
         assert args.only_idle is expected
 
-    def test_only_idle_help_survives_rich_markup_rendering(self):
+    def test_only_idle_help_survives_rich_markup_rendering(self) -> None:
         """The help formatter renders Rich markup, which silently swallows ``[section]`` text."""
         stdout = StringIO()
         with contextlib.redirect_stdout(stdout), pytest.raises(SystemExit):
@@ -563,7 +563,7 @@ class TestCli:
 
         assert "scheduler.only_idle" in stdout.getvalue()
 
-    def test_commands_and_command_group_sections(self):
+    def test_commands_and_command_group_sections(self) -> None:
         parser = cli_parser.get_parser()
 
         with contextlib.redirect_stdout(StringIO()) as stdout:
@@ -573,7 +573,7 @@ class TestCli:
         assert "Commands" in stdout_val
         assert "Groups" in stdout_val
 
-    def test_dag_parser_commands_and_comamnd_group_sections(self):
+    def test_dag_parser_commands_and_comamnd_group_sections(self) -> None:
         parser = cli_parser.get_parser(dag_parser=True)
 
         with contextlib.redirect_stdout(StringIO()) as stdout:
@@ -583,7 +583,7 @@ class TestCli:
         assert "Commands" in stdout_val
         assert "Groups" in stdout_val
 
-    def test_should_display_help(self):
+    def test_should_display_help(self) -> None:
         parser = cli_parser.get_parser()
 
         all_command_as_args = [
@@ -599,7 +599,7 @@ class TestCli:
             with pytest.raises(SystemExit):
                 parser.parse_args([*cmd_args, "--help"])
 
-    def test_backfill_reprocess_behavior_help_uses_user_facing_names(self):
+    def test_backfill_reprocess_behavior_help_uses_user_facing_names(self) -> None:
         parser = cli_parser.get_parser()
 
         with contextlib.redirect_stdout(StringIO()) as stdout, pytest.raises(SystemExit):
@@ -612,7 +612,7 @@ class TestCli:
             in normalized_help
         )
 
-    def test_dag_cli_should_display_help(self):
+    def test_dag_cli_should_display_help(self) -> None:
         parser = cli_parser.get_parser(dag_parser=True)
 
         all_command_as_args = [
@@ -635,11 +635,11 @@ class TestCli:
             pytest.param(cli_config.DAG_CLI_TASKS_SUBCOMMANDS, cli_config.TASKS_COMMANDS, id="tasks"),
         ],
     )
-    def test_dag_cli_subcommands_all_exist(self, selected_names, source_commands):
+    def test_dag_cli_subcommands_all_exist(self, selected_names, source_commands) -> None:
         """A name that no longer exists is silently dropped, so guard against stale entries."""
         assert set(selected_names) <= {command.name for command in source_commands}
 
-    def test_dag_cli_parser_keeps_args_when_rebuilt(self):
+    def test_dag_cli_parser_keeps_args_when_rebuilt(self) -> None:
         """``_remove_dag_id_opt`` must not hand argparse a one-shot generator."""
         cli_parser.get_parser.cache_clear()
         first = vars(cli_parser.get_parser(dag_parser=True).parse_args(["dags", "pause"]))
@@ -648,7 +648,7 @@ class TestCli:
         assert "treat_dag_id_as_regex" in first
         assert first.keys() == second.keys()
 
-    def test_positive_int(self):
+    def test_positive_int(self) -> None:
         assert cli_config.positive_int(allow_zero=True)("1") == 1
         assert cli_config.positive_int(allow_zero=True)("0") == 0
 
@@ -657,10 +657,10 @@ class TestCli:
         with pytest.raises(argparse.ArgumentTypeError):
             cli_config.positive_int(allow_zero=True)("-1")
 
-    def test_writable_text_file_dash_returns_stdout(self):
+    def test_writable_text_file_dash_returns_stdout(self) -> None:
         assert cli_config.writable_text_file("-") is sys.stdout
 
-    def test_writable_text_file_opens_path_as_utf8(self, tmp_path):
+    def test_writable_text_file_opens_path_as_utf8(self, tmp_path) -> None:
         path = tmp_path / "out.json"
         with cli_config.writable_text_file(str(path)) as file:
             assert file.encoding == "UTF-8"
@@ -668,7 +668,7 @@ class TestCli:
         assert path.read_text(encoding="utf-8") == "héllo"
 
     @pytest.mark.parametrize("name", ["missing/out.json", ""], ids=["missing-parent", "directory"])
-    def test_writable_text_file_rejects_unopenable_path(self, tmp_path, name):
+    def test_writable_text_file_rejects_unopenable_path(self, tmp_path, name) -> None:
         with pytest.raises(argparse.ArgumentTypeError, match="can't open"):
             cli_config.writable_text_file(str(tmp_path / name))
 
@@ -679,11 +679,11 @@ class TestCli:
             pytest.param(cli_config.ARG_CONN_EXPORT, id="connections-export"),
         ],
     )
-    def test_export_file_args_avoid_deprecated_file_type(self, arg):
+    def test_export_file_args_avoid_deprecated_file_type(self, arg) -> None:
         # argparse.FileType warns when constructed on Python 3.14+, so every CLI command printed it.
         assert arg.kwargs["type"] is cli_config.writable_text_file
 
-    def test_variables_import_help_message_consistency(self):
+    def test_variables_import_help_message_consistency(self) -> None:
         """
         Test that ARG_VAR_IMPORT help message accurately reflects supported file formats.
 
@@ -715,7 +715,7 @@ class TestCli:
             pytest.param(cli_config.ARG_ASSET_LIST_COLUMNS, id="assets-list"),
         ],
     )
-    def test_list_columns_help_matches_default(self, arg):
+    def test_list_columns_help_matches_default(self, arg) -> None:
         default_columns = list(arg.kwargs["default"])
 
         assert f"(default: {default_columns})" in arg.kwargs["help"]
@@ -732,7 +732,7 @@ class TestCli:
             ("custom_executor.CustomKubernetesExecutor", ["kubernetes"]),
         ],
     )
-    def test_cli_parser_executors(self, executor, expected_args):
+    def test_cli_parser_executors(self, executor, expected_args) -> None:
         """Test that CLI commands for the configured executor are present"""
         for expected_arg in expected_args:
             with (
@@ -748,7 +748,7 @@ class TestCli:
                 stderr_val = stderr.getvalue()
                 assert "airflow command error" not in stderr_val
 
-    def test_non_existing_directory_raises_when_metavar_is_dir_for_db_export_cleaned(self):
+    def test_non_existing_directory_raises_when_metavar_is_dir_for_db_export_cleaned(self) -> None:
         """Test that the error message is correct when the directory does not exist."""
         with contextlib.redirect_stderr(StringIO()) as stderr:
             parser = cli_parser.get_parser()
@@ -785,7 +785,7 @@ class TestCli:
             pytest.param(["pools", "delete", "foo", "--output", "json"], id="delete"),
         ],
     )
-    def test_pools_set_and_delete_reject_output_flag(self, argv):
+    def test_pools_set_and_delete_reject_output_flag(self, argv) -> None:
         with contextlib.redirect_stderr(StringIO()) as stderr:
             parser = cli_parser.get_parser()
             with pytest.raises(SystemExit) as e:
@@ -794,7 +794,7 @@ class TestCli:
         assert "unrecognized arguments: --output json" in stderr.getvalue()
 
     @pytest.mark.parametrize("bad_value", ["abc", "-1"])
-    def test_dags_list_jobs_rejects_invalid_limit(self, bad_value):
+    def test_dags_list_jobs_rejects_invalid_limit(self, bad_value) -> None:
         with contextlib.redirect_stderr(StringIO()) as stderr:
             parser = cli_parser.get_parser()
             with pytest.raises(SystemExit) as e:
@@ -810,7 +810,7 @@ class TestCli:
         ],
     )
     @patch("argparse._SubParsersAction")
-    def test_add_command_with_hide(self, mock_subparser_actions, action_cmd):
+    def test_add_command_with_hide(self, mock_subparser_actions, action_cmd) -> None:
         cli_parser._add_command(mock_subparser_actions, action_cmd)
         if action_cmd.hide:
             mock_subparser_actions.add_parser.assert_called_once_with(
@@ -835,7 +835,7 @@ class TestCliSubprocess:
     than from provider distributions which might not be installed in the test environment.
     """
 
-    def test_cli_run_time(self):
+    def test_cli_run_time(self) -> None:
         setup_code = "import subprocess"
         command = [sys.executable, "-m", "airflow", "--help"]
         env = {"PYTHONPATH": os.pathsep.join(sys.path)}
@@ -853,7 +853,7 @@ class TestCliSubprocess:
         timing_result = min(raw_times)
         assert timing_result < threshold
 
-    def test_airflow_config_contains_providers(self):
+    def test_airflow_config_contains_providers(self) -> None:
         """
         Test that airflow config has providers included by default.
 
@@ -871,7 +871,7 @@ class TestCliSubprocess:
         assert CONFIG_FILE.exists()
         assert "celery_config_options" in CONFIG_FILE.read_text()
 
-    def test_airflow_config_output_contains_providers_by_default(self):
+    def test_airflow_config_output_contains_providers_by_default(self) -> None:
         """Test that airflow config has providers excluded in config list when asked for it."""
         CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
         CONFIG_FILE.touch(exist_ok=True)
@@ -886,7 +886,7 @@ class TestCliSubprocess:
         assert result.returncode == 0
         assert "celery_config_options" in result.stdout
 
-    def test_airflow_config_output_does_not_contain_providers_when_excluded(self):
+    def test_airflow_config_output_does_not_contain_providers_when_excluded(self) -> None:
         """Test that airflow config has providers excluded in config list when asked for it."""
         CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
         CONFIG_FILE.unlink(missing_ok=True)

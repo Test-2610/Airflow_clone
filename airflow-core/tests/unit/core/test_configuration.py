@@ -119,28 +119,28 @@ def parameterized_config(template) -> str:
     },
 )
 class TestConf:
-    def test_airflow_home_default(self):
+    def test_airflow_home_default(self) -> None:
         with mock.patch.dict("os.environ"):
             if "AIRFLOW_HOME" in os.environ:
                 del os.environ["AIRFLOW_HOME"]
             assert get_airflow_home() == expand_env_var("~/airflow")
 
-    def test_airflow_home_override(self):
+    def test_airflow_home_override(self) -> None:
         with mock.patch.dict("os.environ", AIRFLOW_HOME="/path/to/airflow"):
             assert get_airflow_home() == "/path/to/airflow"
 
-    def test_airflow_config_default(self):
+    def test_airflow_config_default(self) -> None:
         with mock.patch.dict("os.environ"):
             if "AIRFLOW_CONFIG" in os.environ:
                 del os.environ["AIRFLOW_CONFIG"]
             assert get_airflow_config("/home/airflow") == expand_env_var("/home/airflow/airflow.cfg")
 
-    def test_airflow_config_override(self):
+    def test_airflow_config_override(self) -> None:
         with mock.patch.dict("os.environ", AIRFLOW_CONFIG="/path/to/airflow/airflow.cfg"):
             assert get_airflow_config("/home//airflow") == "/path/to/airflow/airflow.cfg"
 
     @conf_vars({("core", "percent"): "with%%inside"})
-    def test_case_sensitivity(self):
+    def test_case_sensitivity(self) -> None:
         # section and key are case insensitive for get method
         # note: this is not the case for as_dict method
         assert conf.get("core", "percent") == "with%inside"
@@ -148,13 +148,13 @@ class TestConf:
         assert conf.get("CORE", "PERCENT") == "with%inside"
 
     @conf_vars({("core", "key"): "test_value"})
-    def test_set_and_get_with_upper_case(self):
+    def test_set_and_get_with_upper_case(self) -> None:
         # both get and set should be case insensitive
         assert conf.get("Core", "Key") == "test_value"
         conf.set("Core", "Key", "new_test_value")
         assert conf.get("Core", "Key") == "new_test_value"
 
-    def test_config_as_dict(self):
+    def test_config_as_dict(self) -> None:
         """
         Test that getting config as dict works even if
         environment has non-legal env vars
@@ -165,7 +165,7 @@ class TestConf:
         assert asdict.get("VAR") is None
         assert asdict["testsection"]["testkey"] == "testvalue"
 
-    def test_env_var_config(self):
+    def test_env_var_config(self) -> None:
         opt = conf.get("testsection", "testkey")
         assert opt == "testvalue"
 
@@ -174,7 +174,7 @@ class TestConf:
 
         assert conf.has_option("testsection", "testkey")
 
-    def test_env_team(self):
+    def test_env_team(self) -> None:
         with patch(
             "os.environ",
             {
@@ -185,7 +185,7 @@ class TestConf:
             assert conf.get("celery", "result_backend") == "FOO"
             assert conf.get("celery", "result_backend", team_name="unit_test_team") == "BAR"
 
-    def test_team_config_file(self):
+    def test_team_config_file(self) -> None:
         """Test team_name parameter with config file sections, following test_env_team pattern."""
         test_config = textwrap.dedent(
             """
@@ -205,7 +205,7 @@ class TestConf:
             assert test_conf.get("celery", "result_backend") == "FOO"
             assert test_conf.get("celery", "result_backend", team_name="unit_test_team") == "BAR"
 
-    def test_getsection_with_team_name(self):
+    def test_getsection_with_team_name(self) -> None:
         """Test getsection with team_name parameter."""
         test_config = textwrap.dedent(
             """
@@ -232,7 +232,7 @@ class TestConf:
             assert team_section["result_backend"] == "BAR"
             assert team_section["worker_concurrency"] == 32
 
-    def test_getsection_with_team_name_env_var(self):
+    def test_getsection_with_team_name_env_var(self) -> None:
         """Test getsection with team_name parameter respects environment variables."""
         test_config = textwrap.dedent(
             """
@@ -263,7 +263,7 @@ class TestConf:
             assert team_section["worker_concurrency"] == 88
             assert team_section["result_backend"] == "BAR"
 
-    def test_has_option_with_team_name(self):
+    def test_has_option_with_team_name(self) -> None:
         """Test has_option with team_name parameter."""
         test_config = textwrap.dedent(
             """
@@ -288,7 +288,7 @@ class TestConf:
             assert not test_conf.has_option("celery", "team_specific_option")
             assert test_conf.has_option("celery", "team_specific_option", team_name="unit_test_team")
 
-    def test_has_option_with_team_name_env_var(self):
+    def test_has_option_with_team_name_env_var(self) -> None:
         """Test has_option with team_name parameter respects environment variables."""
         test_conf = AirflowConfigParser()
 
@@ -306,7 +306,7 @@ class TestConf:
             assert test_conf.has_option("celery", "env_option", team_name="unit_test_team")
 
     @conf_vars({("core", "percent"): "with%%inside"})
-    def test_conf_as_dict(self):
+    def test_conf_as_dict(self) -> None:
         cfg_dict = conf.as_dict()
 
         # test that configs are picked up
@@ -316,14 +316,14 @@ class TestConf:
         # test env vars
         assert cfg_dict["testsection"]["testkey"] == "testvalue"
 
-    def test_conf_as_dict_source(self):
+    def test_conf_as_dict_source(self) -> None:
         # test display_source
         cfg_dict = conf.as_dict(display_source=True)
         assert cfg_dict["core"]["load_examples"][1] == "airflow.cfg"
         assert cfg_dict["testsection"]["testkey"] == ("testvalue", "env var")
         assert cfg_dict["core"]["fernet_key"] == ("< hidden >", "env var")
 
-    def test_conf_as_dict_sensitive(self):
+    def test_conf_as_dict_sensitive(self) -> None:
         # test display_sensitive
         cfg_dict = conf.as_dict(display_sensitive=True)
         assert cfg_dict["testsection"]["testkey"] == "testvalue"
@@ -334,7 +334,7 @@ class TestConf:
         assert cfg_dict["testsection"]["testkey"] == ("testvalue", "env var")
 
     @conf_vars({("core", "percent"): "with%%inside"})
-    def test_conf_as_dict_raw(self):
+    def test_conf_as_dict_raw(self) -> None:
         # test display_sensitive
         cfg_dict = conf.as_dict(raw=True, display_sensitive=True)
         assert cfg_dict["testsection"]["testkey"] == "testvalue"
@@ -343,7 +343,7 @@ class TestConf:
         assert cfg_dict["testsection"]["testpercent"] == "with%%percent"
         assert cfg_dict["core"]["percent"] == "with%%inside"
 
-    def test_conf_as_dict_exclude_env(self):
+    def test_conf_as_dict_exclude_env(self) -> None:
         # test display_sensitive
         cfg_dict = conf.as_dict(include_env=False, display_sensitive=True)
 
@@ -351,7 +351,7 @@ class TestConf:
         # present at all if we don't ask for env vars to be included.
         assert "testsection" not in cfg_dict
 
-    def test_command_precedence(self):
+    def test_command_precedence(self) -> None:
         test_config = textwrap.dedent(
             """
             [test]
@@ -408,7 +408,7 @@ class TestConf:
         assert "key4" not in cfg_dict["test"]
         assert cfg_dict["test"]["key4_cmd"] == "printf key4_result"
 
-    def test_can_read_dot_section(self):
+    def test_can_read_dot_section(self) -> None:
         test_config = textwrap.dedent(
             """
             [test.abc]
@@ -437,7 +437,7 @@ class TestConf:
             ),
         }
     )
-    def test_config_from_secret_backend(self):
+    def test_config_from_secret_backend(self) -> None:
         """Get Config Value from a Secret Backend"""
         test_config = textwrap.dedent(
             """
@@ -460,7 +460,7 @@ class TestConf:
 
         assert test_conf.get("test", "sql_alchemy_conn") == "sqlite:////Users/airflow/airflow/airflow.db"
 
-    def test_hidding_of_sensitive_config_values(self):
+    def test_hidding_of_sensitive_config_values(self) -> None:
         test_config = textwrap.dedent(
             """
             [test]
@@ -495,7 +495,7 @@ class TestConf:
         assert test_conf.as_dict(display_sensitive=True, include_cmds=False)
 
     @conf_vars({("secrets", "backend"): FAKE_UNREACHABLE_BACKEND_PATH})
-    def test_config_raise_exception_from_secret_backend_connection_error(self):
+    def test_config_raise_exception_from_secret_backend_connection_error(self) -> None:
         """Get Config Value from a Secret Backend"""
         test_config = textwrap.dedent(
             """
@@ -526,7 +526,7 @@ class TestConf:
         ):
             test_conf.get("test", "sql_alchemy_conn")
 
-    def test_getsection(self):
+    def test_getsection(self) -> None:
         test_config = textwrap.dedent(
             """
             [test]
@@ -559,7 +559,7 @@ class TestConf:
 
         assert test_conf.getsection("non_existent_section") is None
 
-    def test_get_section_should_respect_cmd_env_variable(self, tmp_path, monkeypatch):
+    def test_get_section_should_respect_cmd_env_variable(self, tmp_path, monkeypatch) -> None:
         cmd_file = tmp_path / "testfile.sh"
         cmd_file.write_text("#!/usr/bin/env bash\necho -n difficult_unpredictable_cat_password\n")
         cmd_file.chmod(0o0555)
@@ -578,11 +578,11 @@ class TestConf:
             ("only_string_value", str),
         ],
     )
-    def test_config_value_types(self, key, type):
+    def test_config_value_types(self, key, type) -> None:
         section_dict = conf.getsection("example_section")
         assert isinstance(section_dict[key], type)
 
-    def test_command_from_env(self):
+    def test_command_from_env(self) -> None:
         test_cmdenv_config = textwrap.dedent(
             """\
             [testcmdenv]
@@ -604,14 +604,14 @@ class TestConf:
             assert test_cmdenv_conf.get("testcmdenv", "notacommand") == "OK"
 
     @pytest.mark.parametrize(("display_sensitive", "result"), [(True, "OK"), (False, "< hidden >")])
-    def test_as_dict_display_sensitivewith_command_from_env(self, display_sensitive, result):
+    def test_as_dict_display_sensitivewith_command_from_env(self, display_sensitive, result) -> None:
         test_cmdenv_conf = AirflowConfigParser()
         test_cmdenv_conf.sensitive_config_values.add(("testcmdenv", "itsacommand"))
         with mock.patch.dict("os.environ"):
             asdict = test_cmdenv_conf.as_dict(True, display_sensitive)
             assert asdict["testcmdenv"]["itsacommand"] == (result, "cmd")
 
-    def test_parameterized_config_gen(self):
+    def test_parameterized_config_gen(self) -> None:
         config = textwrap.dedent(
             """
             [core]
@@ -634,7 +634,7 @@ class TestConf:
         assert "{AIRFLOW_HOME}" not in cfg
         assert "{FERNET_KEY}" not in cfg
 
-    def test_config_use_original_when_original_and_fallback_are_present(self):
+    def test_config_use_original_when_original_and_fallback_are_present(self) -> None:
         assert conf.has_option("core", "FERNET_KEY")
         assert not conf.has_option("core", "FERNET_KEY_CMD")
 
@@ -645,7 +645,7 @@ class TestConf:
 
         assert fernet_key == fallback_fernet_key
 
-    def test_config_throw_error_when_original_and_fallback_is_absent(self):
+    def test_config_throw_error_when_original_and_fallback_is_absent(self) -> None:
         assert conf.has_option("core", "FERNET_KEY")
         assert not conf.has_option("core", "FERNET_KEY_CMD")
 
@@ -657,7 +657,7 @@ class TestConf:
         message = "section/key [core/fernet_key] not found in config"
         assert message == exception
 
-    def test_config_override_original_when_non_empty_envvar_is_provided(self):
+    def test_config_override_original_when_non_empty_envvar_is_provided(self) -> None:
         key = "AIRFLOW__CORE__FERNET_KEY"
         value = "some value"
 
@@ -666,7 +666,7 @@ class TestConf:
 
         assert value == fernet_key
 
-    def test_config_override_original_when_empty_envvar_is_provided(self):
+    def test_config_override_original_when_empty_envvar_is_provided(self) -> None:
         key = "AIRFLOW__CORE__FERNET_KEY"
         value = "some value"
 
@@ -676,7 +676,7 @@ class TestConf:
         assert value == fernet_key
 
     @mock.patch.dict("os.environ", {"AIRFLOW__CORE__DAGS_FOLDER": "/tmp/test_folder"})
-    def test_write_should_respect_env_variable(self):
+    def test_write_should_respect_env_variable(self) -> None:
         parser = AirflowConfigParser()
         with StringIO() as string_file:
             parser.write(string_file, show_values=True)
@@ -684,14 +684,14 @@ class TestConf:
         assert "dags_folder = /tmp/test_folder" in content
 
     @mock.patch.dict("os.environ", {"AIRFLOW__CORE__DAGS_FOLDER": "/tmp/test_folder"})
-    def test_write_with_only_defaults_should_not_respect_env_variable(self):
+    def test_write_with_only_defaults_should_not_respect_env_variable(self) -> None:
         parser = AirflowConfigParser()
         with StringIO() as string_file:
             parser.write(string_file, only_defaults=True)
             content = string_file.getvalue()
         assert "dags_folder = /tmp/test_folder" not in content
 
-    def test_run_command(self):
+    def test_run_command(self) -> None:
         write = r'sys.stdout.buffer.write("\u1000foo".encode("utf8"))'
 
         cmd = f"import sys; {write}; sys.stdout.flush()"
@@ -702,10 +702,10 @@ class TestConf:
         with pytest.raises(AirflowConfigException):
             run_command('bash -c "exit 1"')
 
-    def test_confirm_unittest_mod(self):
+    def test_confirm_unittest_mod(self) -> None:
         assert conf.getboolean("core", "unit_test_mode")
 
-    def test_enum_default_task_weight_rule_from_conf(self):
+    def test_enum_default_task_weight_rule_from_conf(self) -> None:
         test_conf = AirflowConfigParser(default_config="")
         test_conf.read_dict({"core": {"default_task_weight_rule": "sidestream"}})
         with pytest.raises(AirflowConfigException) as ctx:
@@ -717,7 +717,7 @@ class TestConf:
         )
         assert message == exception
 
-    def test_enum_logging_levels(self):
+    def test_enum_logging_levels(self) -> None:
         test_conf = AirflowConfigParser(default_config="")
         test_conf.read_dict({"logging": {"logging_level": "XXX"}})
         with pytest.raises(AirflowConfigException) as ctx:
@@ -729,7 +729,7 @@ class TestConf:
         )
         assert message == exception
 
-    def test_as_dict_works_without_sensitive_cmds(self):
+    def test_as_dict_works_without_sensitive_cmds(self) -> None:
         conf_materialize_cmds = conf.as_dict(display_sensitive=True, raw=True, include_cmds=True)
         conf_maintain_cmds = conf.as_dict(display_sensitive=True, raw=True, include_cmds=False)
 
@@ -744,7 +744,7 @@ class TestConf:
             == conf_maintain_cmds["database"]["sql_alchemy_conn"]
         )
 
-    def test_as_dict_respects_sensitive_cmds(self):
+    def test_as_dict_respects_sensitive_cmds(self) -> None:
         conf_conn = conf["database"]["sql_alchemy_conn"]
         test_conf = copy.deepcopy(conf)
         test_conf.read_string(
@@ -779,7 +779,7 @@ class TestConf:
         {"AIRFLOW__DATABASE__SQL_ALCHEMY_CONN_CMD": "echo -n 'postgresql+psycopg2://'"},
         clear=True,
     )
-    def test_as_dict_respects_sensitive_cmds_from_env(self):
+    def test_as_dict_respects_sensitive_cmds_from_env(self) -> None:
         test_conf = copy.deepcopy(conf)
         test_conf.read_string("")
 
@@ -796,7 +796,7 @@ class TestConf:
             ("workers", "secrets_backend_kwargs"): '{"connections_prefix": "/airflow"}',
         }
     )
-    def test_initialize_secrets_backends_on_workers(self):
+    def test_initialize_secrets_backends_on_workers(self) -> None:
         """Tests if secrets backend and default backends are loaded correctly for workers."""
         backends = initialize_secrets_backends(DEFAULT_SECRETS_SEARCH_PATH_WORKERS)
         backend_classes = [backend.__class__.__name__ for backend in backends]
@@ -812,7 +812,7 @@ class TestConf:
             ("workers", "secrets_backend_kwargs"): '{"use_ssl": false}',
         }
     )
-    def test_secrets_backends_kwargs_on_workers(self):
+    def test_secrets_backends_kwargs_on_workers(self) -> None:
         """Tests if secrets backend kwargs are loaded correctly for workers."""
         backends = initialize_secrets_backends(DEFAULT_SECRETS_SEARCH_PATH_WORKERS)
         fake_backend = next(
@@ -899,7 +899,7 @@ class TestConf:
             for key, value in expected_backend_kwargs.items():
                 assert getattr(secrets_backend, key) == value
 
-    def test_build_kwarg_env_prefix(self):
+    def test_build_kwarg_env_prefix(self) -> None:
         """Test that _build_kwarg_env_prefix generates the correct prefixes."""
         from airflow._shared.configuration.parser import _build_kwarg_env_prefix
 
@@ -917,7 +917,7 @@ class TestConf:
             "OTHER_VAR": "irrelevant",
         },
     )
-    def test_collect_kwarg_env_vars(self):
+    def test_collect_kwarg_env_vars(self) -> None:
         """Test that _collect_kwarg_env_vars collects matching vars and ignores empty keys."""
         from airflow._shared.configuration.parser import _collect_kwarg_env_vars
 
@@ -929,7 +929,7 @@ class TestConf:
         "os.environ",
         {"AIRFLOW__WORKERS__SECRETS_BACKEND_KWARG__CONNECTIONS_PREFIX": "/worker/connections"},
     )
-    def test_worker_backend_kwarg_env_vars(self):
+    def test_worker_backend_kwarg_env_vars(self) -> None:
         """Per-key env var is picked up for the workers secrets backend."""
         backends = ensure_secrets_loaded(DEFAULT_SECRETS_SEARCH_PATH_WORKERS)
         secrets_backend = backends[0]
@@ -942,7 +942,7 @@ class TestConf:
         "os.environ",
         {"AIRFLOW__SECRETS__BACKEND_KWARG__ROLE_ID": "super-secret-role"},
     )
-    def test_mask_secrets_includes_backend_kwarg_env_vars(self, mock_sdk_mask, mock_core_mask):
+    def test_mask_secrets_includes_backend_kwarg_env_vars(self, mock_sdk_mask, mock_core_mask) -> None:
         """Per-key BACKEND_KWARG__* env var values are registered with the masker at startup."""
         conf.mask_secrets()
         all_core_masked = [call.args[0] for call in mock_core_mask.call_args_list]
@@ -965,7 +965,7 @@ class TestConf:
         result = test_conf.get("test", "key", fallback="default_value")
         assert result == "default_value"
 
-    def test_validate_sets_is_validated_flag(self):
+    def test_validate_sets_is_validated_flag(self) -> None:
         """Test that validate() sets is_validated to True."""
         test_conf = AirflowConfigParser(default_config="")
         assert test_conf.is_validated is False
@@ -1003,7 +1003,7 @@ class TestConf:
             failing_conf.validate()
         assert failing_conf.is_validated is False
 
-    def test_validate_is_idempotent(self):
+    def test_validate_is_idempotent(self) -> None:
         """Test that running validate() multiple times is idempotent."""
         test_conf = AirflowConfigParser(default_config="")
 
@@ -1031,7 +1031,7 @@ class TestConf:
 
         assert test_conf.get("core", "executor") == "LocalExecutor"
 
-    def test_write_pretty_prints_multiline_json(self):
+    def test_write_pretty_prints_multiline_json(self) -> None:
         """
         Tests that the `write` method correctly pretty-prints
         a config value that is a valid multi-line JSON string.
@@ -1058,7 +1058,7 @@ class TestConf:
         assert expected_formatted_string in content
         assert json_string not in content
 
-    def test_write_handles_multiline_non_json_string(self):
+    def test_write_handles_multiline_non_json_string(self) -> None:
         """
         Tests that `write` does not crash when encountering a multi-line string
         that is NOT valid JSON.
@@ -1103,7 +1103,7 @@ class TestConf:
     )
     @mock.patch.dict("os.environ", {}, clear=False)
     @mock.patch("airflow.configuration.find_spec", return_value=object())
-    def test_upgrade_postgres_metastore_conn(self, mock_find_spec, input_scheme, expected_scheme):
+    def test_upgrade_postgres_metastore_conn(self, mock_find_spec, input_scheme, expected_scheme) -> None:
         """Assumes psycopg (v3) is installed; see the sibling ``_without_psycopg3`` test for the
         fallback, since whether psycopg3 is actually present varies across CI environments
         (e.g. a lowest-dependencies job that doesn't install it)."""
@@ -1124,7 +1124,7 @@ class TestConf:
     )
     @mock.patch.dict("os.environ", {}, clear=False)
     @mock.patch("airflow.configuration.find_spec", return_value=object())
-    def test_upgrade_postgres_metastore_conn_warning(self, mock_find_spec, input_url, should_warn):
+    def test_upgrade_postgres_metastore_conn_warning(self, mock_find_spec, input_url, should_warn) -> None:
         """Only the really unsupported ``postgres`` schemes warn; bare ``postgresql`` is valid."""
         os.environ["AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"] = input_url
         test_conf = AirflowConfigParser()
@@ -1180,7 +1180,7 @@ class TestDeprecatedConf:
             ("celery", "celeryd_concurrency"): None,
         }
     )
-    def test_deprecated_options(self):
+    def test_deprecated_options(self) -> None:
         # Guarantee we have a deprecated setting, so we test the deprecation
         # lookup even if we remove this explicit fallback
         with set_deprecated_options(
@@ -1248,7 +1248,7 @@ class TestDeprecatedConf:
             ("celery", "celery_result_backend_cmd"): None,
         }
     )
-    def test_deprecated_options_cmd(self):
+    def test_deprecated_options_cmd(self) -> None:
         # Guarantee we have a deprecated setting, so we test the deprecation
         # lookup even if we remove this explicit fallback
         with (
@@ -1269,7 +1269,7 @@ class TestDeprecatedConf:
                 if tmp:
                     os.environ["AIRFLOW__CELERY__RESULT_BACKEND"] = tmp
 
-    def test_deprecated_values_from_conf(self):
+    def test_deprecated_values_from_conf(self) -> None:
         test_conf = AirflowConfigParser(
             default_config="""
 [core]
@@ -1298,7 +1298,7 @@ sql_alchemy_conn=sqlite://test
             ),
         ],
     )
-    def test_deprecated_env_vars_lookup(self, old, new):
+    def test_deprecated_env_vars_lookup(self, old, new) -> None:
         test_conf = AirflowConfigParser()
         old_section, old_key, old_value = old
         new_section, new_key, new_value = new
@@ -1416,7 +1416,7 @@ sql_alchemy_conn=sqlite://test
 
     @pytest.mark.parametrize("display_source", [True, False])
     @mock.patch.dict("os.environ", {}, clear=True)
-    def test_conf_as_dict_when_deprecated_value_in_config(self, display_source: bool):
+    def test_conf_as_dict_when_deprecated_value_in_config(self, display_source: bool) -> None:
         with use_config(config="deprecated.cfg"):
             cfg_dict = conf.as_dict(
                 display_source=display_source,
@@ -1438,7 +1438,7 @@ sql_alchemy_conn=sqlite://test
 
     @pytest.mark.parametrize("display_source", [True, False])
     @mock.patch.dict("os.environ", {"AIRFLOW__WEBSERVER__SECRET_KEY": "env_secret_key"}, clear=True)
-    def test_conf_as_dict_when_deprecated_value_in_both_env_and_config(self, display_source: bool):
+    def test_conf_as_dict_when_deprecated_value_in_both_env_and_config(self, display_source: bool) -> None:
         with use_config(config="deprecated.cfg"):
             cfg_dict = conf.as_dict(
                 display_source=display_source,
@@ -1484,7 +1484,7 @@ sql_alchemy_conn=sqlite://test
 
     @pytest.mark.parametrize("display_source", [True, False])
     @mock.patch.dict("os.environ", {"AIRFLOW__WEBSERVER__SECRET_KEY": "env_secret_key"}, clear=True)
-    def test_conf_as_dict_when_deprecated_value_in_env(self, display_source: bool):
+    def test_conf_as_dict_when_deprecated_value_in_env(self, display_source: bool) -> None:
         with use_config(config="empty.cfg"):
             cfg_dict = conf.as_dict(
                 display_source=display_source, raw=True, display_sensitive=True, include_env=True
@@ -1502,7 +1502,7 @@ sql_alchemy_conn=sqlite://test
 
     @pytest.mark.parametrize("display_source", [True, False])
     @mock.patch.dict("os.environ", {}, clear=True)
-    def test_conf_as_dict_when_both_conf_and_env_are_empty(self, display_source: bool):
+    def test_conf_as_dict_when_both_conf_and_env_are_empty(self, display_source: bool) -> None:
         default_secret_key = conf.get_default_value("api", "secret_key")
         with use_config(config="empty.cfg"):
             cfg_dict = conf.as_dict(display_source=display_source, raw=True, display_sensitive=True)
@@ -1519,7 +1519,7 @@ sql_alchemy_conn=sqlite://test
 
     @pytest.mark.parametrize("display_source", [True, False])
     @mock.patch.dict("os.environ", {}, clear=True)
-    def test_conf_as_dict_when_deprecated_value_in_cmd_config(self, display_source: bool):
+    def test_conf_as_dict_when_deprecated_value_in_cmd_config(self, display_source: bool) -> None:
         with use_config(config="deprecated_cmd.cfg"):
             cfg_dict = conf.as_dict(
                 display_source=display_source,
@@ -1543,7 +1543,7 @@ sql_alchemy_conn=sqlite://test
     @mock.patch.dict(
         "os.environ", {"AIRFLOW__WEBSERVER__SECRET_KEY_CMD": "echo -n 'test_secret_key'"}, clear=True
     )
-    def test_conf_as_dict_when_deprecated_value_in_cmd_env(self, display_source: bool):
+    def test_conf_as_dict_when_deprecated_value_in_cmd_env(self, display_source: bool) -> None:
         with use_config(config="empty.cfg"):
             cfg_dict = conf.as_dict(
                 display_source=display_source,
@@ -1567,7 +1567,7 @@ sql_alchemy_conn=sqlite://test
     @mock.patch.dict(
         "os.environ", {"AIRFLOW__WEBSERVER__SECRET_KEY_CMD": "echo -n 'test_secret_key'"}, clear=True
     )
-    def test_conf_as_dict_when_deprecated_value_in_cmd_disabled_env(self, display_source: bool):
+    def test_conf_as_dict_when_deprecated_value_in_cmd_disabled_env(self, display_source: bool) -> None:
         default_secret_key = conf.get_default_value("api", "secret_key")
         with use_config(config="empty.cfg"):
             cfg_dict = conf.as_dict(
@@ -1589,7 +1589,7 @@ sql_alchemy_conn=sqlite://test
 
     @pytest.mark.parametrize("display_source", [True, False])
     @mock.patch.dict("os.environ", {}, clear=True)
-    def test_conf_as_dict_when_deprecated_value_in_cmd_disabled_config(self, display_source: bool):
+    def test_conf_as_dict_when_deprecated_value_in_cmd_disabled_config(self, display_source: bool) -> None:
         default_secret_key = conf.get_default_value("api", "secret_key")
         with use_config(config="deprecated_cmd.cfg"):
             cfg_dict = conf.as_dict(
@@ -1687,7 +1687,7 @@ sql_alchemy_conn=sqlite://test
                 os.environ.clear()
                 assert conf.get("api", "secret_key") == default_secret_key
 
-    def test_as_dict_should_not_falsely_emit_future_warning(self):
+    def test_as_dict_should_not_falsely_emit_future_warning(self) -> None:
         from airflow.configuration import AirflowConfigParser
 
         test_conf = AirflowConfigParser()
@@ -1698,7 +1698,7 @@ sql_alchemy_conn=sqlite://test
         for w in captured:  # only one expected
             assert "deactivate_stale_dags_interval option in [scheduler] has been renamed" in str(w.message)
 
-    def test_suppress_future_warnings_no_future_warning(self):
+    def test_suppress_future_warnings_no_future_warning(self) -> None:
         from airflow.configuration import AirflowConfigParser
 
         test_conf = AirflowConfigParser()
@@ -1730,7 +1730,7 @@ sql_alchemy_conn=sqlite://test
             pytest.param("parsing_cleanup_interval", id="new"),
         ],
     )
-    def test_future_warning_only_for_code_ref(self, key):
+    def test_future_warning_only_for_code_ref(self, key) -> None:
         from airflow.configuration import AirflowConfigParser
 
         old_val = "deactivate_stale_dags_interval"
@@ -1748,52 +1748,52 @@ sql_alchemy_conn=sqlite://test
             assert "your `conf.get*` call to use the new name" in str(w.message)
             assert w.category is FutureWarning
 
-    def test_as_dict_raw(self):
+    def test_as_dict_raw(self) -> None:
         test_conf = AirflowConfigParser()
         raw_dict = test_conf.as_dict(raw=True)
         assert "%%" in raw_dict["logging"]["simple_log_format"]
 
-    def test_as_dict_not_raw(self):
+    def test_as_dict_not_raw(self) -> None:
         test_conf = AirflowConfigParser()
         raw_dict = test_conf.as_dict(raw=False)
         assert "%%" not in raw_dict["logging"]["simple_log_format"]
 
-    def test_default_value_raw(self):
+    def test_default_value_raw(self) -> None:
         test_conf = AirflowConfigParser()
         log_format = test_conf.get_default_value("logging", "simple_log_format", raw=True)
         assert "%%" in log_format
 
-    def test_default_value_not_raw(self):
+    def test_default_value_not_raw(self) -> None:
         test_conf = AirflowConfigParser()
         log_format = test_conf.get_default_value("logging", "simple_log_format", raw=False)
         assert "%%" not in log_format
 
-    def test_default_value_raw_with_fallback(self):
+    def test_default_value_raw_with_fallback(self) -> None:
         test_conf = AirflowConfigParser()
         log_format = test_conf.get_default_value("logging", "missing", fallback="aa %%", raw=True)
         assert "%%" in log_format
 
-    def test_default_value_not_raw_with_fallback(self):
+    def test_default_value_not_raw_with_fallback(self) -> None:
         test_conf = AirflowConfigParser()
         log_format = test_conf.get_default_value("logging", "missing", fallback="aa %%", raw=False)
         # Note that fallback is never interpolated so we expect the value passed as-is
         assert "%%" in log_format
 
-    def test_written_defaults_are_raw_for_defaults(self):
+    def test_written_defaults_are_raw_for_defaults(self) -> None:
         test_conf = AirflowConfigParser()
         with StringIO() as f:
             test_conf.write(f, only_defaults=True)
             string_written = f.getvalue()
         assert "%%(asctime)s" in string_written
 
-    def test_written_defaults_are_raw_for_non_defaults(self):
+    def test_written_defaults_are_raw_for_non_defaults(self) -> None:
         test_conf = AirflowConfigParser()
         with StringIO() as f:
             test_conf.write(f)
             string_written = f.getvalue()
         assert "%%(asctime)s" in string_written
 
-    def test_get_sections_including_defaults(self):
+    def test_get_sections_including_defaults(self) -> None:
         airflow_cfg = AirflowConfigParser()
         airflow_cfg.remove_all_read_configurations()
         default_sections = airflow_cfg.get_sections_including_defaults()
@@ -1811,7 +1811,7 @@ sql_alchemy_conn=sqlite://test
         assert "test-section" in all_sections_including_defaults
         assert sum(1 for section in all_sections_including_defaults if section == "core") == 1
 
-    def test_get_options_including_defaults(self):
+    def test_get_options_including_defaults(self) -> None:
         airflow_cfg = AirflowConfigParser()
         airflow_cfg.remove_all_read_configurations()
         default_options = airflow_cfg.get_options_including_defaults("core")
@@ -1889,7 +1889,7 @@ sql_alchemy_conn=sqlite://test
                 assert not airflow_cfg.has_option("test_deprecated_section", deprecated_key)
 
 
-def test_airflow_deprecation_warnings_attributed_to_dag_file_are_shown():
+def test_airflow_deprecation_warnings_attributed_to_dag_file_are_shown() -> None:
     """Runs in a subprocess because pytest replaces the warning filters a process starts with."""
     script = textwrap.dedent(
         """
@@ -1922,7 +1922,7 @@ def test_airflow_deprecation_warnings_attributed_to_dag_file_are_shown():
 
 
 @skip_if_force_lowest_dependencies_marker
-def test_sensitive_values():
+def test_sensitive_values() -> None:
     from airflow.settings import conf
 
     # this list was hardcoded prior to 2.6.2
@@ -1961,7 +1961,7 @@ def test_sensitive_values():
 
 
 @skip_if_force_lowest_dependencies_marker
-def test_provider_configuration_toggle_with_context_manager():
+def test_provider_configuration_toggle_with_context_manager() -> None:
     """Test that make_sure_configuration_loaded toggles provider config on/off."""
     from airflow.settings import conf
 
@@ -1982,7 +1982,7 @@ def test_provider_configuration_toggle_with_context_manager():
 
 
 @skip_if_force_lowest_dependencies_marker
-def test_provider_sections_do_not_overlap_with_core():
+def test_provider_sections_do_not_overlap_with_core() -> None:
     """Test that provider config sections don't overlap with core configuration sections."""
     from airflow.settings import conf
 
@@ -2002,7 +2002,7 @@ def test_provider_sections_do_not_overlap_with_core():
         ((3, 14, 9), True),
     ],
 )
-def test_validate_sqlite3_version(sqlite_version_info, expect_error, monkeypatch):
+def test_validate_sqlite3_version(sqlite_version_info, expect_error, monkeypatch) -> None:
     """_validate_sqlite3_version compares against sqlite3.sqlite_version_info, not a parsed string."""
     monkeypatch.setenv("AIRFLOW__DATABASE__SQL_ALCHEMY_CONN", "sqlite:////tmp/airflow.db")
     test_conf = AirflowConfigParser()
@@ -2023,7 +2023,7 @@ class TestProviderConfigPriority:
         PROVIDER_METADATA_CONFIG_OPTIONS,
         ids=[f"{s}.{o}" for s, o, _ in PROVIDER_METADATA_CONFIG_OPTIONS],
     )
-    def test_get_returns_provider_metadata_value(self, section, option, expected):
+    def test_get_returns_provider_metadata_value(self, section, option, expected) -> None:
         """conf.get returns provider metadata (provider.yaml) values."""
         from airflow.settings import conf
 
@@ -2034,7 +2034,7 @@ class TestProviderConfigPriority:
         CFG_FALLBACK_CONFIG_OPTIONS,
         ids=[f"{s}.{o}" for s, o, _ in CFG_FALLBACK_CONFIG_OPTIONS],
     )
-    def test_cfg_fallback_has_expected_value(self, section, option, expected):
+    def test_cfg_fallback_has_expected_value(self, section, option, expected) -> None:
         """provider_config_fallback_defaults.cfg contains expected default values."""
         from airflow.settings import conf
 
@@ -2045,7 +2045,7 @@ class TestProviderConfigPriority:
         PROVIDER_METADATA_CONFIG_OPTIONS,
         ids=[f"{s}.{o}" for s, o, _ in PROVIDER_METADATA_CONFIG_OPTIONS],
     )
-    def test_has_option_true_for_provider_metadata(self, section, option, expected):
+    def test_has_option_true_for_provider_metadata(self, section, option, expected) -> None:
         """conf.has_option returns True for options defined in provider metadata."""
         from airflow.settings import conf
 
@@ -2056,13 +2056,13 @@ class TestProviderConfigPriority:
         CFG_FALLBACK_CONFIG_OPTIONS,
         ids=[f"{s}.{o}" for s, o, _ in CFG_FALLBACK_CONFIG_OPTIONS],
     )
-    def test_has_option_true_for_cfg_fallback(self, section, option, expected):
+    def test_has_option_true_for_cfg_fallback(self, section, option, expected) -> None:
         """conf.has_option returns True for options in provider_config_fallback_defaults.cfg."""
         from airflow.settings import conf
 
         assert conf.has_option(section, option) is True
 
-    def test_has_option_false_for_nonexistent_option(self):
+    def test_has_option_false_for_nonexistent_option(self) -> None:
         """conf.has_option returns False for options not in any source."""
         from airflow.settings import conf
 
@@ -2085,7 +2085,7 @@ class TestProviderConfigPriority:
         PROVIDER_METADATA_OVERRIDES_CFG_FALLBACK,
         ids=[f"{s}.{o}" for s, o, _, _ in PROVIDER_METADATA_OVERRIDES_CFG_FALLBACK],
     )
-    def test_get_default_value_priority(self, section, option, metadata_value, cfg_value):
+    def test_get_default_value_priority(self, section, option, metadata_value, cfg_value) -> None:
         """get_default_value checks provider metadata before cfg fallback."""
         from airflow.settings import conf
 
@@ -2106,7 +2106,7 @@ class TestProviderConfigPriority:
             ):
                 test_conf.get(section, option)
 
-    def test_provider_section_absent_when_providers_disabled(self):
+    def test_provider_section_absent_when_providers_disabled(self) -> None:
         """Provider-contributed sections are excluded from configuration_description when providers disabled."""
         test_conf = create_fresh_airflow_config()
         with test_conf.make_sure_configuration_loaded(with_providers=False):
@@ -2142,14 +2142,14 @@ class TestProviderConfigPriority:
         with test_conf.make_sure_configuration_loaded(with_providers=False):
             assert test_conf.has_option(section, option) is False
 
-    def test_env_var_overrides_provider_values(self):
+    def test_env_var_overrides_provider_values(self) -> None:
         """Environment variables override both provider metadata and cfg fallback values."""
         from airflow.settings import conf
 
         with mock.patch.dict("os.environ", {"AIRFLOW__CELERY__CELERY_APP_NAME": "env_override"}):
             assert conf.get("celery", "celery_app_name") == "env_override"
 
-    def test_user_config_overrides_provider_values(self):
+    def test_user_config_overrides_provider_values(self) -> None:
         """User-set config values (airflow.cfg) override provider defaults."""
         from airflow.settings import conf
 
@@ -2157,7 +2157,7 @@ class TestProviderConfigPriority:
         with conf_vars({("celery", "celery_app_name"): custom_value}):
             assert conf.get("celery", "celery_app_name") == custom_value
 
-    def test_getsection_returns_env_var_only_provider_section(self, monkeypatch):
+    def test_getsection_returns_env_var_only_provider_section(self, monkeypatch) -> None:
         """Env vars are picked up for a provider section whose keys all default to None."""
         from airflow.settings import conf
 
@@ -2170,7 +2170,7 @@ class TestProviderConfigPriority:
         assert section["visibility_timeout"] == 21600
         assert section["master_name"] == "mymaster"
 
-    def test_getsection_returns_env_var_only_provider_section_via_cfg_fallback(self, monkeypatch):
+    def test_getsection_returns_env_var_only_provider_section_via_cfg_fallback(self, monkeypatch) -> None:
         """Env vars are picked up for a section that lives only in provider cfg fallback defaults."""
         from airflow.settings import conf
 
@@ -2181,7 +2181,7 @@ class TestProviderConfigPriority:
         assert section is not None
         assert section["end_of_log_mark"] == "env_override_mark"
 
-    def test_getsection_returns_none_for_truly_unknown_section(self):
+    def test_getsection_returns_none_for_truly_unknown_section(self) -> None:
         """Sections not declared anywhere and with no env vars still return None."""
         from airflow.settings import conf
 
@@ -2212,7 +2212,7 @@ class TestWriteDefaultAirflowConfigurationIfNeeded:
     def patch_airflow_config(self, airflow_config):
         self.monkeypatch.setattr("airflow.configuration.AIRFLOW_CONFIG", os.fspath(airflow_config))
 
-    def test_default(self):
+    def test_default(self) -> None:
         """Test write default config in `${AIRFLOW_HOME}/airflow.cfg`."""
         assert not self.test_airflow_config.exists()
         try:
@@ -2228,7 +2228,7 @@ class TestWriteDefaultAirflowConfigurationIfNeeded:
             pytest.param(False, id="non-relative-to-airflow-home"),
         ],
     )
-    def test_config_already_created(self, relative_to_airflow_home):
+    def test_config_already_created(self, relative_to_airflow_home) -> None:
         if relative_to_airflow_home:
             test_airflow_config = self.test_airflow_home / "test-existed-config"
         else:
@@ -2238,7 +2238,7 @@ class TestWriteDefaultAirflowConfigurationIfNeeded:
         write_default_airflow_configuration_if_needed()
         assert test_airflow_config.read_text() == "foo=bar"
 
-    def test_config_path_relative(self):
+    def test_config_path_relative(self) -> None:
         """Test write default config in path relative to ${AIRFLOW_HOME}."""
         test_airflow_config_parent = self.test_airflow_home / "config"
         test_airflow_config = test_airflow_config_parent / "test-airflow.config"
@@ -2249,7 +2249,7 @@ class TestWriteDefaultAirflowConfigurationIfNeeded:
         write_default_airflow_configuration_if_needed()
         assert test_airflow_config.exists()
 
-    def test_config_path_non_relative_directory_exists(self):
+    def test_config_path_non_relative_directory_exists(self) -> None:
         """Test write default config in path non-relative to ${AIRFLOW_HOME} and directory exists."""
         test_airflow_config_parent = self.test_non_relative_path
         test_airflow_config = test_airflow_config_parent / "test-airflow.cfg"
@@ -2260,7 +2260,7 @@ class TestWriteDefaultAirflowConfigurationIfNeeded:
         write_default_airflow_configuration_if_needed()
         assert test_airflow_config.exists()
 
-    def test_config_path_non_relative_directory_not_exists(self):
+    def test_config_path_non_relative_directory_not_exists(self) -> None:
         """Test raise an error if path to config non-relative to ${AIRFLOW_HOME} and directory not exists."""
         test_airflow_config_parent = self.test_non_relative_path / "config"
         test_airflow_config = test_airflow_config_parent / "test-airflow.cfg"
@@ -2273,7 +2273,7 @@ class TestWriteDefaultAirflowConfigurationIfNeeded:
         assert not test_airflow_config.exists()
         assert not test_airflow_config_parent.exists()
 
-    def test_config_paths_is_directory(self):
+    def test_config_paths_is_directory(self) -> None:
         """Test raise an error if AIRFLOW_CONFIG is a directory."""
         test_airflow_config = self.test_airflow_home / "config-dir"
         test_airflow_config.mkdir()
@@ -2288,7 +2288,7 @@ class TestWriteDefaultAirflowConfigurationIfNeeded:
         "sensitive_config_values",
         new_callable=lambda: [("mysection1", "mykey1"), ("mysection2", "mykey2")],
     )
-    def test_mask_conf_values(self, mock_sensitive_config_values):
+    def test_mask_conf_values(self, mock_sensitive_config_values) -> None:
         with (
             patch("airflow._shared.secrets_masker.mask_secret") as mock_mask_secret_core,
             patch("airflow.sdk.log.mask_secret") as mock_mask_secret_sdk,
@@ -2304,11 +2304,11 @@ class TestWriteDefaultAirflowConfigurationIfNeeded:
             assert mock_mask_secret_sdk.call_count == 2
 
 
-def test_default_api_secret_key_length():
+def test_default_api_secret_key_length() -> None:
     assert len(SECRET_KEY) >= 64
 
 
-def test_load_test_config_generates_jwt_secret(monkeypatch):
+def test_load_test_config_generates_jwt_secret(monkeypatch) -> None:
     monkeypatch.setattr("airflow.configuration._SecretKeys.fernet_key", "")
     monkeypatch.setattr("airflow.configuration._SecretKeys.jwt_secret_key", "")
     test_conf = AirflowConfigParser()
@@ -2319,7 +2319,7 @@ def test_load_test_config_generates_jwt_secret(monkeypatch):
 
 
 @conf_vars({("core", "unit_test_mode"): "False"})
-def test_write_default_config_contains_generated_secrets(tmp_path, monkeypatch):
+def test_write_default_config_contains_generated_secrets(tmp_path, monkeypatch) -> None:
     import airflow.configuration
 
     cfgpath = tmp_path / "airflow-gneerated.cfg"
@@ -2349,7 +2349,7 @@ def test_write_default_config_contains_generated_secrets(tmp_path, monkeypatch):
 
 
 @conf_vars({("core", "fernet_key"): ""})
-def test_ensure_fernet_is_generated(tmp_path, monkeypatch: pytest.MonkeyPatch):
+def test_ensure_fernet_is_generated(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
     import airflow.configuration
 
     cfgpath = tmp_path / "airflow-not-existing.cfg"

@@ -31,7 +31,7 @@ class TestCliDeprecatedCommandsValue:
     def setup_class(cls):
         cls.parser = cli_parser.get_parser()
 
-    def test_should_display_value(self, stderr_capture):
+    def test_should_display_value(self, stderr_capture) -> None:
         with pytest.raises(SystemExit) as ctx, stderr_capture as temp_stderr:
             config_command.get_value(self.parser.parse_args(["webserver"]))
 
@@ -41,7 +41,7 @@ class TestCliDeprecatedCommandsValue:
             "Please use `airflow api-server`" in temp_stderr.getvalue().strip()
         )
 
-    def test_check_legacy_command(self):
+    def test_check_legacy_command(self) -> None:
         mock_action = MagicMock()
         mock_action._prog_prefix = "airflow"
         with pytest.raises(

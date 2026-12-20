@@ -115,7 +115,7 @@ class TestJWKS:
             spy_agency.assert_spy_called(spy)
 
 
-def test_load_pk_from_file(tmp_path: pathlib.Path, rsa_private_key):
+def test_load_pk_from_file(tmp_path: pathlib.Path, rsa_private_key) -> None:
     from tests_common.test_utils.config import conf_vars
 
     path = tmp_path / "test.pem"
@@ -130,21 +130,21 @@ def test_load_pk_from_file(tmp_path: pathlib.Path, rsa_private_key):
     assert len(generator.kid) == 43  # A 43 char thumprint should be returned
 
 
-def test_with_secret_key():
+def test_with_secret_key() -> None:
     generator = JWTGenerator(secret_key="abc", audience=0, valid_for=0)
     assert generator._private_key is None
     assert generator.kid == "not-used"
     assert generator.signing_arg == "abc"
 
 
-def test_get_signing_key_generates_secret():
+def test_get_signing_key_generates_secret() -> None:
     with conf_vars({("api_auth", "jwt_secret"): ""}):
         secret_key = get_signing_key("api_auth", "jwt_secret")
 
     assert len(secret_key) >= 64
 
 
-def test_secret_key_token_includes_kid_in_header():
+def test_secret_key_token_includes_kid_in_header() -> None:
     """Symmetric (secret_key) tokens must include 'kid' in the JWT header so the validator accepts them."""
     generator = JWTGenerator(secret_key="test-secret", audience="test", valid_for=60)
     token = generator.generate({"sub": "user"})
@@ -153,7 +153,7 @@ def test_secret_key_token_includes_kid_in_header():
     assert header["kid"] == "not-used"
 
 
-def test_secret_key_with_configured_kid():
+def test_secret_key_with_configured_kid() -> None:
     """When jwt_kid is configured, symmetric key generators should use it."""
     from unittest.mock import patch
 
@@ -168,7 +168,7 @@ def test_secret_key_with_configured_kid():
         assert header["kid"] == "my-custom-kid"
 
 
-def test_generate_with_custom_valid_for():
+def test_generate_with_custom_valid_for() -> None:
     """generate() accepts a valid_for override."""
     generator = JWTGenerator(secret_key="test-secret", audience="test", valid_for=60)
     token = generator.generate(extras={"sub": "user"}, valid_for=3600)
@@ -176,7 +176,7 @@ def test_generate_with_custom_valid_for():
     assert claims["exp"] - claims["iat"] == 3600
 
 
-def test_generate_workload_scope_via_extras():
+def test_generate_workload_scope_via_extras() -> None:
     """generate() with scope='workload' in extras produces a workload-scoped token."""
     generator = JWTGenerator(secret_key="test-secret", audience="test", valid_for=60)
 
@@ -187,7 +187,7 @@ def test_generate_workload_scope_via_extras():
     assert claims["exp"] - claims["iat"] == 86400
 
 
-def test_regular_token_has_no_scope():
+def test_regular_token_has_no_scope() -> None:
     """Regular tokens without scope in extras have no scope claim."""
     generator = JWTGenerator(secret_key="test-secret", audience="test", valid_for=60)
 
@@ -256,7 +256,7 @@ async def test_task_jwt_generator_validator(
         assert exc_info.value.claim == required_claim
 
 
-async def test_jwt_wrong_subject(jwt_generator, jwt_validator):
+async def test_jwt_wrong_subject(jwt_generator, jwt_validator) -> None:
     # check that the token is invalid if the subject is not as expected
     wrong_subject = jwt_generator.generate({"sub": "wrong_subject"})
     with pytest.raises(InvalidClaimError, match="Invalid claim: sub"):
@@ -342,7 +342,7 @@ class TestRevokeToken:
         yield
         clear_db_revoked_tokens()
 
-    def test_revoke_token_persists_in_db(self):
+    def test_revoke_token_persists_in_db(self) -> None:
         """Test that revoke_token validates the token and persists the jti in the database."""
         import time
 
@@ -369,7 +369,7 @@ class TestRevokeToken:
 
         assert RevokedToken.is_revoked("revoke-test-jti") is True
 
-    def test_revoke_token_without_jti_does_not_persist(self):
+    def test_revoke_token_without_jti_does_not_persist(self) -> None:
         """Test that a token without jti does not create a revoked token entry."""
         import time
 
@@ -389,7 +389,7 @@ class TestRevokeToken:
 
         assert RevokedToken.is_revoked("any-jti") is False
 
-    def test_revoke_token_with_invalid_token_does_not_raise(self):
+    def test_revoke_token_with_invalid_token_does_not_raise(self) -> None:
         """Test that revoke_token logs a warning instead of raising for an invalid token."""
         from airflow.models.revoked_token import RevokedToken
 
@@ -403,7 +403,7 @@ class TestRevokeToken:
 
         assert RevokedToken.is_revoked("any-jti") is False
 
-    def test_revoke_token_with_db_error_does_not_raise(self):
+    def test_revoke_token_with_db_error_does_not_raise(self) -> None:
         """Test that revoke_token handles database errors gracefully."""
         import time
         from unittest.mock import patch
@@ -432,7 +432,7 @@ class TestRevokeToken:
         ):
             validator.revoke_token(token)
 
-    def test_revoke_token_db_error_is_logged_as_error(self):
+    def test_revoke_token_db_error_is_logged_as_error(self) -> None:
         """A valid token that cannot be revoked stays usable, so the failure is logged as an error."""
         import time
         from unittest.mock import patch
@@ -461,7 +461,7 @@ class TestRevokeToken:
         mock_log.exception.assert_called_once()
         assert "db-error-jti" in mock_log.exception.call_args.args
 
-    def test_revoke_token_invalid_token_is_not_logged_as_error(self):
+    def test_revoke_token_invalid_token_is_not_logged_as_error(self) -> None:
         """A token that does not validate is already unusable, so it is only a warning."""
         from unittest.mock import patch
 

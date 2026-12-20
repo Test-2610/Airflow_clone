@@ -48,7 +48,7 @@ def _payload(**overrides):
         pytest.param("<xml/>", id="xml"),
     ],
 )
-def test_redact_extra_rejects_non_json(extra):
+def test_redact_extra_rejects_non_json(extra) -> None:
     """
     The DB layer (``Connection._validate_extra``) is meant to guarantee ``extra``
     is valid JSON, so this response-model branch is defense-in-depth. If a row
@@ -79,23 +79,23 @@ class TestRedactProviderSensitiveExtra:
         response = ConnectionResponse.model_validate(_payload(conn_type=conn_type, extra=json.dumps(extra)))
         return json.loads(response.extra)
 
-    def test_masks_declared_field_for_its_connection_type(self):
+    def test_masks_declared_field_for_its_connection_type(self) -> None:
         extra = self._extra("apprise", {"config": '{"path": "mailto://user:pass@host"}', "tag": "alerts"})
         assert extra == {"config": "***", "tag": "alerts"}
 
-    def test_masks_prefixed_form_of_declared_field(self):
+    def test_masks_prefixed_form_of_declared_field(self) -> None:
         extra = self._extra("apprise", {"extra__apprise__config": "secret-config"})
         assert extra == {"extra__apprise__config": "***"}
 
     @pytest.mark.parametrize("key", ["config", "extra__apprise__config"])
-    def test_masks_declared_field_on_other_connection_types(self, key):
+    def test_masks_declared_field_on_other_connection_types(self, key) -> None:
         assert self._extra("http", {key: "secret-config"}) == {key: "***"}
 
-    def test_leaves_empty_declared_field_alone(self):
+    def test_leaves_empty_declared_field_alone(self) -> None:
         assert self._extra("apprise", {"config": ""}) == {"config": ""}
 
 
-def test_sensitive_extra_keys_reads_provider_declarations(monkeypatch):
+def test_sensitive_extra_keys_reads_provider_declarations(monkeypatch) -> None:
     from types import SimpleNamespace
 
     from airflow.api_fastapi.core_api.datamodels import connections as module

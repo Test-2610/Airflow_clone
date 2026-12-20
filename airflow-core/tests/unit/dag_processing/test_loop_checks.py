@@ -56,7 +56,7 @@ def _normalize(data: dict) -> None:
     normalize_loops(data, DagSerialization.validate_serialized_dag(data))
 
 
-def test_a_loop_edge_out_of_the_body_is_moved_to_leave_from_the_gate():
+def test_a_loop_edge_out_of_the_body_is_moved_to_leave_from_the_gate() -> None:
     data = _serialize_loop_dag()
     # As an SDK that leaves rewiring to core sends it: the terminal leads straight out of the loop.
     _set_downstream(data, "body.terminal", ["outside"])
@@ -79,7 +79,7 @@ def test_a_loop_edge_out_of_the_body_is_moved_to_leave_from_the_gate():
         pytest.param(lambda data: _set_downstream(data, "outside", []), id="empty-edge-list"),
     ],
 )
-def test_a_loop_already_wired_through_its_gate_is_left_as_python_stores_it(send):
+def test_a_loop_already_wired_through_its_gate_is_left_as_python_stores_it(send) -> None:
     data = _serialize_loop_dag()
     expected = copy.deepcopy(data)
     send(data)
@@ -146,7 +146,7 @@ def _close_a_cycle_through_the_gate(data: dict) -> None:
         ),
     ],
 )
-def test_a_loop_core_cannot_run_is_refused(break_loop, error):
+def test_a_loop_core_cannot_run_is_refused(break_loop, error) -> None:
     data = _serialize_loop_dag()
     break_loop(data)
 
@@ -352,7 +352,7 @@ def _serialize_gate_outside_any_loop() -> dict:
         ),
     ],
 )
-def test_a_loop_placement_core_cannot_run_is_refused(serialize, error):
+def test_a_loop_placement_core_cannot_run_is_refused(serialize, error) -> None:
     with pytest.raises(ValueError, match=re.escape(error)):
         _normalize(serialize())
 

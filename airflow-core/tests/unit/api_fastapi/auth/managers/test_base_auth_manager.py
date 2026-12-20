@@ -164,7 +164,7 @@ def auth_manager():
 
 
 class TestBaseAuthManager:
-    def test_init_non_multi_team_mode(self, auth_manager):
+    def test_init_non_multi_team_mode(self, auth_manager) -> None:
         assert auth_manager.init() is None
 
     @patch.object(EmptyAuthManager, "is_authorized_view")
@@ -262,35 +262,35 @@ class TestBaseAuthManager:
             ):
                 auth_manager.init()
 
-    def test_get_cli_commands_return_empty_list(self, auth_manager):
+    def test_get_cli_commands_return_empty_list(self, auth_manager) -> None:
         assert auth_manager.get_cli_commands() == []
 
-    def test_get_fastapi_app_return_none(self, auth_manager):
+    def test_get_fastapi_app_return_none(self, auth_manager) -> None:
         assert auth_manager.get_fastapi_app() is None
 
-    def test_refresh_user_default_returns_none(self, auth_manager):
+    def test_refresh_user_default_returns_none(self, auth_manager) -> None:
         assert auth_manager.refresh_user(user=BaseAuthManagerUserTest(name="test")) is None
 
-    def test_get_url_logout_return_none(self, auth_manager):
+    def test_get_url_logout_return_none(self, auth_manager) -> None:
         assert auth_manager.get_url_logout() is None
 
-    def test_get_cli_login_methods_return_empty(self, auth_manager):
+    def test_get_cli_login_methods_return_empty(self, auth_manager) -> None:
         assert auth_manager.get_cli_login_methods() == CliLoginMethods()
 
-    def test_get_extra_menu_items_return_empty_list(self, auth_manager):
+    def test_get_extra_menu_items_return_empty_list(self, auth_manager) -> None:
         assert auth_manager.get_extra_menu_items(user=BaseAuthManagerUserTest(name="test")) == []
 
-    def test_get_db_manager_return_none(self, auth_manager):
+    def test_get_db_manager_return_none(self, auth_manager) -> None:
         assert auth_manager.get_db_manager() is None
 
-    def test_is_authorized_team(self, auth_manager):
+    def test_is_authorized_team(self, auth_manager) -> None:
         with pytest.raises(
             NotImplementedError, match="The auth manager you are using is not compatible with multi-team"
         ):
             auth_manager.is_authorized_team(method="GET", user=BaseAuthManagerUserTest(name="test"))
 
     @patch.object(EmptyAuthManager, "filter_authorized_menu_items")
-    def test_get_authorized_menu_items(self, mock_filter_authorized_menu_items, auth_manager):
+    def test_get_authorized_menu_items(self, mock_filter_authorized_menu_items, auth_manager) -> None:
         user = BaseAuthManagerUserTest(name="test")
         mock_filter_authorized_menu_items.return_value = []
         results = auth_manager.get_authorized_menu_items(user=user)
@@ -393,7 +393,7 @@ class TestBaseAuthManager:
         "airflow.api_fastapi.auth.managers.base_auth_manager.BaseAuthManager._get_token_validator",
         autospec=True,
     )
-    def test_revoke_token(self, mock__get_token_validator, auth_manager):
+    def test_revoke_token(self, mock__get_token_validator, auth_manager) -> None:
         token = "token"
         validator = Mock(spec=JWTValidator)
         mock__get_token_validator.return_value = validator
@@ -474,7 +474,7 @@ class TestBaseAuthManager:
 
     @patch("airflow.api_fastapi.auth.managers.base_auth_manager.JWTGenerator", autospec=True)
     @patch.object(EmptyAuthManager, "serialize_user")
-    def test_generate_jwt_token(self, mock_serialize_user, mock_jwt_generator, auth_manager):
+    def test_generate_jwt_token(self, mock_serialize_user, mock_jwt_generator, auth_manager) -> None:
         token = "token"
         serialized_user = "serialized_user"
         signer = Mock(spec=JWTGenerator)
@@ -834,7 +834,7 @@ class TestBaseAuthManager:
         assert result == expected
 
     @pytest.mark.db_test
-    def test_get_authorized_pools_skips_null_names(self, auth_manager, session):
+    def test_get_authorized_pools_skips_null_names(self, auth_manager, session) -> None:
         session.add_all(
             [
                 Pool(pool=None, slots=1, include_deferred=False),
@@ -881,7 +881,7 @@ class TestBaseAuthManager:
         result = auth_manager.get_authorized_assets(user=user, session=session)
         assert result == expected
 
-    def test_get_authorized_assets_passes_id_name_and_uri_to_filter(self, auth_manager):
+    def test_get_authorized_assets_passes_id_name_and_uri_to_filter(self, auth_manager) -> None:
         auth_manager.filter_authorized_assets = create_autospec(
             auth_manager.filter_authorized_assets, return_value={"2"}
         )
@@ -901,7 +901,7 @@ class TestBaseAuthManager:
         )
         assert result == {2}
 
-    def test_filter_authorized_assets(self, auth_manager):
+    def test_filter_authorized_assets(self, auth_manager) -> None:
         assets = [
             AssetDetails(id="1", name="a", uri="s3://a"),
             AssetDetails(id="2", name="b", uri="s3://b"),
@@ -938,10 +938,10 @@ class TestBaseAuthManager:
         result = auth_manager.is_authorized_hitl_task(assigned_users=assigned_users, user=user)
         assert result == expected
 
-    def test_get_jwt_refresh_middleware(self, auth_manager):
+    def test_get_jwt_refresh_middleware(self, auth_manager) -> None:
         assert auth_manager.get_jwt_refresh_middleware() == [
             (JWTRefreshMiddleware, {"skip_path_prefixes": (f"{_STATIC_URL_PATH}/",)})
         ]
 
-    def test_get_fastapi_middlewares(self, auth_manager):
+    def test_get_fastapi_middlewares(self, auth_manager) -> None:
         assert auth_manager.get_fastapi_middlewares() == []

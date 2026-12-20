@@ -56,7 +56,7 @@ class TestFileParsers:
             ("KEY=", "Invalid line format. Value is empty."),
         ],
     )
-    def test_env_file_invalid_format(self, content, expected_message):
+    def test_env_file_invalid_format(self, content, expected_message) -> None:
         with mock_local_file(content):
             with pytest.raises(AirflowFileParseException, match=re.escape(expected_message)):
                 local_filesystem.load_variables("a.env")
@@ -69,7 +69,7 @@ class TestFileParsers:
             ("", "The file is empty."),
         ],
     )
-    def test_json_file_invalid_format(self, content, expected_message):
+    def test_json_file_invalid_format(self, content, expected_message) -> None:
         with mock_local_file(content):
             with pytest.raises(AirflowFileParseException, match=re.escape(expected_message)):
                 local_filesystem.load_variables("a.json")
@@ -82,14 +82,14 @@ class TestFileParsers:
             ("", "The file is empty."),
         ],
     )
-    def test_yaml_file_invalid_format(self, content, expected_message):
+    def test_yaml_file_invalid_format(self, content, expected_message) -> None:
         with mock_local_file(content):
             with pytest.raises(AirflowFileParseException, match=re.escape(expected_message)):
                 local_filesystem.load_variables("a.yaml")
 
 
 class TestFileSyntaxError:
-    def test_str(self):
+    def test_str(self) -> None:
         error = FileSyntaxError(line_no=10, message="Invalid line format")
         assert str(error) == "Invalid line format. Line number: 10,"
 
@@ -106,7 +106,7 @@ class TestLoadVariables:
             ('KEY_DICT=\'{"k1": "val1", "k2": "val2"}\'', {"KEY_DICT": '\'{"k1": "val1", "k2": "val2"}\''}),
         ],
     )
-    def test_env_file_should_load_variables(self, file_content, expected_variables):
+    def test_env_file_should_load_variables(self, file_content, expected_variables) -> None:
         with mock_local_file(file_content):
             variables = local_filesystem.load_variables("a.env")
             assert expected_variables == variables
@@ -117,7 +117,7 @@ class TestLoadVariables:
             ("AA=A\nAA=B", "The \"a.env\" file contains multiple values for keys: ['AA']"),
         ],
     )
-    def test_env_file_invalid_logic(self, content, expected_message):
+    def test_env_file_invalid_logic(self, content, expected_message) -> None:
         with mock_local_file(content):
             with pytest.raises(VariableNotUnique, match=re.escape(expected_message)):
                 local_filesystem.load_variables("a.env")
@@ -131,12 +131,12 @@ class TestLoadVariables:
             ({"KEY": [{"AAA": "BBB"}, {"CCC": "DDD"}]}, {"KEY": [{"AAA": "BBB"}, {"CCC": "DDD"}]}),
         ],
     )
-    def test_json_file_should_load_variables(self, file_content, expected_variables):
+    def test_json_file_should_load_variables(self, file_content, expected_variables) -> None:
         with mock_local_file(json.dumps(file_content)):
             variables = local_filesystem.load_variables("a.json")
             assert expected_variables == variables
 
-    def test_missing_file(self):
+    def test_missing_file(self) -> None:
         with pytest.raises(FileNotFoundError):
             local_filesystem.load_variables("a.json")
 
@@ -162,7 +162,7 @@ class TestLoadVariables:
             ),
         ],
     )
-    def test_yaml_file_should_load_variables(self, file_content, expected_variables):
+    def test_yaml_file_should_load_variables(self, file_content, expected_variables) -> None:
         with mock_local_file(file_content):
             vars_yaml = local_filesystem.load_variables("a.yaml")
             vars_yml = local_filesystem.load_variables("a.yml")
@@ -188,7 +188,7 @@ class TestLoadConnection:
             ),
         ],
     )
-    def test_env_file_should_load_connection(self, file_content, expected_connection_uris):
+    def test_env_file_should_load_connection(self, file_content, expected_connection_uris) -> None:
         with mock_local_file(file_content):
             connection_by_conn_id = local_filesystem.load_connections_dict("a.env")
             connection_uris_by_conn_id = {
@@ -206,7 +206,7 @@ class TestLoadConnection:
             ),
         ],
     )
-    def test_parsing_with_params(self, content, expected_connection_uris):
+    def test_parsing_with_params(self, content, expected_connection_uris) -> None:
         with mock_local_file(content):
             connections_by_conn_id = local_filesystem.load_connections_dict("a.env")
             connection_uris_by_conn_id = {
@@ -223,7 +223,7 @@ class TestLoadConnection:
             ("CONN_ID=", "Invalid line format. Value is empty."),
         ],
     )
-    def test_env_file_invalid_format(self, content, expected_message):
+    def test_env_file_invalid_format(self, content, expected_message) -> None:
         with mock_local_file(content):
             with pytest.raises(AirflowFileParseException, match=re.escape(expected_message)):
                 local_filesystem.load_connections_dict("a.env")
@@ -237,7 +237,7 @@ class TestLoadConnection:
             ({"CONN_ID": [{"uri": "mysql://host_1"}]}, {"CONN_ID": "mysql://host_1"}),
         ],
     )
-    def test_json_file_should_load_connection(self, file_content, expected_connection_uris):
+    def test_json_file_should_load_connection(self, file_content, expected_connection_uris) -> None:
         with mock_local_file(json.dumps(file_content)):
             connections_by_conn_id = local_filesystem.load_connections_dict("a.json")
             connection_uris_by_conn_id = {
@@ -258,12 +258,12 @@ class TestLoadConnection:
             ({"CONN_ID": ["mysql://", "mysql://"]}, "Found multiple values for CONN_ID in a.json."),
         ],
     )
-    def test_env_file_invalid_input(self, file_content, expected_connection_uris):
+    def test_env_file_invalid_input(self, file_content, expected_connection_uris) -> None:
         with mock_local_file(json.dumps(file_content)):
             with pytest.raises(AirflowException, match=re.escape(expected_connection_uris)):
                 local_filesystem.load_connections_dict("a.json")
 
-    def test_missing_file(self):
+    def test_missing_file(self) -> None:
         with pytest.raises(FileNotFoundError):
             local_filesystem.load_connections_dict("a.json")
 
@@ -308,7 +308,7 @@ class TestLoadConnection:
             ),
         ],
     )
-    def test_yaml_file_should_load_connection(self, file_content, expected_attrs_dict):
+    def test_yaml_file_should_load_connection(self, file_content, expected_attrs_dict) -> None:
         with mock_local_file(file_content):
             connections_by_conn_id = local_filesystem.load_connections_dict("a.yaml")
             for conn_id, connection in connections_by_conn_id.items():
@@ -370,7 +370,7 @@ class TestLoadConnection:
             ),
         ],
     )
-    def test_yaml_file_should_load_connection_extras(self, file_content, expected_extras):
+    def test_yaml_file_should_load_connection_extras(self, file_content, expected_extras) -> None:
         with mock_local_file(file_content):
             connections_by_conn_id = local_filesystem.load_connections_dict("a.yaml")
             connection_uris_by_conn_id = {
@@ -399,13 +399,13 @@ class TestLoadConnection:
             ),
         ],
     )
-    def test_yaml_invalid_extra(self, file_content, expected_message):
+    def test_yaml_invalid_extra(self, file_content, expected_message) -> None:
         with mock_local_file(file_content):
             with pytest.raises(AirflowException, match=re.escape(expected_message)):
                 local_filesystem.load_connections_dict("a.yaml")
 
     @pytest.mark.parametrize("file_content", ["CONN_ID=mysql://host_1/\nCONN_ID=mysql://host_2/"])
-    def test_ensure_unique_connection_env(self, file_content):
+    def test_ensure_unique_connection_env(self, file_content) -> None:
         with mock_local_file(file_content):
             with pytest.raises(ConnectionNotUnique):
                 local_filesystem.load_connections_dict("a.env")
@@ -417,7 +417,7 @@ class TestLoadConnection:
             {"CONN_ID": [{"uri": "mysql://host_1"}, {"uri": "mysql://host_2"}]},
         ],
     )
-    def test_ensure_unique_connection_json(self, file_content):
+    def test_ensure_unique_connection_json(self, file_content) -> None:
         with mock_local_file(json.dumps(file_content)):
             with pytest.raises(ConnectionNotUnique):
                 local_filesystem.load_connections_dict("a.json")
@@ -431,13 +431,13 @@ class TestLoadConnection:
               - mysql://hostb"""
         ],
     )
-    def test_ensure_unique_connection_yaml(self, file_content):
+    def test_ensure_unique_connection_yaml(self, file_content) -> None:
         with mock_local_file(file_content):
             with pytest.raises(ConnectionNotUnique):
                 local_filesystem.load_connections_dict("a.yaml")
 
     @pytest.mark.parametrize("file_content", ["conn_a: mysql://hosta"])
-    def test_yaml_extension_parsers_return_same_result(self, file_content):
+    def test_yaml_extension_parsers_return_same_result(self, file_content) -> None:
         with mock_local_file(file_content):
             conn_uri_by_conn_id_yaml = {
                 conn_id: conn.get_uri()
@@ -462,7 +462,7 @@ class TestLoadConfigs:
             ('KEY_DICT=\'{"k1": "val1", "k2": "val2"}\'', {"KEY_DICT": '\'{"k1": "val1", "k2": "val2"}\''}),
         ],
     )
-    def test_env_file_should_load_configs(self, file_content, expected_configs):
+    def test_env_file_should_load_configs(self, file_content, expected_configs) -> None:
         with mock_local_file(file_content):
             configs = local_filesystem.load_configs_dict("a.env")
             assert expected_configs == configs
@@ -473,7 +473,7 @@ class TestLoadConfigs:
             ("AA=A\nAA=B", "The \"a.env\" file contains multiple values for keys: ['AA']"),
         ],
     )
-    def test_env_file_invalid_logic(self, content, expected_message):
+    def test_env_file_invalid_logic(self, content, expected_message) -> None:
         with mock_local_file(content):
             with pytest.raises(VariableNotUnique, match=re.escape(expected_message)):
                 local_filesystem.load_configs_dict("a.env")
@@ -486,12 +486,12 @@ class TestLoadConfigs:
             ({"KEY_A": "AAA", "KEY_B": "BBB"}, {"KEY_A": "AAA", "KEY_B": "BBB"}),
         ],
     )
-    def test_json_file_should_load_configs(self, file_content, expected_configs):
+    def test_json_file_should_load_configs(self, file_content, expected_configs) -> None:
         with mock_local_file(json.dumps(file_content)):
             configs = local_filesystem.load_configs_dict("a.json")
             assert expected_configs == configs
 
-    def test_missing_file(self):
+    def test_missing_file(self) -> None:
         with pytest.raises(FileNotFoundError):
             local_filesystem.load_configs_dict("a.json")
 
@@ -517,7 +517,7 @@ class TestLoadConfigs:
             ),
         ],
     )
-    def test_yaml_file_should_load_configs(self, file_content, expected_configs):
+    def test_yaml_file_should_load_configs(self, file_content, expected_configs) -> None:
         with mock_local_file(file_content):
             configs_yaml = local_filesystem.load_configs_dict("a.yaml")
             configs_yml = local_filesystem.load_configs_dict("a.yml")
@@ -525,7 +525,7 @@ class TestLoadConfigs:
 
 
 class TestLocalFileBackend:
-    def test_should_read_variable(self, tmp_path):
+    def test_should_read_variable(self, tmp_path) -> None:
         path = tmp_path / "testfile.var.env"
         path.write_text("KEY_A=VAL_A")
         backend = LocalFilesystemBackend(variables_file_path=os.fspath(path))
@@ -541,7 +541,7 @@ class TestLocalFileBackend:
             ("secrets", "backend_kwargs"): '{"variables_file_path": "var.env"}',
         }
     )
-    def test_load_secret_backend_LocalFilesystemBackend(self):
+    def test_load_secret_backend_LocalFilesystemBackend(self) -> None:
         with mock_local_file("KEY_A=VAL_A"):
             backends = ensure_secrets_loaded()
 
@@ -549,14 +549,14 @@ class TestLocalFileBackend:
             assert "LocalFilesystemBackend" in backend_classes
             assert Variable.get("KEY_A") == "VAL_A"
 
-    def test_should_read_connection(self, tmp_path):
+    def test_should_read_connection(self, tmp_path) -> None:
         path = tmp_path / "testfile.env"
         path.write_text("CONN_A=mysql://host_a")
         backend = LocalFilesystemBackend(connections_file_path=os.fspath(path))
         assert backend.get_connection("CONN_A").get_uri() == "mysql://host_a"
         assert backend.get_variable("CONN_B") is None
 
-    def test_files_are_optional(self):
+    def test_files_are_optional(self) -> None:
         backend = LocalFilesystemBackend()
         assert backend.get_connection("CONN_A") is None
         assert backend.get_variable("VAR_A") is None

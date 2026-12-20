@@ -98,7 +98,7 @@ class TestCheatSheetCommand:
         cls.parser = cli_parser.get_parser()
 
     @mock.patch("airflow.cli.cli_parser.airflow_commands", MOCK_COMMANDS)
-    def test_should_display_index(self, stdout_capture):
+    def test_should_display_index(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             args = self.parser.parse_args(["cheat-sheet"])
             args.func(args)

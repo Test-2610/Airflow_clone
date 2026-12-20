@@ -83,7 +83,7 @@ class TestExampleDagsSystem(SystemTest):
         "module",
         ["example_bash_operator", "example_branch_operator", "tutorial_dag", "example_dag_decorator"],
     )
-    def test_dag_example(self, module):
+    def test_dag_example(self, module) -> None:
         test_run = import_string(f"airflow.example_dags.{module}.test_run")
         test_run()
 
@@ -95,7 +95,7 @@ class TestExampleDagsSystem(SystemTest):
             (get_dag_success, "success"),
         ],
     )
-    def test_dag_run_final_state(self, factory, expected, dag_maker, session):
+    def test_dag_run_final_state(self, factory, expected, dag_maker, session) -> None:
         """
         These tests are migrated tests that were added in PR #1289
         which was fixing issue #1225.
@@ -110,7 +110,7 @@ class TestExampleDagsSystem(SystemTest):
         dr = session.scalar(select(DagRun))
         assert dr.state == "failed"
 
-    def test_dag_root_task_start_date_future(self, dag_maker, session):
+    def test_dag_root_task_start_date_future(self, dag_maker, session) -> None:
         """
         These tests are migrated tests that were added in PR #1289
         which was fixing issue #1225.

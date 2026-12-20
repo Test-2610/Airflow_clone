@@ -53,7 +53,7 @@ def slow_execution():
     re.match(r"(a?){30}a{30}", "a" * 30)
 
 
-def test_mark_success_no_kill(ti):
+def test_mark_success_no_kill(ti) -> None:
     assert ti.state == State.RUNNING
     # Simulate marking this successful in the UI
     with create_session() as session:
@@ -78,7 +78,7 @@ def check_failure(context):
     assert context["exception"] == "task marked as failed externally"
 
 
-def test_mark_failure_externally(ti):
+def test_mark_failure_externally(ti) -> None:
     assert ti.state == State.RUNNING
     with create_session() as session:
         ti.log.info("Marking TI as failed 'externally'")
@@ -99,7 +99,7 @@ PythonOperator(
 )
 
 
-def test_mark_skipped_externally(ti):
+def test_mark_skipped_externally(ti) -> None:
     assert ti.state == State.RUNNING
     sleep(0.1)  # for timeout
     with create_session() as session:

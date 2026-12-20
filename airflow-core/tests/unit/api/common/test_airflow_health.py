@@ -141,7 +141,7 @@ ALIVE_DAG_PROCESSOR_JOB_MOCK = _mock_job(
 
 
 @patch("airflow.api.common.airflow_health.get_jobs_health")
-def test_get_airflow_health_no_jobs(mock_get_jobs_health):
+def test_get_airflow_health_no_jobs(mock_get_jobs_health) -> None:
     mock_get_jobs_health.side_effect = [[], [], []]
     health_status = get_airflow_health()
 
@@ -154,7 +154,7 @@ def test_get_airflow_health_no_jobs(mock_get_jobs_health):
 
 
 @patch("airflow.api.common.airflow_health.get_jobs_health", side_effect=Exception)
-def test_get_airflow_health_metadatabase_unhealthy(mock_get_jobs_health):
+def test_get_airflow_health_metadatabase_unhealthy(mock_get_jobs_health) -> None:
     health_status = get_airflow_health()
 
     assert health_status == {
@@ -166,7 +166,7 @@ def test_get_airflow_health_metadatabase_unhealthy(mock_get_jobs_health):
 
 
 @patch("airflow.api.common.airflow_health.get_jobs_health")
-def test_get_airflow_health_one_alive_job(mock_get_jobs_health):
+def test_get_airflow_health_one_alive_job(mock_get_jobs_health) -> None:
     mock_get_jobs_health.side_effect = [[ALIVE_SCHEDULER_JOB_MOCK], [], []]
     health_status = get_airflow_health()
 
@@ -189,7 +189,7 @@ def test_get_airflow_health_one_alive_job(mock_get_jobs_health):
 
 
 @patch("airflow.api.common.airflow_health.get_jobs_health")
-def test_get_airflow_health_mixed_alive_and_stale_jobs(mock_get_jobs_health):
+def test_get_airflow_health_mixed_alive_and_stale_jobs(mock_get_jobs_health) -> None:
     mock_get_jobs_health.side_effect = [
         [ALIVE_SCHEDULER_JOB_MOCK, STALE_SCHEDULER_JOB_MOCK, STALE_SCHEDULER_JOB_MOCK_2],
         [],
@@ -216,7 +216,7 @@ def test_get_airflow_health_mixed_alive_and_stale_jobs(mock_get_jobs_health):
 
 
 @patch("airflow.api.common.airflow_health.get_jobs_health")
-def test_get_airflow_health_all_stale_jobs(mock_get_jobs_health):
+def test_get_airflow_health_all_stale_jobs(mock_get_jobs_health) -> None:
     mock_get_jobs_health.side_effect = [
         [STALE_SCHEDULER_JOB_MOCK, STALE_SCHEDULER_JOB_MOCK_2, STALE_SCHEDULER_JOB_MOCK_3],
         [],
@@ -235,7 +235,7 @@ def test_get_airflow_health_all_stale_jobs(mock_get_jobs_health):
 
 
 @patch("airflow.api.common.airflow_health.get_jobs_health")
-def test_get_airflow_health_mixed_triggerers_include_team_names(mock_get_jobs_health):
+def test_get_airflow_health_mixed_triggerers_include_team_names(mock_get_jobs_health) -> None:
     mock_get_jobs_health.side_effect = [[], [ALIVE_TRIGGERER_JOB_MOCK, STALE_TRIGGERER_JOB_MOCK], []]
     health_status = get_airflow_health()
 
@@ -257,7 +257,7 @@ def test_get_airflow_health_mixed_triggerers_include_team_names(mock_get_jobs_he
 
 @_patch_bundles({"bundle-a": None})
 @patch("airflow.api.common.airflow_health.get_jobs_health")
-def test_get_airflow_health_triggerer_and_dag_processor_healthy(mock_get_jobs_health, _mock_bundles):
+def test_get_airflow_health_triggerer_and_dag_processor_healthy(mock_get_jobs_health, _mock_bundles) -> None:
     mock_get_jobs_health.side_effect = [[], [ALIVE_TRIGGERER_JOB_MOCK], [ALIVE_DAG_PROCESSOR_JOB_MOCK]]
     health_status = get_airflow_health()
 
@@ -359,11 +359,11 @@ class TestDagProcessorDetailedStatus:
         ],
     )
     @_patch_bundles(BUNDLES)
-    def test_bundle_coverage(self, mock_bundles, jobs, expected):
+    def test_bundle_coverage(self, mock_bundles, jobs, expected) -> None:
         assert _dag_processor_detailed_status(jobs) == expected
 
     @_patch_bundles(BUNDLES)
-    def test_restarted_processor_leaves_the_component_healthy(self, mock_bundles):
+    def test_restarted_processor_leaves_the_component_healthy(self, mock_bundles) -> None:
         """A hard-killed replica keeps an unfinished job row; its replacement must still read healthy."""
         jobs = [
             _processor(alive=True, bundle_names=["bundle-a", "bundle-b"]),
@@ -388,7 +388,7 @@ class TestDagProcessorDetailedStatus:
         ],
     )
     @_patch_bundles({})
-    def test_falls_back_to_liveness_without_configured_bundles(self, mock_bundles, jobs, expected):
+    def test_falls_back_to_liveness_without_configured_bundles(self, mock_bundles, jobs, expected) -> None:
         assert _dag_processor_detailed_status(jobs) == expected
 
 
@@ -440,12 +440,12 @@ class TestTriggererDetailedStatus:
     )
     @conf_vars({("core", "multi_team"): "True"})
     @_patch_bundles(BUNDLES)
-    def test_team_coverage(self, mock_bundles, jobs, expected):
+    def test_team_coverage(self, mock_bundles, jobs, expected) -> None:
         assert _triggerer_detailed_status(jobs) == expected
 
     @conf_vars({("core", "multi_team"): "True"})
     @_patch_bundles({"bundle-a": "team-a"})
-    def test_restarted_triggerer_leaves_the_component_healthy(self, mock_bundles):
+    def test_restarted_triggerer_leaves_the_component_healthy(self, mock_bundles) -> None:
         jobs = [
             _triggerer(alive=True, team_name="team-a"),
             _triggerer(alive=False, team_name="team-a"),
@@ -470,12 +470,12 @@ class TestTriggererDetailedStatus:
     )
     @conf_vars({("core", "multi_team"): "False"})
     @_patch_bundles(BUNDLES)
-    def test_ignores_teams_without_multi_team(self, mock_bundles, jobs, expected):
+    def test_ignores_teams_without_multi_team(self, mock_bundles, jobs, expected) -> None:
         assert _triggerer_detailed_status(jobs) == expected
 
     @conf_vars({("core", "multi_team"): "True"})
     @_patch_bundles({})
-    def test_falls_back_to_liveness_without_configured_bundles(self, mock_bundles):
+    def test_falls_back_to_liveness_without_configured_bundles(self, mock_bundles) -> None:
         assert (
             _triggerer_detailed_status([_triggerer(alive=True, team_name="team-a")])
             == DetailedHealthStatus.HEALTHY
@@ -483,7 +483,7 @@ class TestTriggererDetailedStatus:
 
 
 @conf_vars({("dag_processor", "dag_bundle_config_list"): "not json"})
-def test_configured_bundle_teams_survives_unreadable_config():
+def test_configured_bundle_teams_survives_unreadable_config() -> None:
     assert _configured_bundle_teams() == {}
 
 
@@ -547,7 +547,7 @@ class TestAirflowHealthFromDb:
         assert [job.hostname for job in jobs] == expected
 
     @provide_session
-    def test_get_jobs_health_keeps_one_job_with_null_heartbeat(self, *, session):
+    def test_get_jobs_health_keeps_one_job_with_null_heartbeat(self, *, session) -> None:
         _create_job(session, SchedulerJobRunner, hostname="no-heartbeat-1", heartbeat=None)
         _create_job(session, SchedulerJobRunner, hostname="no-heartbeat-2", heartbeat=None)
         session.commit()
@@ -557,7 +557,7 @@ class TestAirflowHealthFromDb:
         assert len(jobs) == 1
         assert jobs[0].latest_heartbeat is None
 
-    def test_get_airflow_health_no_jobs(self):
+    def test_get_airflow_health_no_jobs(self) -> None:
         health_status = get_airflow_health()
 
         assert health_status == {
@@ -568,7 +568,7 @@ class TestAirflowHealthFromDb:
         }
 
     @provide_session
-    def test_get_airflow_health_one_alive_job(self, *, session):
+    def test_get_airflow_health_one_alive_job(self, *, session) -> None:
         heartbeat = timezone.utcnow()
         job = _create_job(session, SchedulerJobRunner, hostname="scheduler-alive", heartbeat=heartbeat)
         _create_job(
@@ -596,7 +596,7 @@ class TestAirflowHealthFromDb:
         assert health_status["dag_processor"] == _empty_component("latest_dag_processor_heartbeat")
 
     @provide_session
-    def test_get_airflow_health_mixed_alive_and_stale_jobs(self, *, session):
+    def test_get_airflow_health_mixed_alive_and_stale_jobs(self, *, session) -> None:
         alive_heartbeat = timezone.utcnow()
         stale_heartbeat = timezone.utcnow() - STALE_HEARTBEAT_AGE
         older_stale_heartbeat = stale_heartbeat - timedelta(minutes=1)
@@ -622,7 +622,7 @@ class TestAirflowHealthFromDb:
         assert health_status["scheduler"]["latest_scheduler_heartbeat"] == alive_heartbeat.isoformat()
 
     @provide_session
-    def test_get_airflow_health_all_stale_jobs(self, *, session):
+    def test_get_airflow_health_all_stale_jobs(self, *, session) -> None:
         first = timezone.utcnow() - STALE_HEARTBEAT_AGE
         second = first - timedelta(minutes=1)
         third = second - timedelta(minutes=1)
@@ -642,7 +642,7 @@ class TestAirflowHealthFromDb:
         assert health_status["scheduler"]["latest_scheduler_heartbeat"] == first.isoformat()
 
     @provide_session
-    def test_get_airflow_health_mixed_triggerers_include_team_names(self, testing_team, *, session):
+    def test_get_airflow_health_mixed_triggerers_include_team_names(self, testing_team, *, session) -> None:
         alive_heartbeat = timezone.utcnow()
         stale_heartbeat = timezone.utcnow() - STALE_HEARTBEAT_AGE
         alive = _create_job(
@@ -726,7 +726,7 @@ class TestConfiguredExecutorKeys:
         _configured_executor_names.cache_clear()
 
     @patch("airflow.api.common.airflow_health.ExecutorLoader.get_executor_names")
-    def test_empty_when_no_executor_overrides_get_health(self, mock_get_executor_names):
+    def test_empty_when_no_executor_overrides_get_health(self, mock_get_executor_names) -> None:
         mock_get_executor_names.return_value = [
             ExecutorName(module_path="airflow.executors.local_executor.LocalExecutor", alias="Local")
         ]
@@ -751,17 +751,17 @@ class TestConfiguredExecutorKeys:
         assert _configured_executor_keys() == {repr(names[0])}
 
     @patch("airflow.api.common.airflow_health.ExecutorLoader.get_executor_names", side_effect=Exception)
-    def test_survives_unreadable_executor_config(self, mock_get_executor_names):
+    def test_survives_unreadable_executor_config(self, mock_get_executor_names) -> None:
         assert _configured_executor_keys() == set()
 
     @conf_vars({("scheduler", "executor_health_check_interval"): "30s"})
-    def test_survives_unparseable_interval_config(self):
+    def test_survives_unparseable_interval_config(self) -> None:
         assert _configured_executor_keys() == set()
 
     @conf_vars({("scheduler", "executor_health_check_interval"): "0"})
     @patch("airflow.api.common.airflow_health.ExecutorLoader.import_executor_cls")
     @patch("airflow.api.common.airflow_health.ExecutorLoader.get_executor_names")
-    def test_empty_when_interval_is_zero(self, mock_get_executor_names, mock_import_executor_cls):
+    def test_empty_when_interval_is_zero(self, mock_get_executor_names, mock_import_executor_cls) -> None:
         """The scheduler records no row for any executor when the check is disabled."""
         names = [
             ExecutorName(
@@ -807,7 +807,7 @@ class TestExecutorInstanceHealthDisplayName:
         assert instance["executor"] == expected
 
     @patch("airflow.api.common.airflow_health.ExecutorLoader.get_executor_names", return_value=[])
-    def test_falls_back_to_the_raw_key_when_nothing_configured_matches(self, mock_get_executor_names):
+    def test_falls_back_to_the_raw_key_when_nothing_configured_matches(self, mock_get_executor_names) -> None:
         job = _executor(alive=True, executor=":SomeExecutor:")
 
         instance = _executor_instance_health(job)
@@ -854,18 +854,18 @@ class TestExecutorDetailedStatus:
             ),
         ],
     )
-    def test_coverage(self, keys, jobs, expected):
+    def test_coverage(self, keys, jobs, expected) -> None:
         with _patch_executor_keys(keys):
             assert _executor_detailed_status(jobs, {1}) == expected
 
-    def test_liveness_fallback_ignores_a_dead_schedulers_row_when_nothing_is_configured(self):
+    def test_liveness_fallback_ignores_a_dead_schedulers_row_when_nothing_is_configured(self) -> None:
         """No configured executor falls back to liveness, which must still respect the owner check."""
         with _patch_executor_keys(set()):
             jobs = [_executor(alive=True, executor="Celery", owner_job_id=2)]
             assert _executor_detailed_status(jobs, {1}) == DetailedHealthStatus.DOWN
 
     @_patch_executor_keys({"Celery"})
-    def test_restart_while_another_scheduler_already_reports_healthy(self, mock_keys):
+    def test_restart_while_another_scheduler_already_reports_healthy(self, mock_keys) -> None:
         jobs = [
             _executor(alive=True, healthy=None, executor="Celery", owner_job_id=1),
             _executor(alive=True, healthy=True, executor="Celery", owner_job_id=2),
@@ -873,7 +873,7 @@ class TestExecutorDetailedStatus:
         assert _executor_detailed_status(jobs, {1, 2}) == DetailedHealthStatus.HEALTHY
 
     @_patch_executor_keys({"Celery"})
-    def test_unknown_does_not_mask_a_real_unhealthy_report(self, mock_keys):
+    def test_unknown_does_not_mask_a_real_unhealthy_report(self, mock_keys) -> None:
         jobs = [
             _executor(alive=True, healthy=None, executor="Celery", owner_job_id=1),
             _executor(alive=True, healthy=False, executor="Celery", owner_job_id=2),
@@ -881,7 +881,7 @@ class TestExecutorDetailedStatus:
         assert _executor_detailed_status(jobs, {1, 2}) == DetailedHealthStatus.DOWN
 
     @_patch_executor_keys({"Celery"})
-    def test_restarted_executor_leaves_the_component_healthy(self, mock_keys):
+    def test_restarted_executor_leaves_the_component_healthy(self, mock_keys) -> None:
         """A hard-killed replica leaves its row behind; a fresh one taking over must still read healthy."""
         jobs = [
             _executor(alive=True, executor="Celery"),
@@ -890,7 +890,7 @@ class TestExecutorDetailedStatus:
         assert _executor_detailed_status(jobs, {1}) == DetailedHealthStatus.HEALTHY
 
     @_patch_executor_keys({"Celery"})
-    def test_one_scheduler_reporting_unhealthy_is_not_masked_by_another(self, mock_keys):
+    def test_one_scheduler_reporting_unhealthy_is_not_masked_by_another(self, mock_keys) -> None:
         """Two schedulers checking the same broker: one healthy row must not hide another's failure."""
         jobs = [
             _executor(alive=True, healthy=True, executor="Celery", owner_job_id=1),
@@ -899,7 +899,7 @@ class TestExecutorDetailedStatus:
         assert _executor_detailed_status(jobs, {1, 2}) == DetailedHealthStatus.DOWN
 
     @_patch_executor_keys({"Celery"})
-    def test_row_left_behind_by_crashed_scheduler_is_ignored(self, mock_keys):
+    def test_row_left_behind_by_crashed_scheduler_is_ignored(self, mock_keys) -> None:
         """A row can still look alive right after its scheduler died; it must not count as coverage."""
         jobs = [_executor(alive=True, healthy=True, executor="Celery", owner_job_id=2)]
         assert _executor_detailed_status(jobs, {1}) == DetailedHealthStatus.DOWN
@@ -914,7 +914,7 @@ class TestAirflowHealthExecutor:
         clear_db_jobs()
         _configured_executor_names.cache_clear()
 
-    def test_executor_key_omitted_when_nothing_implements_get_health(self):
+    def test_executor_key_omitted_when_nothing_implements_get_health(self) -> None:
         """The default, unmodified state: no executor overrides get_health, so there's no false alarm."""
         health_status = get_airflow_health()
 
@@ -976,7 +976,7 @@ class TestAirflowHealthExecutor:
         assert health_status["executor"]["detailed_status"] == DetailedHealthStatus.DOWN
 
     @_patch_executor_keys({"Celery"})
-    def test_executor_key_present_and_down_when_implemented_but_never_reported(self, mock_keys):
+    def test_executor_key_present_and_down_when_implemented_but_never_reported(self, mock_keys) -> None:
         """Implemented but never seen a healthy check: a real outage, correctly reported, not omitted."""
         health_status = get_airflow_health()
 

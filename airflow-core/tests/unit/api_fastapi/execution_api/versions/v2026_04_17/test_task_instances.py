@@ -71,7 +71,7 @@ class TestTeamNameFieldBackwardCompat:
         assert response.status_code == 200
         assert "team_name" not in response.json()["dag_run"]
 
-    def test_head_version_includes_team_name_field(self, client, session, create_task_instance):
+    def test_head_version_includes_team_name_field(self, client, session, create_task_instance) -> None:
         ti = create_task_instance(
             task_id="test_team_name_head",
             state=State.QUEUED,

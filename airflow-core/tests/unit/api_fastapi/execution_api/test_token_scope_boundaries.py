@@ -165,7 +165,7 @@ def _all_route_policies() -> dict[str, set[str]]:
 class TestTokenScopeBoundaries:
     """Execution API routes must not silently gain or lose token type access."""
 
-    def test_all_default_routes_are_execution_only(self):
+    def test_all_default_routes_are_execution_only(self) -> None:
         actual = _all_route_policies()
         non_default = {
             route: types
@@ -180,13 +180,13 @@ class TestTokenScopeBoundaries:
         )
 
     @pytest.mark.parametrize(("route", "expected"), sorted(NON_DEFAULT_TOKEN_POLICY.items()))
-    def test_non_default_route_still_registered(self, route, expected):
+    def test_non_default_route_still_registered(self, route, expected) -> None:
         actual = _all_route_policies()
 
         assert route in actual, f"{route}: declared in policy but no longer registered"
 
     @pytest.mark.parametrize(("route", "expected"), sorted(NON_DEFAULT_TOKEN_POLICY.items()))
-    def test_non_default_route_matches_policy(self, route, expected):
+    def test_non_default_route_matches_policy(self, route, expected) -> None:
         actual = _all_route_policies()
         if route not in actual:
             pytest.skip("Route not registered (caught by test_non_default_route_still_registered)")
@@ -201,13 +201,13 @@ class TestTokenScopeBoundaries:
 class TestDagProcessorMessageRoutes:
     """Each parse-time message is either answered locally or sent to a route that admits Dag processors."""
 
-    def test_every_message_is_classified(self):
+    def test_every_message_is_classified(self) -> None:
         (message_union, _) = get_args(ToManager)
         message_names = {message.__name__ for message in get_args(message_union)}
 
         assert message_names == set(DAG_PROCESSOR_MESSAGE_ROUTES)
 
-    def test_classified_routes_are_exactly_the_dag_processor_routes(self):
+    def test_classified_routes_are_exactly_the_dag_processor_routes(self) -> None:
         admitting = {
             route
             for route, types in _all_route_policies().items()
@@ -220,7 +220,7 @@ class TestDagProcessorMessageRoutes:
             | DAG_PROCESSOR_LIFECYCLE_ROUTES
         )
 
-    def test_only_job_completion_skips_the_open_job_check(self):
+    def test_only_job_completion_skips_the_open_job_check(self) -> None:
         skipping = {
             key
             for key, route in _get_api_routes().items()
@@ -230,7 +230,7 @@ class TestDagProcessorMessageRoutes:
         assert skipping == JOB_UNCHECKED_ROUTES
 
     @pytest.mark.parametrize("route_key", sorted(filter(None, DAG_PROCESSOR_MESSAGE_ROUTES.values())))
-    def test_dag_processor_route_is_bound_to_a_granted_bundle(self, route_key):
+    def test_dag_processor_route_is_bound_to_a_granted_bundle(self, route_key) -> None:
         route = _get_api_routes()[route_key]
         takes_dag_id = "dag_id" in _get_path_and_query_param_names(route.dependant)
         expected = require_dag_in_granted_bundle if takes_dag_id else get_selected_dag_bundle

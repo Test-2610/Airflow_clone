@@ -147,11 +147,11 @@ def _call_entry_point(bundle: ManifestLocalDagBundle, entry_point: str):
 
 
 class TestConstruction:
-    def test_supports_versioning(self):
+    def test_supports_versioning(self) -> None:
         assert ManifestLocalDagBundle.supports_versioning is True
 
     @pytest.mark.parametrize("published_root", [None, ""])
-    def test_requires_published_root(self, published_root):
+    def test_requires_published_root(self, published_root) -> None:
         # TypeError, not ValueError: callback bundle preparation treats a ValueError from
         # bundle construction as "bundle no longer configured", silently dropping callbacks.
         with pytest.raises(TypeError, match="published_root must be provided"):
@@ -160,16 +160,16 @@ class TestConstruction:
     @pytest.mark.parametrize(
         "published_root", ["s3://bucket/releases", "s3:/bucket/releases", "gs://bucket", "s3:releases"]
     )
-    def test_rejects_url_shaped_published_root(self, published_root):
+    def test_rejects_url_shaped_published_root(self, published_root) -> None:
         with pytest.raises(TypeError, match="Unsupported published_root scheme"):
             ManifestLocalDagBundle(name=BUNDLE_NAME, published_root=published_root)
 
     @pytest.mark.parametrize("allow_empty_source", ["true", 1, None])
-    def test_rejects_non_boolean_allow_empty_source(self, tmp_path, allow_empty_source):
+    def test_rejects_non_boolean_allow_empty_source(self, tmp_path, allow_empty_source) -> None:
         with pytest.raises(TypeError, match="allow_empty_source must be a boolean"):
             _make_bundle(tmp_path, allow_empty_source=allow_empty_source)
 
-    def test_published_root_derives_authoritative_locations(self, tmp_path):
+    def test_published_root_derives_authoritative_locations(self, tmp_path) -> None:
         bundle = _make_bundle(tmp_path)
         version = "sha256-" + "a" * 64
 
@@ -180,11 +180,11 @@ class TestConstruction:
         )
 
     @pytest.mark.parametrize("publication_lock_timeout", ["600", True, -1, None, float("nan"), float("inf")])
-    def test_rejects_invalid_publication_lock_timeout(self, tmp_path, publication_lock_timeout):
+    def test_rejects_invalid_publication_lock_timeout(self, tmp_path, publication_lock_timeout) -> None:
         with pytest.raises(TypeError, match="publication_lock_timeout must be a finite, non-negative number"):
             _make_bundle(tmp_path, publication_lock_timeout=publication_lock_timeout)
 
-    def test_publication_lock_timeout_bounds_the_publisher_wait(self, tmp_path):
+    def test_publication_lock_timeout_bounds_the_publisher_wait(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "dags/example.py", "print('dag')")
         holder = _make_bundle(tmp_path)
@@ -211,19 +211,19 @@ class TestConstruction:
 
 
 class TestConsumer:
-    def test_get_current_version_returns_bundle_version_from_ref(self, tmp_path):
+    def test_get_current_version_returns_bundle_version_from_ref(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
 
         # The version string is the whole contract: no metadata flows through Airflow.
         assert bundle.get_current_version() == BundleVersion(version=published.version, data=None)
 
-    def test_pinned_get_current_version_does_not_read_ref(self, tmp_path):
+    def test_pinned_get_current_version_does_not_read_ref(self, tmp_path) -> None:
         version = f"sha256-{'a' * 64}"
         bundle = _make_bundle(tmp_path, version=version)
 
         assert bundle.get_current_version() == BundleVersion(version=version)
 
-    def test_path_and_get_current_version_do_not_materialize_snapshots(self, tmp_path):
+    def test_path_and_get_current_version_do_not_materialize_snapshots(self, tmp_path) -> None:
         missing_version = f"sha256-{'0' * 64}"
         _write_manifest_ref(
             tmp_path / "published/refs/manifest-local/latest.json",
@@ -249,13 +249,13 @@ class TestConsumer:
         with pytest.raises(BundleManifestNotFoundError, match="not published"):
             bundle.initialize()
 
-    def test_path_loads_materialized_snapshot_before_refresh(self, tmp_path):
+    def test_path_loads_materialized_snapshot_before_refresh(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
 
         assert bundle._current_manifest_ref is None
         assert bundle.path == bundle.versions_dir / published.version
 
-    def test_refresh_uses_materialized_snapshot_for_latest_path(self, tmp_path):
+    def test_refresh_uses_materialized_snapshot_for_latest_path(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "dags/example.py", "print('dag')")
         _write_file(source, "dags/__pycache__/ignored.pyc", "compiled")
@@ -275,7 +275,7 @@ class TestConsumer:
         assert snapshot_manifest["version"] == published.version
         assert [file_info["path"] for file_info in snapshot_manifest["files"]] == ["dags/example.py"]
 
-    def test_initialize_materializes_current_release(self, tmp_path):
+    def test_initialize_materializes_current_release(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
 
         bundle.initialize()
@@ -283,7 +283,7 @@ class TestConsumer:
         assert bundle.is_initialized
         assert (bundle.versions_dir / published.version / "dags/example.py").read_text() == "print('dag')"
 
-    def test_source_changes_without_ref_update_do_not_affect_get_current_version(self, tmp_path):
+    def test_source_changes_without_ref_update_do_not_affect_get_current_version(self, tmp_path) -> None:
         bundle, source, published = _published_bundle(tmp_path)
 
         _write_file(source, "dags/example.py", "print('changed')")
@@ -296,7 +296,7 @@ class TestConsumer:
         assert (fresh_bundle.path / "dags/example.py").read_text() == "print('dag')"
         assert not (fresh_bundle.path / "dags/new.py").exists()
 
-    def test_ref_update_changes_bundle_version_when_snapshot_exists(self, tmp_path):
+    def test_ref_update_changes_bundle_version_when_snapshot_exists(self, tmp_path) -> None:
         bundle, source, first = _published_bundle(tmp_path)
         bundle.refresh()
 
@@ -308,7 +308,7 @@ class TestConsumer:
         assert bundle.get_current_version().version == second.version
         assert (bundle.path / "dags/example.py").read_text() == "print('changed')"
 
-    def test_ref_update_before_snapshot_materialization_raises_clear_error(self, tmp_path):
+    def test_ref_update_before_snapshot_materialization_raises_clear_error(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "dags/example.py", "print('dag')")
         bundle = _make_bundle(tmp_path)
@@ -346,7 +346,7 @@ class TestConsumer:
         )
         mock_hash.assert_not_called()
 
-    def test_refresh_sweeps_orphaned_temp_snapshots_from_cache(self, tmp_path):
+    def test_refresh_sweeps_orphaned_temp_snapshots_from_cache(self, tmp_path) -> None:
         bundle, _, _ = _published_bundle(tmp_path)
         bundle.versions_dir.mkdir(parents=True, exist_ok=True)
         orphan = bundle.versions_dir / f".sha256-{'a' * 64}.orphan"
@@ -363,7 +363,7 @@ class TestConsumer:
         autospec=True,
         side_effect=PermissionError("operation not permitted"),
     )
-    def test_refresh_survives_undeletable_orphan_temp_snapshot(self, mock_remove, tmp_path):
+    def test_refresh_survives_undeletable_orphan_temp_snapshot(self, mock_remove, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         bundle.versions_dir.mkdir(parents=True, exist_ok=True)
         orphan = bundle.versions_dir / f".sha256-{'a' * 64}.orphan"
@@ -375,7 +375,7 @@ class TestConsumer:
         assert orphan.exists()
         assert (bundle.versions_dir / published.version).is_dir()
 
-    def test_orphaned_validation_markers_are_reaped(self, tmp_path):
+    def test_orphaned_validation_markers_are_reaped(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         bundle.versions_dir.mkdir(parents=True, exist_ok=True)
         orphan_marker = bundle.versions_dir / f".sha256-{'b' * 64}.validated"
@@ -387,7 +387,7 @@ class TestConsumer:
         # The live version's marker must survive the sweep.
         assert bundle._get_validation_marker_path(published.version).exists()
 
-    def test_cache_tree_and_marker_are_fsynced_in_durability_order(self, tmp_path):
+    def test_cache_tree_and_marker_are_fsynced_in_durability_order(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         cached_version_path = bundle.versions_dir / published.version
         marker_path = bundle._get_validation_marker_path(published.version)
@@ -438,7 +438,7 @@ class TestConsumer:
 
 
 class TestPinned:
-    def test_pinned_bundle_uses_materialized_snapshot(self, tmp_path):
+    def test_pinned_bundle_uses_materialized_snapshot(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         pinned_bundle = _make_bundle(tmp_path, version=published.version)
 
@@ -448,7 +448,7 @@ class TestPinned:
         assert pinned_bundle.path == bundle.versions_dir / published.version
         assert (pinned_bundle.path / "dags/example.py").read_text() == "print('dag')"
 
-    def test_pinned_bundle_rematerializes_deleted_cache(self, tmp_path):
+    def test_pinned_bundle_rematerializes_deleted_cache(self, tmp_path) -> None:
         _, _, published = _published_bundle(tmp_path)
         pinned_bundle = _make_bundle(tmp_path, version=published.version)
         pinned_bundle.initialize()
@@ -460,7 +460,7 @@ class TestPinned:
         assert _get_snapshot_dir(pinned_bundle, published.version).exists()
         assert (fresh_pinned_bundle.path / "dags/example.py").read_text() == "print('dag')"
 
-    def test_pinned_bundle_rebuilds_corrupt_cache(self, tmp_path):
+    def test_pinned_bundle_rebuilds_corrupt_cache(self, tmp_path) -> None:
         _, _, published = _published_bundle(tmp_path)
         pinned_bundle = _make_bundle(tmp_path, version=published.version)
         pinned_bundle.initialize()
@@ -478,7 +478,7 @@ class TestPinned:
             _get_snapshot_dir(pinned_bundle, published.version) / "dags/example.py"
         ).read_text() == "print('dag')"
 
-    def test_validation_marker_lets_fresh_bundle_skip_hashing(self, tmp_path):
+    def test_validation_marker_lets_fresh_bundle_skip_hashing(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         bundle.refresh()
         assert bundle._get_validation_marker_path(published.version).exists()
@@ -495,27 +495,27 @@ class TestPinned:
             fresh_bundle.initialize()
         assert (fresh_bundle.path / "dags/example.py").read_text() == "print('dag')"
 
-    def test_missing_pinned_snapshot_raises_clear_error(self, tmp_path):
+    def test_missing_pinned_snapshot_raises_clear_error(self, tmp_path) -> None:
         bundle = _make_bundle(tmp_path, version=f"sha256-{'0' * 64}")
 
         with pytest.raises(BundleManifestNotFoundError, match="is not published"):
             bundle.initialize()
 
     @pytest.mark.parametrize("entry_point", ["initialize", "path"])
-    def test_pinned_bundle_rejects_invalid_version_before_path_lookup(self, tmp_path, entry_point):
+    def test_pinned_bundle_rejects_invalid_version_before_path_lookup(self, tmp_path, entry_point) -> None:
         bundle = _make_bundle(tmp_path, version="../outside")
 
         with pytest.raises(BundleManifestError, match="pinned version is not a valid sha256 version"):
             _call_entry_point(bundle, entry_point)
 
-    def test_pinned_refresh_is_not_supported(self, tmp_path):
+    def test_pinned_refresh_is_not_supported(self, tmp_path) -> None:
         bundle = _make_bundle(tmp_path, version=f"sha256-{'0' * 64}")
 
         with pytest.raises(ValueError, match="Refreshing a specific bundle version is not supported"):
             bundle.refresh()
 
     @pytest.mark.skipif(os.geteuid() == 0, reason="permission checks are bypassed as root")
-    def test_pinned_initialize_wraps_permission_error(self, tmp_path):
+    def test_pinned_initialize_wraps_permission_error(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         bundle.refresh()
 
@@ -531,7 +531,7 @@ class TestPinned:
 
 
 class TestPublish:
-    def test_publish_and_refresh_support_nested_paths_before_root_files(self, tmp_path):
+    def test_publish_and_refresh_support_nested_paths_before_root_files(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "z.py", "print('root')")
         _write_file(source, "a/example.py", "print('nested')")
@@ -547,7 +547,7 @@ class TestPublish:
         assert (bundle.path / "a/example.py").read_text() == "print('nested')"
         assert (bundle.path / "z.py").read_text() == "print('root')"
 
-    def test_publish_is_idempotent(self, tmp_path):
+    def test_publish_is_idempotent(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "dags/example.py", "print('dag')")
         bundle = _make_bundle(tmp_path)
@@ -562,13 +562,13 @@ class TestPublish:
         assert not stat.S_IMODE(_get_snapshot_dir(bundle, second.version).stat().st_mode) & 0o222
         assert not (bundle.versions_dir / second.version).exists()
 
-    def test_publish_result_reports_the_store_locators(self, tmp_path):
+    def test_publish_result_reports_the_store_locators(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
 
         assert published.snapshot_locator == str(_get_snapshot_dir(bundle, published.version))
         assert published.ref_locator == str(_get_ref_path(bundle))
 
-    def test_republish_rejects_damaged_existing_snapshot(self, tmp_path):
+    def test_republish_rejects_damaged_existing_snapshot(self, tmp_path) -> None:
         bundle, source, published = _published_bundle(tmp_path)
         _add_write_bits(_get_snapshot_dir(bundle, published.version) / "dags/example.py")
         _write_file(_get_snapshot_dir(bundle, published.version), "dags/example.py", "print('drift')")
@@ -576,7 +576,7 @@ class TestPublish:
         with pytest.raises(BundleManifestError, match="does not match local snapshot manifest"):
             publish_manifest_local_dag_bundle(bundle=bundle, source_path=source)
 
-    def test_explicit_publish_rejects_empty_source_by_default(self, tmp_path):
+    def test_explicit_publish_rejects_empty_source_by_default(self, tmp_path) -> None:
         source = tmp_path / "source"
         source.mkdir()
         bundle = _make_bundle(tmp_path)
@@ -592,13 +592,13 @@ class TestPublish:
         assert published.file_count == 0
         assert json.loads(_get_ref_path(allowed).read_text())["version"] == published.version
 
-    def test_explicit_publish_rejects_pinned_bundle(self, tmp_path):
+    def test_explicit_publish_rejects_pinned_bundle(self, tmp_path) -> None:
         bundle = _make_bundle(tmp_path, version=f"sha256-{'a' * 64}")
 
         with pytest.raises(BundleManifestError, match="Cannot explicitly publish pinned bundle"):
             publish_manifest_local_dag_bundle(bundle=bundle, source_path=tmp_path / "explicit-source")
 
-    def test_publish_rejects_stale_expected_current_version(self, tmp_path):
+    def test_publish_rejects_stale_expected_current_version(self, tmp_path) -> None:
         source = tmp_path / "source"
         dag_file = _write_file(source, "dags/example.py", "print('first')")
         bundle = _make_bundle(tmp_path)
@@ -620,7 +620,7 @@ class TestPublish:
 
         assert json.loads(_get_ref_path(bundle).read_text())["version"] == second.version
 
-    def test_first_publish_rejects_expected_current_version_with_clear_error(self, tmp_path):
+    def test_first_publish_rejects_expected_current_version_with_clear_error(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "dags/example.py", "print('dag')")
         bundle = _make_bundle(tmp_path)
@@ -632,7 +632,7 @@ class TestPublish:
 
         assert not _get_ref_path(bundle).exists()
 
-    def test_publish_rejects_invalid_expected_current_version(self, tmp_path):
+    def test_publish_rejects_invalid_expected_current_version(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "dags/example.py", "print('dag')")
         bundle = _make_bundle(tmp_path)
@@ -666,7 +666,7 @@ class TestPublish:
 
         assert not _get_ref_path(bundle).exists()
 
-    def test_publish_rejects_published_root_inside_source(self, tmp_path):
+    def test_publish_rejects_published_root_inside_source(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "dags/example.py", "print('dag')")
         bundle = ManifestLocalDagBundle(name=BUNDLE_NAME, published_root=str(source / "published"))
@@ -676,7 +676,7 @@ class TestPublish:
 
         assert not _get_ref_path(bundle).exists()
 
-    def test_publish_rejects_source_inside_published_root(self, tmp_path):
+    def test_publish_rejects_source_inside_published_root(self, tmp_path) -> None:
         published_root = tmp_path / "published"
         source = published_root / "refs" / BUNDLE_NAME
         _write_file(source, "dags/example.py", "print('dag')")
@@ -687,7 +687,7 @@ class TestPublish:
 
         assert not _get_ref_path(bundle).exists()
 
-    def test_publish_rejects_versions_dir_inside_source(self, tmp_path):
+    def test_publish_rejects_versions_dir_inside_source(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "dags/example.py", "print('dag')")
         storage_path = source / ".airflow-bundles"
@@ -701,7 +701,7 @@ class TestPublish:
         assert not _get_ref_path(bundle).exists()
         assert not storage_path.exists()
 
-    def test_publish_rejects_source_inside_versions_dir(self, tmp_path):
+    def test_publish_rejects_source_inside_versions_dir(self, tmp_path) -> None:
         bundle = _make_bundle(tmp_path)
         source = bundle.versions_dir / "publisher-source"
         dag_file = _write_file(source, "dags/example.py", "print('dag')")
@@ -712,7 +712,7 @@ class TestPublish:
         assert dag_file.exists()
         assert not _get_ref_path(bundle).exists()
 
-    def test_publish_fsyncs_versions_dir_before_ref_write(self, tmp_path):
+    def test_publish_fsyncs_versions_dir_before_ref_write(self, tmp_path) -> None:
         source = tmp_path / "source"
         _write_file(source, "dags/example.py", "print('dag')")
         calls = []
@@ -747,7 +747,7 @@ class TestPublish:
 
 
 class TestValidation:
-    def test_refresh_rejects_missing_manifest_ref(self, tmp_path):
+    def test_refresh_rejects_missing_manifest_ref(self, tmp_path) -> None:
         bundle = _make_bundle(tmp_path)
 
         with pytest.raises(
@@ -756,7 +756,7 @@ class TestValidation:
         ):
             bundle.refresh()
 
-    def test_refresh_rejects_invalid_json_ref(self, tmp_path):
+    def test_refresh_rejects_invalid_json_ref(self, tmp_path) -> None:
         bundle = _make_bundle(tmp_path)
         _get_ref_path(bundle).parent.mkdir(parents=True)
         _get_ref_path(bundle).write_text("{not-json")
@@ -765,7 +765,7 @@ class TestValidation:
             bundle.refresh()
 
     @pytest.mark.parametrize("entry_point", ["path", "get_current_version", "refresh", "initialize"])
-    def test_entry_points_reject_non_utf8_manifest_ref(self, tmp_path, entry_point):
+    def test_entry_points_reject_non_utf8_manifest_ref(self, tmp_path, entry_point) -> None:
         bundle = _make_bundle(tmp_path)
         _get_ref_path(bundle).parent.mkdir(parents=True)
         _get_ref_path(bundle).write_bytes(b"\xff")
@@ -776,7 +776,7 @@ class TestValidation:
         assert isinstance(excinfo.value.__cause__, UnicodeDecodeError)
 
     @pytest.mark.parametrize("entry_point", ["path", "get_current_version", "refresh", "initialize"])
-    def test_entry_points_raise_airflow_exception_when_ref_missing(self, tmp_path, entry_point):
+    def test_entry_points_raise_airflow_exception_when_ref_missing(self, tmp_path, entry_point) -> None:
         bundle = _make_bundle(tmp_path)
 
         with pytest.raises(BundleManifestError, match="has no release reference") as excinfo:
@@ -822,7 +822,7 @@ class TestValidation:
             (lambda payload: payload.update({"total_size": True}), "valid total_size"),
         ],
     )
-    def test_refresh_rejects_invalid_ref_payload(self, tmp_path, mutate, match):
+    def test_refresh_rejects_invalid_ref_payload(self, tmp_path, mutate, match) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         payload = dict(published.ref_payload)
         payload["backend"] = dict(payload["backend"])
@@ -837,7 +837,7 @@ class TestValidation:
         ("field", "match"),
         [("file_count", "file_count 1 does not match manifest reference 2"), ("total_size", "total_size")],
     )
-    def test_refresh_rejects_ref_counts_that_disagree_with_snapshot(self, tmp_path, field, match):
+    def test_refresh_rejects_ref_counts_that_disagree_with_snapshot(self, tmp_path, field, match) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         payload = dict(published.ref_payload)
         payload[field] += 1
@@ -866,7 +866,7 @@ class TestValidation:
             ),
         ],
     )
-    def test_refresh_rejects_corrupt_snapshot_manifest(self, tmp_path, mutate, match):
+    def test_refresh_rejects_corrupt_snapshot_manifest(self, tmp_path, mutate, match) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         manifest_path = _get_snapshot_dir(bundle, published.version) / MANIFEST_FILE_NAME
         manifest = json.loads(manifest_path.read_text())
@@ -877,7 +877,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match=match):
             bundle.refresh()
 
-    def test_refresh_rejects_corrupt_snapshot_manifest_json(self, tmp_path):
+    def test_refresh_rejects_corrupt_snapshot_manifest_json(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         manifest_path = _get_snapshot_dir(bundle, published.version) / MANIFEST_FILE_NAME
         _add_write_bits(manifest_path)
@@ -886,7 +886,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match="snapshot manifest is not valid JSON"):
             bundle.refresh()
 
-    def test_refresh_rejects_missing_snapshot_manifest(self, tmp_path):
+    def test_refresh_rejects_missing_snapshot_manifest(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         manifest_path = _get_snapshot_dir(bundle, published.version) / MANIFEST_FILE_NAME
         _add_write_bits(manifest_path.parent)
@@ -895,7 +895,7 @@ class TestValidation:
         with pytest.raises(BundleManifestNotFoundError, match=MANIFEST_FILE_NAME):
             bundle.refresh()
 
-    def test_refresh_rejects_symlinked_snapshot_manifest(self, tmp_path):
+    def test_refresh_rejects_symlinked_snapshot_manifest(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         manifest_path = _get_snapshot_dir(bundle, published.version) / MANIFEST_FILE_NAME
         real_manifest = tmp_path / "real-manifest.json"
@@ -907,7 +907,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match="snapshot manifest .* is a symlink"):
             bundle.refresh()
 
-    def test_refresh_rejects_snapshot_manifest_digest_mismatch(self, tmp_path):
+    def test_refresh_rejects_snapshot_manifest_digest_mismatch(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         payload = dict(published.ref_payload)
         payload["manifest"] = dict(payload["manifest"])
@@ -917,7 +917,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match="digest mismatch"):
             bundle.refresh()
 
-    def test_refresh_rejects_snapshot_file_content_drift(self, tmp_path):
+    def test_refresh_rejects_snapshot_file_content_drift(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         _add_write_bits(_get_snapshot_dir(bundle, published.version) / "dags/example.py")
         _write_file(_get_snapshot_dir(bundle, published.version), "dags/example.py", "print('drift')")
@@ -925,7 +925,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match="does not match local snapshot manifest"):
             bundle.refresh()
 
-    def test_refresh_rejects_unexpected_snapshot_files(self, tmp_path):
+    def test_refresh_rejects_unexpected_snapshot_files(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         _add_write_bits(_get_snapshot_dir(bundle, published.version) / "dags")
         _write_file(_get_snapshot_dir(bundle, published.version), "dags/unexpected.py", "print('extra')")
@@ -933,7 +933,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match="files not present in the manifest"):
             bundle.refresh()
 
-    def test_refresh_rejects_unexpected_snapshot_file_under_ignored_directory(self, tmp_path):
+    def test_refresh_rejects_unexpected_snapshot_file_under_ignored_directory(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         snapshot_dags_dir = _get_snapshot_dir(bundle, published.version) / "dags"
         _add_write_bits(snapshot_dags_dir)
@@ -942,7 +942,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match="files not present in the manifest"):
             bundle.refresh()
 
-    def test_refresh_rejects_symlinked_snapshot_directory(self, tmp_path):
+    def test_refresh_rejects_symlinked_snapshot_directory(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         symlink_target = tmp_path / "outside"
         _write_file(symlink_target, "outside.py", "print('outside')")
@@ -953,7 +953,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match="symlinked directory"):
             bundle.refresh()
 
-    def test_refresh_rejects_symlinked_snapshot_file(self, tmp_path):
+    def test_refresh_rejects_symlinked_snapshot_file(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         symlink_target = tmp_path / "outside.py"
         symlink_target.write_text("print('outside')")
@@ -964,7 +964,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match="symlinked file"):
             bundle.refresh()
 
-    def test_refresh_rejects_non_regular_snapshot_file(self, tmp_path):
+    def test_refresh_rejects_non_regular_snapshot_file(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         snapshot_dags_dir = _get_snapshot_dir(bundle, published.version) / "dags"
         _add_write_bits(snapshot_dags_dir)
@@ -976,7 +976,7 @@ class TestValidation:
         with pytest.raises(BundleManifestError, match="non-regular file"):
             bundle.refresh()
 
-    def test_snapshot_validation_rejects_walk_error(self, tmp_path):
+    def test_snapshot_validation_rejects_walk_error(self, tmp_path) -> None:
         snapshot_root = tmp_path / "snapshot"
         snapshot_root.mkdir()
 
@@ -989,7 +989,7 @@ class TestValidation:
         ):
             list(ManifestLocalDagBundle._iter_snapshot_files(snapshot_root))
 
-    def test_snapshot_file_vanishing_during_validation_is_not_a_source_change(self, tmp_path):
+    def test_snapshot_file_vanishing_during_validation_is_not_a_source_change(self, tmp_path) -> None:
         snapshot_root = tmp_path / "snapshot"
         snapshot_root.mkdir()
 
@@ -1005,7 +1005,7 @@ class TestValidation:
 
 class TestCacheRecovery:
     @mock.patch.object(bundle_module.os, "scandir", autospec=True, side_effect=_scandir_unless_unlistable)
-    def test_cache_permissions_fail_on_an_unlistable_directory(self, mock_scandir, tmp_path):
+    def test_cache_permissions_fail_on_an_unlistable_directory(self, mock_scandir, tmp_path) -> None:
         (tmp_path / "cache" / "unlistable").mkdir(parents=True)
 
         with pytest.raises(PermissionError, match="cannot list directory"):
@@ -1132,7 +1132,7 @@ class TestCacheRecovery:
             == []
         )
 
-    def test_marker_does_not_certify_truncated_cache_tree(self, tmp_path):
+    def test_marker_does_not_certify_truncated_cache_tree(self, tmp_path) -> None:
         # Simulates stale cleanup's shutil.rmtree being interrupted partway: the version
         # dir still exists (truncated) and the marker survives. The structural pass behind
         # the marker must detect this and rebuild.
@@ -1145,7 +1145,7 @@ class TestCacheRecovery:
 
         assert cached_dag.read_text() == "print('dag')"
 
-    def test_marker_does_not_certify_mutated_cache_tree(self, tmp_path):
+    def test_marker_does_not_certify_mutated_cache_tree(self, tmp_path) -> None:
         # Cache dirs are owner-writable (a stale-cleanup requirement), so Dag code could
         # inject files; the structural pass behind the marker must catch it.
         bundle, _, published = _published_bundle(tmp_path)
@@ -1157,7 +1157,7 @@ class TestCacheRecovery:
 
         assert not injected.exists()
 
-    def test_path_does_not_serve_another_version_before_materialization(self, tmp_path):
+    def test_path_does_not_serve_another_version_before_materialization(self, tmp_path) -> None:
         # get_current_version() already reports the new release, so serving the previous
         # cached tree here would pair that version with another version's code.
         bundle, source, first = _published_bundle(tmp_path)
@@ -1172,7 +1172,7 @@ class TestCacheRecovery:
         assert not fresh.path.exists()
         assert (fresh.versions_dir / first.version).is_dir()
 
-    def test_path_rejects_truncated_current_cache(self, tmp_path):
+    def test_path_rejects_truncated_current_cache(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         bundle.refresh()
         (bundle.versions_dir / published.version / "dags/example.py").unlink()
@@ -1188,7 +1188,7 @@ class TestCacheRecovery:
             ("dag_processor", "stale_bundle_cleanup_age_threshold"): "60",
         }
     )
-    def test_corrupt_cache_rebuild_restores_tracking_lock(self, tmp_path):
+    def test_corrupt_cache_rebuild_restores_tracking_lock(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         bundle.refresh()
 
@@ -1235,7 +1235,7 @@ class TestStaleVersionCleanup:
         BundleUsageTrackingManager().remove_stale_bundle_versions_for_bundle(bundle_name=bundle.name)
 
     @pytest.mark.parametrize("snapshot_failure", ["missing", "corrupt"])
-    def test_failed_first_refresh_leaves_no_tracking_file(self, tmp_path, snapshot_failure):
+    def test_failed_first_refresh_leaves_no_tracking_file(self, tmp_path, snapshot_failure) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         if snapshot_failure == "missing":
             remove_bundle_tree_forcefully(_get_snapshot_dir(bundle, published.version))
@@ -1256,7 +1256,7 @@ class TestStaleVersionCleanup:
         assert not tracking_file.exists()
 
     @pytest.mark.parametrize("snapshot_failure", ["missing", "corrupt"])
-    def test_failed_refresh_preserves_previous_version_lock(self, tmp_path, snapshot_failure):
+    def test_failed_refresh_preserves_previous_version_lock(self, tmp_path, snapshot_failure) -> None:
         bundle, source, first = _published_bundle(tmp_path)
         bundle.refresh()
         first_path = bundle.path
@@ -1305,7 +1305,7 @@ class TestStaleVersionCleanup:
         assert not (bundle.versions_dir / published.version).exists()
         assert tracking_file.read_text() == self.STALE
 
-    def test_cleanup_keeps_the_version_being_served(self, tmp_path):
+    def test_cleanup_keeps_the_version_being_served(self, tmp_path) -> None:
         # Cleanup ranks versions by when tasks last used them, not by release order, so the
         # current release can look stale.
         bundle, _, published = _published_bundle(tmp_path)
@@ -1336,7 +1336,7 @@ class TestStaleVersionCleanup:
 
         assert (bundle.versions_dir / published.version / "dags/example.py").read_text() == "print('dag')"
 
-    def test_cleanup_can_remove_a_version_no_longer_served(self, tmp_path):
+    def test_cleanup_can_remove_a_version_no_longer_served(self, tmp_path) -> None:
         bundle, source, first = _published_bundle(tmp_path)
         bundle.refresh()
         _write_file(source, "dags/example.py", "print('dag v2')")
@@ -1399,7 +1399,7 @@ class TestStaleVersionCleanup:
         assert restored.get_current_version().version == first.version
         assert (restored.path / "dags/example.py").read_text() == published_dag.read_text()
 
-    def test_refresh_retakes_the_lock_after_the_tracking_file_is_replaced(self, tmp_path):
+    def test_refresh_retakes_the_lock_after_the_tracking_file_is_replaced(self, tmp_path) -> None:
         # A corrupt-cache rebuild in another process deletes the tracking file, leaving the
         # lock this bundle held on a file the cleanup no longer looks at.
         bundle, _, published = _published_bundle(tmp_path)
@@ -1422,7 +1422,7 @@ class TestStaleVersionCleanup:
         assert bundle.path == bundle.versions_dir / published.version
         assert bundle._release_version_in_use is None
 
-    def test_refresh_preserves_current_lock_when_reacquisition_fails(self, tmp_path, monkeypatch):
+    def test_refresh_preserves_current_lock_when_reacquisition_fails(self, tmp_path, monkeypatch) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         bundle.refresh()
         mock_acquire = mock.create_autospec(
@@ -1438,7 +1438,7 @@ class TestStaleVersionCleanup:
         self._remove_stale_versions(bundle)
         assert (bundle.path / "dags/example.py").read_text() == "print('dag')"
 
-    def test_discarded_bundle_closes_its_lock_file(self, tmp_path):
+    def test_discarded_bundle_closes_its_lock_file(self, tmp_path) -> None:
         bundle, _, published = _published_bundle(tmp_path)
         bundle.refresh()
         tracking_file = get_bundle_tracking_file(bundle_name=bundle.name, version=published.version)

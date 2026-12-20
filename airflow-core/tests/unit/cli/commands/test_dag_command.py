@@ -147,7 +147,7 @@ class TestCliDags:
     def teardown_method(self):
         clear_db_import_errors()
 
-    def test_show_dag_dependencies_print(self, stdout_capture):
+    def test_show_dag_dependencies_print(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             dag_command.dag_dependencies_show(self.parser.parse_args(["dags", "show-dependencies"]))
         out = temp_stdout.getvalue()
@@ -155,7 +155,7 @@ class TestCliDags:
         assert "graph [rankdir=LR]" in out
 
     @mock.patch("airflow.utils.dot_renderer.render_dag_dependencies")
-    def test_show_dag_dependencies_save(self, mock_render_dag_dependencies, stdout_capture):
+    def test_show_dag_dependencies_save(self, mock_render_dag_dependencies, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             dag_command.dag_dependencies_show(
                 self.parser.parse_args(["dags", "show-dependencies", "--save", "output.png"])
@@ -166,7 +166,7 @@ class TestCliDags:
         )
         assert "File output.png saved" in out
 
-    def test_show_dag_print(self, stdout_capture):
+    def test_show_dag_print(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             dag_command.dag_show(self.parser.parse_args(["dags", "show", "example_bash_operator"]))
         out = temp_stdout.getvalue()
@@ -175,7 +175,7 @@ class TestCliDags:
         assert "runme_2 -> run_after_loop" in out
 
     @mock.patch("airflow.utils.dot_renderer.render_dag")
-    def test_show_dag_save(self, mock_render_dag, stdout_capture):
+    def test_show_dag_save(self, mock_render_dag, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             dag_command.dag_show(
                 self.parser.parse_args(["dags", "show", "example_bash_operator", "--save", "awesome.png"])
@@ -188,7 +188,7 @@ class TestCliDags:
 
     @mock.patch("airflow.cli.commands.dag_command.subprocess.Popen")
     @mock.patch("airflow.utils.dot_renderer.render_dag")
-    def test_show_dag_imgcat(self, mock_render_dag, mock_popen, stdout_capture):
+    def test_show_dag_imgcat(self, mock_render_dag, mock_popen, stdout_capture) -> None:
         mock_render_dag.return_value.pipe.return_value = b"DOT_DATA"
         mock_proc = mock.MagicMock()
         mock_proc.returncode = 0
@@ -362,7 +362,7 @@ class TestCliDags:
         clear_db_dags()
         self.setup_class()
 
-    def test_cli_report(self, stdout_capture):
+    def test_cli_report(self, stdout_capture) -> None:
         args = self.parser.parse_args(["dags", "report", "--output", "json"])
         with stdout_capture as temp_stdout:
             dag_command.dag_report(args)
@@ -372,7 +372,7 @@ class TestCliDags:
         assert any(item["file"].endswith("example_complex.py") for item in data)
         assert any("example_complex" in item["dags"] for item in data)
 
-    def test_cli_get_dag_details(self, stdout_capture):
+    def test_cli_get_dag_details(self, stdout_capture) -> None:
         args = self.parser.parse_args(["dags", "details", "example_complex", "--output", "yaml"])
         with stdout_capture as temp_stdout:
             dag_command.dag_details(args)
@@ -388,7 +388,7 @@ class TestCliDags:
         for value in dag_details_values:
             assert value in out
 
-    def test_cli_list_dags(self, stdout_capture):
+    def test_cli_list_dags(self, stdout_capture) -> None:
         args = self.parser.parse_args(["dags", "list", "--output", "json"])
         with stdout_capture as temp_stdout:
             dag_command.dag_list_dags(args)
@@ -398,7 +398,7 @@ class TestCliDags:
             assert key in dag_list[0]
         assert any("airflow/example_dags/example_complex.py" in d["fileloc"] for d in dag_list)
 
-    def test_cli_list_dags_with_multiple_dag_versions(self, dag_maker, stdout_capture, session):
+    def test_cli_list_dags_with_multiple_dag_versions(self, dag_maker, stdout_capture, session) -> None:
         clear_db_dags()
 
         with dag_maker("test_dag_versions", schedule=None, start_date=DEFAULT_DATE):
@@ -429,7 +429,7 @@ class TestCliDags:
         # Rebuild Test DB for other tests
         self.setup_class()
 
-    def test_cli_list_local_dags(self, stdout_capture):
+    def test_cli_list_local_dags(self, stdout_capture) -> None:
         # Clear the database
         clear_db_dags()
         args = self.parser.parse_args(
@@ -446,7 +446,7 @@ class TestCliDags:
         self.setup_class()
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_cli_list_local_dags_with_bundle_name(self, configure_testing_dag_bundle, stdout_capture):
+    def test_cli_list_local_dags_with_bundle_name(self, configure_testing_dag_bundle, stdout_capture) -> None:
         # Clear the database
         clear_db_dags()
         path_to_parse = TEST_DAGS_FOLDER / "test_example_bash_operator.py"
@@ -467,7 +467,7 @@ class TestCliDags:
         self.setup_class()
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_cli_list_local_dags_initializes_bundle(self, tmp_path, stdout_capture):
+    def test_cli_list_local_dags_initializes_bundle(self, tmp_path, stdout_capture) -> None:
         args = self.parser.parse_args(
             ["dags", "list", "--output", "json", "--local", "--bundle-name", "deferred"]
         )
@@ -479,7 +479,7 @@ class TestCliDags:
         assert [d["dag_id"] for d in dag_list] == ["test_example_bash_operator"]
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_cli_list_import_errors_initializes_bundle(self, tmp_path, stdout_capture):
+    def test_cli_list_import_errors_initializes_bundle(self, tmp_path, stdout_capture) -> None:
         args = self.parser.parse_args(
             ["dags", "list-import-errors", "--output", "json", "--local", "--bundle-name", "deferred"]
         )
@@ -492,7 +492,7 @@ class TestCliDags:
         assert err_ctx.value.code == 1
         assert [e["filepath"] for e in errors] == ["test_invalid_cron.py"]
 
-    def test_cli_list_dags_custom_cols(self, stdout_capture):
+    def test_cli_list_dags_custom_cols(self, stdout_capture) -> None:
         args = self.parser.parse_args(
             ["dags", "list", "--output", "json", "--columns", "dag_id,last_parsed_time"]
         )
@@ -505,7 +505,7 @@ class TestCliDags:
         for key in ["fileloc", "owners", "is_paused"]:
             assert key not in dag_list[0]
 
-    def test_cli_list_dags_invalid_cols(self, stderr_capture):
+    def test_cli_list_dags_invalid_cols(self, stderr_capture) -> None:
         args = self.parser.parse_args(["dags", "list", "--output", "json", "--columns", "dag_id,invalid_col"])
         with stderr_capture as temp_stderr:
             dag_command.dag_list_dags(args)
@@ -551,7 +551,7 @@ class TestCliDags:
         self.setup_class()
 
     @mock.patch("airflow.models.DagModel.get_dagmodel")
-    def test_list_dags_none_get_dagmodel(self, mock_get_dagmodel, stdout_capture):
+    def test_list_dags_none_get_dagmodel(self, mock_get_dagmodel, stdout_capture) -> None:
         mock_get_dagmodel.return_value = None
         args = self.parser.parse_args(["dags", "list", "--output", "json"])
         with stdout_capture as temp_stdout:
@@ -562,7 +562,7 @@ class TestCliDags:
             assert key in dag_list[0]
         assert any("airflow/example_dags/example_complex.py" in d["fileloc"] for d in dag_list)
 
-    def test_dagbag_dag_col(self, session):
+    def test_dagbag_dag_col(self, session) -> None:
         dagbag = DBDagBag()
         dag_details = dag_command._get_dagbag_dag_details(
             dagbag.get_latest_version_of_dag("tutorial_dag", session=session),
@@ -570,7 +570,7 @@ class TestCliDags:
         assert sorted(dag_details) == sorted(dag_command.DAG_DETAIL_FIELDS)
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_cli_list_import_errors(self, get_test_dag, configure_testing_dag_bundle, caplog):
+    def test_cli_list_import_errors(self, get_test_dag, configure_testing_dag_bundle, caplog) -> None:
         path_to_parse = TEST_DAGS_FOLDER / "test_invalid_cron.py"
         get_test_dag("test_invalid_cron")
 
@@ -588,7 +588,7 @@ class TestCliDags:
         assert str(path_to_parse) in log_output
         assert "[0 100 * * *] is not acceptable, out of range" in log_output
 
-    def test_cli_list_dag_runs(self):
+    def test_cli_list_dag_runs(self) -> None:
         dag_command.dag_trigger(
             self.parser.parse_args(
                 [
@@ -622,7 +622,7 @@ class TestCliDags:
         ],
     )
     @mock.patch("airflow.cli.commands.dag_command.AirflowConsole")
-    def test_cli_list_dag_runs_limit(self, mock_console, limit, expected_count):
+    def test_cli_list_dag_runs_limit(self, mock_console, limit, expected_count) -> None:
         """`--limit N` caps output to the N most recent runs; without it, all runs are returned."""
         for i in range(3):
             dag_command.dag_trigger(
@@ -645,12 +645,12 @@ class TestCliDags:
         assert run_afters == sorted(run_afters, reverse=True)
 
     @pytest.mark.parametrize("bad_value", ["0", "-1", "abc"])
-    def test_cli_list_dag_runs_limit_rejects_invalid(self, bad_value):
+    def test_cli_list_dag_runs_limit_rejects_invalid(self, bad_value) -> None:
         """`--limit` must be a positive int; argparse rejects invalid inputs before the command runs."""
         with pytest.raises(SystemExit):
             self.parser.parse_args(["dags", "list-runs", "example_bash_operator", "--limit", bad_value])
 
-    def test_cli_list_jobs_with_args(self):
+    def test_cli_list_jobs_with_args(self) -> None:
         args = self.parser.parse_args(
             [
                 "dags",
@@ -667,7 +667,7 @@ class TestCliDags:
         )
         dag_command.dag_list_jobs(args)
 
-    def test_pause(self):
+    def test_pause(self) -> None:
         args = self.parser.parse_args(["dags", "pause", "example_bash_operator"])
         dag_command.dag_pause(args)
         assert DagModel.get_dagmodel("example_bash_operator").is_paused
@@ -677,7 +677,7 @@ class TestCliDags:
     @pytest.mark.parametrize("output", ["table", "plain", "json", "yaml"])
     @pytest.mark.parametrize("use_regex", [False, True])
     @pytest.mark.parametrize(("subcommand", "is_paused"), [("pause", True), ("unpause", False)])
-    def test_pause_unpause_output(self, subcommand, is_paused, use_regex, output, stdout_capture):
+    def test_pause_unpause_output(self, subcommand, is_paused, use_regex, output, stdout_capture) -> None:
         dag_ids = ["example_bash_operator", "example_bash_decorator"]
         with create_session() as session:
             for dag_id in dag_ids:
@@ -706,7 +706,7 @@ class TestCliDags:
                 is_paused if dag_id in expected_ids else not is_paused
             )
 
-    def test_pause_unpause_from_dag_cli(self):
+    def test_pause_unpause_from_dag_cli(self) -> None:
         """``DAG.cli()`` passes the Dag positionally and its parser drops ``--dag-id``."""
         parser = cli_parser.get_parser(dag_parser=True)
         dag = DAG("example_bash_operator")
@@ -718,7 +718,7 @@ class TestCliDags:
         assert not DagModel.get_dagmodel("example_bash_operator").is_paused
 
     @mock.patch("airflow.cli.commands.dag_command.ask_yesno")
-    def test_pause_from_dag_cli_ignores_treat_dag_id_as_regex(self, mock_yesno):
+    def test_pause_from_dag_cli_ignores_treat_dag_id_as_regex(self, mock_yesno) -> None:
         """The Dag fixes the target, so its dag_id must not be read back as a pattern."""
         target = DAG("dag.cli_regex_target")
         sync_dag_to_db(target)
@@ -741,7 +741,7 @@ class TestCliDags:
             (dag_command.dag_unpause, DagSchedulingState.ACTIVE),
         ],
     )
-    def test_pause_commands_clear_draining_state(self, command, expected_state):
+    def test_pause_commands_clear_draining_state(self, command, expected_state) -> None:
         with create_session() as session:
             dag_model = session.get(DagModel, "example_bash_operator")
             dag_model.set_scheduling_state(DagSchedulingState.DRAINING)
@@ -754,7 +754,7 @@ class TestCliDags:
         assert DagModel.get_dagmodel("example_bash_operator").scheduling_state == expected_state
 
     @mock.patch("airflow.cli.commands.dag_command.ask_yesno")
-    def test_pause_regex(self, mock_yesno):
+    def test_pause_regex(self, mock_yesno) -> None:
         args = self.parser.parse_args(["dags", "pause", "^example_.*$", "--treat-dag-id-as-regex"])
         dag_command.dag_pause(args)
         mock_yesno.assert_called_once()
@@ -769,7 +769,7 @@ class TestCliDags:
         assert not DagModel.get_dagmodel("example_xcom_args").is_paused
 
     @mock.patch("airflow.cli.commands.dag_command.ask_yesno")
-    def test_pause_regex_operation_cancelled(self, ask_yesno, capsys):
+    def test_pause_regex_operation_cancelled(self, ask_yesno, capsys) -> None:
         args = self.parser.parse_args(["dags", "pause", "example_bash_operator", "--treat-dag-id-as-regex"])
         ask_yesno.return_value = False
         dag_command.dag_pause(args)
@@ -777,34 +777,34 @@ class TestCliDags:
         assert "Operation cancelled by user" in stdout
 
     @mock.patch("airflow.cli.commands.dag_command.ask_yesno")
-    def test_pause_regex_yes(self, mock_yesno):
+    def test_pause_regex_yes(self, mock_yesno) -> None:
         args = self.parser.parse_args(["dags", "pause", ".*", "--treat-dag-id-as-regex", "--yes"])
         dag_command.dag_pause(args)
         mock_yesno.assert_not_called()
         dag_command.dag_unpause(args)
 
-    def test_pause_non_existing_dag_do_not_error(self, stdout_capture):
+    def test_pause_non_existing_dag_do_not_error(self, stdout_capture) -> None:
         args = self.parser.parse_args(["dags", "pause", "non_existing_dag"])
         with stdout_capture as temp_stdout:
             dag_command.dag_pause(args)
         out = temp_stdout.splitlines()[-1]
         assert out == "No unpaused DAGs were found"
 
-    def test_unpause_non_existing_dag_do_not_error(self, stdout_capture):
+    def test_unpause_non_existing_dag_do_not_error(self, stdout_capture) -> None:
         args = self.parser.parse_args(["dags", "unpause", "non_existing_dag"])
         with stdout_capture as temp_stdout:
             dag_command.dag_unpause(args)
         out = temp_stdout.splitlines()[-1]
         assert out == "No paused DAGs were found"
 
-    def test_unpause_already_unpaused_dag_do_not_error(self, stdout_capture):
+    def test_unpause_already_unpaused_dag_do_not_error(self, stdout_capture) -> None:
         args = self.parser.parse_args(["dags", "unpause", "example_bash_operator", "--yes"])
         with stdout_capture as temp_stdout:
             dag_command.dag_unpause(args)
         out = temp_stdout.splitlines()[-1]
         assert out == "No paused DAGs were found"
 
-    def test_pausing_already_paused_dag_do_not_error(self, stdout_capture):
+    def test_pausing_already_paused_dag_do_not_error(self, stdout_capture) -> None:
         args = self.parser.parse_args(["dags", "pause", "example_bash_operator", "--yes"])
         with stdout_capture as temp_stdout:
             dag_command.dag_pause(args)
@@ -825,7 +825,7 @@ class TestCliDags:
             command(args)
         assert loader(temp_stdout.getvalue()) == []
 
-    def test_trigger_dag(self):
+    def test_trigger_dag(self) -> None:
         dag_command.dag_trigger(
             self.parser.parse_args(
                 [
@@ -851,7 +851,7 @@ class TestCliDags:
         assert dagrun.data_interval_start is None
         assert dagrun.data_interval_end is None
 
-    def test_trigger_dag_empty_object_conf(self):
+    def test_trigger_dag_empty_object_conf(self) -> None:
         dag_command.dag_trigger(
             self.parser.parse_args(
                 [
@@ -870,7 +870,7 @@ class TestCliDags:
 
         assert dagrun.conf == {}
 
-    def test_trigger_dag_json_null_conf(self):
+    def test_trigger_dag_json_null_conf(self) -> None:
         dag_command.dag_trigger(
             self.parser.parse_args(
                 [
@@ -889,7 +889,7 @@ class TestCliDags:
 
         assert dagrun.conf == {}
 
-    def test_trigger_dag_with_microseconds(self):
+    def test_trigger_dag_with_microseconds(self) -> None:
         dag_command.dag_trigger(
             self.parser.parse_args(
                 [
@@ -913,7 +913,7 @@ class TestCliDags:
         assert dagrun.logical_date.isoformat(timespec="microseconds") == "2021-06-04T01:00:00.000001+00:00"
 
     @pytest.mark.parametrize("conf", ["NOT JSON", ""])
-    def test_trigger_dag_invalid_conf(self, conf):
+    def test_trigger_dag_invalid_conf(self, conf) -> None:
         with pytest.raises(ValueError, match=r"Expecting value: line \d+ column \d+ \(char \d+\)"):
             dag_command.dag_trigger(
                 self.parser.parse_args(
@@ -930,7 +930,7 @@ class TestCliDags:
             )
 
     @pytest.mark.parametrize("conf", ["[]", '"str"', "1", "false"])
-    def test_trigger_dag_rejects_non_object_conf(self, conf):
+    def test_trigger_dag_rejects_non_object_conf(self, conf) -> None:
         with pytest.raises(ValueError, match="DagRun conf must be a JSON object or null"):
             dag_command.dag_trigger(
                 self.parser.parse_args(
@@ -946,7 +946,7 @@ class TestCliDags:
                 ),
             )
 
-    def test_trigger_dag_output_as_json(self, stdout_capture):
+    def test_trigger_dag_output_as_json(self, stdout_capture) -> None:
         args = self.parser.parse_args(
             [
                 "dags",
@@ -970,7 +970,7 @@ class TestCliDags:
         assert parsed_out[0]["dag_run_id"] == "trigger_dag_xxx"
         assert parsed_out[0]["conf"] == {"conf1": "val1", "conf2": "val2"}
 
-    def test_delete_dag(self):
+    def test_delete_dag(self) -> None:
         DM = DagModel
         key = "my_dag_id"
         session = settings.Session()
@@ -983,7 +983,7 @@ class TestCliDags:
                 self.parser.parse_args(["dags", "delete", "does_not_exist_dag", "--yes"]),
             )
 
-    def test_dag_delete_when_backfill_and_dagrun_exist(self):
+    def test_dag_delete_when_backfill_and_dagrun_exist(self) -> None:
         # Test to check that the DAG should be deleted even if
         # there are backfill records associated with it.
         from airflow.models.backfill import Backfill
@@ -1013,7 +1013,7 @@ class TestCliDags:
                 self.parser.parse_args(["dags", "delete", "does_not_exist_dag", "--yes"]),
             )
 
-    def test_delete_dag_existing_file(self, tmp_path):
+    def test_delete_dag_existing_file(self, tmp_path) -> None:
         # Test to check that the DAG should be deleted even if
         # the file containing it is not deleted
         path = tmp_path / "testfile"
@@ -1025,11 +1025,11 @@ class TestCliDags:
         dag_command.dag_delete(self.parser.parse_args(["dags", "delete", key, "--yes"]))
         assert session.scalar(select(func.count()).select_from(DM).where(DM.dag_id == key)) == 0
 
-    def test_cli_list_jobs(self):
+    def test_cli_list_jobs(self) -> None:
         args = self.parser.parse_args(["dags", "list-jobs"])
         dag_command.dag_list_jobs(args)
 
-    def test_dag_state(self):
+    def test_dag_state(self) -> None:
         assert (
             dag_command.dag_state(
                 self.parser.parse_args(["dags", "state", "example_bash_operator", DEFAULT_DATE.isoformat()])
@@ -1038,7 +1038,7 @@ class TestCliDags:
         )
 
     @mock.patch("airflow.cli.commands.dag_command.get_bagged_dag")
-    def test_dag_test(self, mock_get_dag):
+    def test_dag_test(self, mock_get_dag) -> None:
         cli_args = self.parser.parse_args(["dags", "test", "example_bash_operator", DEFAULT_DATE.isoformat()])
         dag_command.dag_test(cli_args)
 
@@ -1056,7 +1056,7 @@ class TestCliDags:
         )
 
     @mock.patch("airflow.cli.commands.dag_command.get_bagged_dag")
-    def test_dag_test_fail_raise_error(self, mock_get_dag):
+    def test_dag_test_fail_raise_error(self, mock_get_dag) -> None:
         logical_date_str = DEFAULT_DATE.isoformat()
         mock_get_dag.return_value.test.return_value = DagRun(
             dag_id="example_bash_operator", logical_date=DEFAULT_DATE, state=DagRunState.FAILED
@@ -1066,7 +1066,7 @@ class TestCliDags:
             dag_command.dag_test(cli_args)
 
     @mock.patch("airflow.cli.commands.dag_command.get_bagged_dag")
-    def test_dag_test_no_logical_date(self, mock_get_dag, time_machine):
+    def test_dag_test_no_logical_date(self, mock_get_dag, time_machine) -> None:
         now = pendulum.now()
         time_machine.move_to(now, tick=False)
         cli_args = self.parser.parse_args(["dags", "test", "example_bash_operator"])
@@ -1089,7 +1089,7 @@ class TestCliDags:
         )
 
     @mock.patch("airflow.cli.commands.dag_command.get_bagged_dag")
-    def test_dag_test_conf(self, mock_get_dag):
+    def test_dag_test_conf(self, mock_get_dag) -> None:
         cli_args = self.parser.parse_args(
             [
                 "dags",
@@ -1117,7 +1117,7 @@ class TestCliDags:
 
     @mock.patch("airflow.utils.dot_renderer.render_dag", return_value=MagicMock(source="SOURCE"))
     @mock.patch("airflow.cli.commands.dag_command.get_bagged_dag", autospec=True)
-    def test_dag_test_show_dag(self, mock_get_dag, mock_render_dag, stdout_capture):
+    def test_dag_test_show_dag(self, mock_get_dag, mock_render_dag, stdout_capture) -> None:
         mock_get_dag.return_value.test.return_value.run_id = "__test_dag_test_show_dag_fake_dag_run_run_id__"
         mock_get_dag.return_value.dag_id = "example_bash_operator"
 
@@ -1163,7 +1163,7 @@ class TestCliDags:
         ]
 
     @mock.patch("airflow.dag_processing.dagbag.BundleDagBag")
-    def test_dag_test_with_bundle_name(self, mock_dagbag, configure_dag_bundles):
+    def test_dag_test_with_bundle_name(self, mock_dagbag, configure_dag_bundles) -> None:
         """Test that DAG can be tested using bundle name."""
         mock_dagbag.return_value.get_dag.return_value.test.return_value = DagRun(
             dag_id="test_example_bash_operator", logical_date=DEFAULT_DATE, state=DagRunState.SUCCESS
@@ -1191,7 +1191,7 @@ class TestCliDags:
         )
 
     @mock.patch("airflow.dag_processing.dagbag.BundleDagBag")
-    def test_dag_test_with_dagfile_path(self, mock_dagbag, configure_dag_bundles):
+    def test_dag_test_with_dagfile_path(self, mock_dagbag, configure_dag_bundles) -> None:
         """Test that DAG can be tested using dagfile path."""
         mock_dagbag.return_value.get_dag.return_value.test.return_value = DagRun(
             dag_id="test_example_bash_operator", logical_date=DEFAULT_DATE, state=DagRunState.SUCCESS
@@ -1213,7 +1213,7 @@ class TestCliDags:
         )
 
     @mock.patch("airflow.dag_processing.dagbag.BundleDagBag")
-    def test_dag_test_with_both_bundle_and_dagfile_path(self, mock_dagbag, configure_dag_bundles):
+    def test_dag_test_with_both_bundle_and_dagfile_path(self, mock_dagbag, configure_dag_bundles) -> None:
         """Test that DAG can be tested using both bundle name and dagfile path."""
         mock_dagbag.return_value.get_dag.return_value.test.return_value = DagRun(
             dag_id="test_example_bash_operator", logical_date=DEFAULT_DATE, state=DagRunState.SUCCESS
@@ -1245,7 +1245,7 @@ class TestCliDags:
         )
 
     @mock.patch("airflow.models.dagrun.get_or_create_dagrun")
-    def test_dag_test_with_custom_timetable(self, mock_get_or_create_dagrun):
+    def test_dag_test_with_custom_timetable(self, mock_get_or_create_dagrun) -> None:
         """
         when calling `dags test` on dag with custom timetable, the DagRun object should be created with
          data_intervals.
@@ -1279,7 +1279,7 @@ class TestCliDags:
         # if dag_parsing_context is not set, this DAG will only have 1 task
         assert len(mock_get_or_create_dagrun.call_args[1]["dag"].task_ids) == 2
 
-    def test_dag_test_run_inline_trigger(self, dag_maker):
+    def test_dag_test_run_inline_trigger(self, dag_maker) -> None:
         now = timezone.utcnow()
         trigger = DateTimeTrigger(moment=now)
         task_sdk_ti = MagicMock()
@@ -1334,7 +1334,7 @@ class TestCliDags:
             assert next(x for x in tis if x.task_id == "abc").state == "success"
 
     @mock.patch("airflow.sdk.execution_time.task_runner._TaskRunner.run")
-    def test_dag_test_with_mark_success(self, mock_run):
+    def test_dag_test_with_mark_success(self, mock_run) -> None:
         """
         option `--mark-success-pattern` should mark matching tasks as success without executing them.
         """
@@ -1355,7 +1355,7 @@ class TestCliDags:
         assert mock_run.call_args_list[0].args[0].task_id == "dummy_operator"
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_get_dag_excludes_examples_with_bundle(self, configure_testing_dag_bundle):
+    def test_get_dag_excludes_examples_with_bundle(self, configure_testing_dag_bundle) -> None:
         """Test that example DAGs are excluded when bundle names are passed."""
         try:
             from airflow.utils.cli import get_bagged_dag
@@ -1389,7 +1389,7 @@ class TestCliDagsReserialize:
         clear_db_dags()
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_reserialize(self, configure_dag_bundles, session):
+    def test_reserialize(self, configure_dag_bundles, session) -> None:
         with configure_dag_bundles(self.test_bundles_config):
             dag_command.dag_reserialize(self.parser.parse_args(["dags", "reserialize"]))
 
@@ -1403,7 +1403,7 @@ class TestCliDagsReserialize:
         assert example_bash_op.fileloc == str(TEST_DAGS_FOLDER / "test_example_bash_operator.py")
 
     @conf_vars({("core", "load_examples"): "false"})
-    def test_reserialize_should_support_bundle_name_argument(self, configure_dag_bundles, session):
+    def test_reserialize_should_support_bundle_name_argument(self, configure_dag_bundles, session) -> None:
         with configure_dag_bundles(self.test_bundles_config):
             dag_command.dag_reserialize(
                 self.parser.parse_args(["dags", "reserialize", "--bundle-name", "bundle1"])
@@ -1529,7 +1529,7 @@ class TestCliDagsClear:
                 for row in session.scalars(select(DagRun).where(DagRun.dag_id == self.DAG_ID)).all()
             }
 
-    def test_requires_a_selector(self, parser):
+    def test_requires_a_selector(self, parser) -> None:
         args = parser.parse_args(["dags", "clear", self.DAG_ID, "--yes"])
         with pytest.raises(SystemExit, match="One of --run-id, --partition-key"):
             dag_command.dag_clear(args)
@@ -1551,7 +1551,7 @@ class TestCliDagsClear:
             ),
         ],
     )
-    def test_rejects_multiple_selectors(self, parser, extra_args):
+    def test_rejects_multiple_selectors(self, parser, extra_args) -> None:
         args = parser.parse_args(["dags", "clear", self.DAG_ID, "--yes", *extra_args])
         with pytest.raises(SystemExit, match="mutually exclusive"):
             dag_command.dag_clear(args)
@@ -1565,7 +1565,7 @@ class TestCliDagsClear:
         ],
     )
     @pytest.mark.parametrize(("extra_args", "kept"), [([], False), (["--keep-task-state"], True)])
-    def test_keep_task_state(self, parser, command, func, extra_args, kept):
+    def test_keep_task_state(self, parser, command, func, extra_args, kept) -> None:
         scope = TaskScope(dag_id=self.DAG_ID, run_id="part_2026_03_10", task_id="t1", map_index=-1)
         with create_session() as session:
             MetastoreBackend().set(scope, "job_id", "app_1234", session=session)
@@ -1576,7 +1576,7 @@ class TestCliDagsClear:
             assert (MetastoreBackend().get(scope, "job_id", session=session) is not None) is kept
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_rejects_inverted_window(self, parser):
+    def test_rejects_inverted_window(self, parser) -> None:
         args = parser.parse_args(
             [
                 "dags",
@@ -1593,7 +1593,7 @@ class TestCliDagsClear:
             dag_command.dag_clear(args)
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_clears_runs_in_window_inclusive(self, parser):
+    def test_clears_runs_in_window_inclusive(self, parser) -> None:
         # Literal flag values from issue #65921: short ISO `YYYY-MM-DDTHH` form.
         args = parser.parse_args(
             [
@@ -1618,7 +1618,7 @@ class TestCliDagsClear:
         assert states["non_partitioned"] == DagRunState.SUCCESS
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_open_lower_bound(self, parser):
+    def test_open_lower_bound(self, parser) -> None:
         args = parser.parse_args(
             [
                 "dags",
@@ -1637,7 +1637,7 @@ class TestCliDagsClear:
         assert states["part_2026_03_14"] == DagRunState.SUCCESS
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_open_upper_bound(self, parser):
+    def test_open_upper_bound(self, parser) -> None:
         args = parser.parse_args(
             [
                 "dags",
@@ -1656,7 +1656,7 @@ class TestCliDagsClear:
         assert states["part_2026_03_14"] == DagRunState.QUEUED
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_no_matching_runs_is_a_no_op(self, parser, capsys):
+    def test_no_matching_runs_is_a_no_op(self, parser, capsys) -> None:
         args = parser.parse_args(
             [
                 "dags",
@@ -1676,7 +1676,7 @@ class TestCliDagsClear:
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
     @mock.patch("airflow.cli.commands.dag_command.ask_yesno", return_value=False)
-    def test_prompt_decline_does_not_clear(self, mock_ask, parser):
+    def test_prompt_decline_does_not_clear(self, mock_ask, parser) -> None:
         args = parser.parse_args(
             [
                 "dags",
@@ -1696,7 +1696,7 @@ class TestCliDagsClear:
         assert states["part_2026_03_14"] == DagRunState.SUCCESS
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_clears_by_run_id(self, parser):
+    def test_clears_by_run_id(self, parser) -> None:
         args = parser.parse_args(["dags", "clear", self.DAG_ID, "--run-id", "part_2026_03_10", "--yes"])
         dag_command.dag_clear(args)
 
@@ -1707,7 +1707,7 @@ class TestCliDagsClear:
         assert states["non_partitioned"] == DagRunState.SUCCESS
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_clears_by_partition_key(self, parser):
+    def test_clears_by_partition_key(self, parser) -> None:
         args = parser.parse_args(
             [
                 "dags",
@@ -1727,14 +1727,14 @@ class TestCliDagsClear:
         assert states["non_partitioned"] == DagRunState.SUCCESS
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_run_id_not_found_is_a_no_op(self, parser, capsys):
+    def test_run_id_not_found_is_a_no_op(self, parser, capsys) -> None:
         args = parser.parse_args(["dags", "clear", self.DAG_ID, "--run-id", "does_not_exist", "--yes"])
         dag_command.dag_clear(args)
         assert "No matching Dag runs" in capsys.readouterr().out
         assert self._get_run_states()["part_2026_03_10"] == DagRunState.FAILED
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_only_failed_skips_non_failed_task_instances(self, parser):
+    def test_only_failed_skips_non_failed_task_instances(self, parser) -> None:
         # Explicitly set TI states so we can assert selectively.
         # part_2026_03_10 has a FAILED DagRun; mark its single TI as FAILED.
         # part_2026_03_08 has a SUCCESS DagRun; mark its single TI as SUCCESS.
@@ -1773,7 +1773,7 @@ class TestCliDagsClear:
         # Non-partitioned run is always untouched.
         assert states["non_partitioned"] == DagRunState.SUCCESS
 
-    def test_missing_dag_raises(self, parser):
+    def test_missing_dag_raises(self, parser) -> None:
         args = parser.parse_args(
             [
                 "dags",
@@ -1835,7 +1835,7 @@ class TestCliDagsClear:
         dag_maker.sync_dagbag_to_db()
 
     @pytest.mark.usefixtures("seeded_taipei_runs")
-    def test_taipei_lower_bound_selects_correct_partition(self, parser):
+    def test_taipei_lower_bound_selects_correct_partition(self, parser) -> None:
         """--partition-date-start 2026-02-19 must match the run stored at 2026-02-18T16Z.
 
         Without the timezone fix, parsedate("2026-02-19") yields 2026-02-19T00:00:00Z
@@ -1868,7 +1868,7 @@ class TestCliDagsClear:
         assert states["taipei_2026_02_18"] == DagRunState.SUCCESS
 
     @pytest.mark.usefixtures("seeded_taipei_runs")
-    def test_taipei_upper_bound_at_cap(self, parser):
+    def test_taipei_upper_bound_at_cap(self, parser) -> None:
         """--partition-date-end 2026-02-19 must include the run stored at 2026-02-18T16Z (at-cap)."""
         args = parser.parse_args(
             [
@@ -1890,7 +1890,7 @@ class TestCliDagsClear:
         assert states["taipei_2026_02_20"] == DagRunState.SUCCESS
 
     @pytest.mark.usefixtures("seeded_taipei_runs")
-    def test_taipei_upper_bound_over_cap(self, parser):
+    def test_taipei_upper_bound_over_cap(self, parser) -> None:
         """--partition-date-end 2026-02-18 must NOT include the run stored at 2026-02-18T16Z (over-cap).
 
         The half-open upper bound is strictly less than 2026-02-19 midnight in
@@ -1954,7 +1954,7 @@ class TestCliDagsClear:
         dag_maker.sync_dagbag_to_db()
 
     @pytest.mark.usefixtures("seeded_ny_runs")
-    def test_ny_upper_bound_includes_end_day(self, parser):
+    def test_ny_upper_bound_includes_end_day(self, parser) -> None:
         """--partition-date-end 2026-02-19 must include the local 2026-02-19 run (stored 2026-02-19T05Z).
 
         parsedate("2026-02-19") yields 2026-02-19T00:00Z, so the pre-fix filter compares
@@ -2154,7 +2154,7 @@ class TestCliDagsClear:
         dag_maker.sync_dagbag_to_db()
 
     @pytest.mark.usefixtures("seeded_asset_partitioned_runs")
-    def test_asset_timetable_clears_window_inclusive(self, parser):
+    def test_asset_timetable_clears_window_inclusive(self, parser) -> None:
         """PartitionedAssetTimetable uses the base (UTC) localization; datetime-precision bounds are correct.
 
         PartitionedAssetTimetable has no local timezone, so localize_partition_datetime
@@ -2188,7 +2188,7 @@ class TestCliDagsClear:
         }
 
     @pytest.mark.usefixtures("seeded_asset_partitioned_runs")
-    def test_asset_timetable_upper_bound_at_cap(self, parser):
+    def test_asset_timetable_upper_bound_at_cap(self, parser) -> None:
         """--partition-date-end 2026-04-14 includes the run at exactly that UTC midnight (at-cap, inclusive)."""
         args = parser.parse_args(
             [
@@ -2212,7 +2212,7 @@ class TestCliDagsClear:
         assert states["asset_non_part"] == DagRunState.SUCCESS
 
     @pytest.mark.usefixtures("seeded_asset_partitioned_runs")
-    def test_asset_timetable_upper_bound_over_cap(self, parser):
+    def test_asset_timetable_upper_bound_over_cap(self, parser) -> None:
         """--partition-date-end 2026-04-13 must NOT include the 2026-04-14 run (over-cap).
 
         Inclusive upper bound: end=2026-04-13T00:00Z → partition_date <= 2026-04-13T00:00Z.
@@ -2326,7 +2326,7 @@ class TestCliDagsClear:
         )
 
     @pytest.mark.usefixtures("seeded_partitioned_runs")
-    def test_does_not_clear_runs_of_other_dags(self, parser, dag_maker):
+    def test_does_not_clear_runs_of_other_dags(self, parser, dag_maker) -> None:
         """A run_id collision across DAGs must not clear the other DAG's task instances."""
         other_dag_id = "test_dags_clear_other_dag"
         with dag_maker(
@@ -2405,7 +2405,7 @@ class TestDagDetailsIsBackfillable:
             pytest.param("@once", None, False, id="non-periodic-once-schedule"),
         ],
     )
-    def test_is_backfillable(self, schedule, allowed_run_types, expected):
+    def test_is_backfillable(self, schedule, allowed_run_types, expected) -> None:
         dag = DAG(
             dag_id="test_is_backfillable",
             schedule=schedule,

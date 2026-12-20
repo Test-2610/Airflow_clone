@@ -57,7 +57,7 @@ def bundle_temp_dir(tmp_path):
         ("", Path(tempfile.gettempdir(), "airflow", "dag_bundles")),
     ],
 )
-def test_default_dag_storage_path(val, expected):
+def test_default_dag_storage_path(val, expected) -> None:
     with conf_vars({("dag_processor", "dag_bundle_storage_path"): val}):
         assert get_bundle_storage_root_path() == expected
 
@@ -73,16 +73,16 @@ class BasicBundle(BaseDagBundle):
         pass
 
 
-def test_refresh_may_change_source_by_default():
+def test_refresh_may_change_source_by_default() -> None:
     assert BasicBundle.refresh_changes_source is True
 
 
-def test_dag_bundle_root_storage_path():
+def test_dag_bundle_root_storage_path() -> None:
     with conf_vars({("dag_processor", "dag_bundle_storage_path"): None}):
         assert get_bundle_storage_root_path() == Path(tempfile.gettempdir(), "airflow", "dag_bundles")
 
 
-def test_lock_acquisition():
+def test_lock_acquisition() -> None:
     """Test that the lock context manager sets _locked and locks a lock file."""
     bundle = BasicBundle(name="locktest")
     lock_dir = get_bundle_storage_root_path() / "_locks"
@@ -116,7 +116,7 @@ def test_lock_acquisition():
         assert unlocked
 
 
-def test_lock_exception_handling():
+def test_lock_exception_handling() -> None:
     """Test that exceptions within the lock context manager still release the lock."""
     bundle = BasicBundle(name="locktest")
     lock_dir = get_bundle_storage_root_path() / "_locks"
@@ -174,7 +174,7 @@ class LockTestHelper:
 
 
 class TestBundleVersionLock:
-    def test_that_shared_lock_doesnt_block_shared_lock(self):
+    def test_that_shared_lock_doesnt_block_shared_lock(self) -> None:
         """Verify that two things can lock file at same time."""
         lth1 = LockTestHelper(1)
         lth2 = LockTestHelper(2)
@@ -193,7 +193,7 @@ class TestBundleVersionLock:
         assert not t1.is_alive()
         assert not t2.is_alive()
 
-    def test_that_shared_lock_blocks_ex_lock(self):
+    def test_that_shared_lock_blocks_ex_lock(self) -> None:
         """Test that exclusive lock is impossible when in bundle lock context."""
         lth1 = LockTestHelper(1)
         t1 = lth1.start()
@@ -209,7 +209,7 @@ class TestBundleVersionLock:
             t1.join(LOCK_WAIT_TIMEOUT)
         assert not t1.is_alive()
 
-    def test_that_no_version_is_noop(self):
+    def test_that_no_version_is_noop(self) -> None:
         with BundleVersionLock(
             bundle_name="Yer face",
             bundle_version=None,
@@ -218,7 +218,7 @@ class TestBundleVersionLock:
         assert b.lock_file_path is None
         assert b.lock_file is None
 
-    def test_log_exc_formats_message_correctly(self):
+    def test_log_exc_formats_message_correctly(self) -> None:
         """Test that _log_exc correctly formats the log message with all parameters."""
         from airflow.dag_processing.bundles.base import log as bundle_log
 
@@ -313,41 +313,41 @@ class TestBundleUsageTrackingManager:
 
 
 class TestBundleVersion:
-    def test_bundle_version_with_version_only(self):
+    def test_bundle_version_with_version_only(self) -> None:
         bv = BundleVersion(version="abc123")
         assert bv.version == "abc123"
         assert bv.data is None
 
-    def test_bundle_version_with_data(self):
+    def test_bundle_version_with_data(self) -> None:
         data = {"schema_version": 1, "files": {"dag.py": "v1"}}
         bv = BundleVersion(version="sha256hex", data=data)
         assert bv.version == "sha256hex"
         assert bv.data == data
 
-    def test_bundle_version_is_frozen(self):
+    def test_bundle_version_is_frozen(self) -> None:
         bv = BundleVersion(version="abc")
         with pytest.raises(AttributeError):
             bv.version = "xyz"
 
-    def test_bundle_version_equality(self):
+    def test_bundle_version_equality(self) -> None:
         bv1 = BundleVersion(version="abc", data={"key": "val"})
         bv2 = BundleVersion(version="abc", data={"key": "val"})
         assert bv1 == bv2
 
-    def test_bundle_version_inequality(self):
+    def test_bundle_version_inequality(self) -> None:
         bv1 = BundleVersion(version="abc", data={"key": "val"})
         bv2 = BundleVersion(version="abc", data={"key": "other"})
         assert bv1 != bv2
 
 
-def test_version_data_stored_on_bundle():
+def test_version_data_stored_on_bundle() -> None:
     """Test that version_data passed to a bundle constructor is stored on the instance."""
     manifest = {"schema_version": 1, "files": {"dags/my_dag.py": "S3VersionId123"}}
     bundle = BasicBundle(name="test", version="abc", version_data=manifest)
     assert bundle.version_data == manifest
 
 
-def test_version_data_defaults_to_none():
+def test_version_data_defaults_to_none() -> None:
     """Test that version_data defaults to None when not provided."""
     bundle = BasicBundle(name="test")
     assert bundle.version_data is None

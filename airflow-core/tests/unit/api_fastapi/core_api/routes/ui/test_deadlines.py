@@ -272,12 +272,12 @@ def setup(dag_maker, session):
 class TestGetDagRunDeadlines:
     """Tests for GET /dags/{dag_id}/dagRuns/{dag_run_id}/deadlines."""
 
-    def test_no_deadlines_returns_empty_list(self, test_client):
+    def test_no_deadlines_returns_empty_list(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG_ID}/dagRuns/{RUN_EMPTY}/deadlines")
         assert response.status_code == 200
         assert response.json() == {"deadlines": [], "total_entries": 0}
 
-    def test_single_deadline_without_alert(self, test_client):
+    def test_single_deadline_without_alert(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG_ID}/dagRuns/{RUN_SINGLE}/deadlines")
         assert response.status_code == 200
         data = response.json()
@@ -297,7 +297,7 @@ class TestGetDagRunDeadlines:
         assert "id" in deadline1
         assert "created_at" in deadline1
 
-    def test_running_callback_links_its_trigger(self, test_client, session):
+    def test_running_callback_links_its_trigger(self, test_client, session) -> None:
         deadline = session.scalar(
             select(Deadline).join(Deadline.dagrun).where(DagRun.run_id == RUN_SINGLE).limit(1)
         )
@@ -310,14 +310,14 @@ class TestGetDagRunDeadlines:
 
         assert response.json()["deadlines"][0]["callback_trigger_id"] == trigger_id
 
-    def test_missed_deadline_is_reflected(self, test_client):
+    def test_missed_deadline_is_reflected(self, test_client) -> None:
         response = test_client.get(f"/dags/{DAG_ID}/dagRuns/{RUN_MISSED}/deadlines")
         assert response.status_code == 200
         data = response.json()
         assert data["total_entries"] == 1
         assert data["deadlines"][0]["missed"] is True
 
-    def test_deadline_with_alert_name(self, test_client, session):
+    def test_deadline_with_alert_name(self, test_client, session) -> None:
         alert = session.scalar(select(DeadlineAlert).where(DeadlineAlert.name == ALERT_NAME))
         with assert_queries_count(4):
             response = test_client.get(f"/dags/{DAG_ID}/dagRuns/{RUN_ALERT}/deadlines")
@@ -328,7 +328,7 @@ class TestGetDagRunDeadlines:
         assert dl["alert_name"] == ALERT_NAME
         assert dl["alert_id"] == str(alert.id)
 
-    def test_deadlines_ordered_by_deadline_time_ascending(self, test_client):
+    def test_deadlines_ordered_by_deadline_time_ascending(self, test_client) -> None:
         with assert_queries_count(4):
             response = test_client.get(f"/dags/{DAG_ID}/dagRuns/{RUN_MULTI}/deadlines")
         assert response.status_code == 200
@@ -342,7 +342,7 @@ class TestGetDagRunDeadlines:
         ["deadline_time", "id", "created_at", "alert_name", "callback_state"],
         ids=["deadline_time", "id", "created_at", "alert_name", "callback_state"],
     )
-    def test_should_response_200_order_by(self, test_client, order_by):
+    def test_should_response_200_order_by(self, test_client, order_by) -> None:
         url = f"/dags/{DAG_ID}/dagRuns/{RUN_MULTI}/deadlines"
         with assert_queries_count(8):
             response_asc = test_client.get(url, params={"order_by": order_by})
@@ -353,7 +353,7 @@ class TestGetDagRunDeadlines:
         ids_desc = [d["id"] for d in response_desc.json()["deadlines"]]
         assert ids_desc == list(reversed(ids_asc))
 
-    def test_only_returns_deadlines_for_requested_run(self, test_client):
+    def test_only_returns_deadlines_for_requested_run(self, test_client) -> None:
         """Deadlines belonging to a different run must not appear in the response."""
         # RUN_EMPTY has no deadlines; RUN_OTHER has one — querying RUN_EMPTY must return [].
         response = test_client.get(f"/dags/{DAG_ID}/dagRuns/{RUN_EMPTY}/deadlines")
@@ -373,15 +373,15 @@ class TestGetDagRunDeadlines:
             pytest.param("nonexistent_dag", "nonexistent_run", id="both_wrong"),
         ],
     )
-    def test_should_response_404(self, test_client, dag_id, run_id):
+    def test_should_response_404(self, test_client, dag_id, run_id) -> None:
         response = test_client.get(f"/dags/{dag_id}/dagRuns/{run_id}/deadlines")
         assert response.status_code == 404
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/dags/{DAG_ID}/dagRuns/{RUN_EMPTY}/deadlines")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/dags/{DAG_ID}/dagRuns/{RUN_EMPTY}/deadlines")
         assert response.status_code == 403
 
@@ -389,7 +389,7 @@ class TestGetDagRunDeadlines:
 class TestGetDeadlines:
     """Tests for GET /dags/{dag_id}/dagRuns/{dag_run_id}/deadlines with ~ wildcards."""
 
-    def test_returns_all_deadlines(self, test_client):
+    def test_returns_all_deadlines(self, test_client) -> None:
         """All deadlines across all DAGs and runs are returned"""
         response = test_client.get("/dags/~/dagRuns/~/deadlines")
         assert response.status_code == 200
@@ -405,7 +405,7 @@ class TestGetDeadlines:
             assert "deadline_time" in dl
             assert "missed" in dl
 
-    def test_filter_by_dag_id(self, test_client):
+    def test_filter_by_dag_id(self, test_client) -> None:
         """Specifying a dag_id returns only that DAG's deadlines, not other DAGs'."""
         response = test_client.get(f"/dags/{DAG_ID}/dagRuns/~/deadlines")
         assert response.status_code == 200
@@ -420,7 +420,7 @@ class TestGetDeadlines:
         for dl in dag2_response.json()["deadlines"]:
             assert dl["dag_id"] == DAG_ID_2
 
-    def test_filter_missed_true(self, test_client):
+    def test_filter_missed_true(self, test_client) -> None:
         """Only missed deadlines are returned when missed=true."""
         response = test_client.get("/dags/~/dagRuns/~/deadlines", params={"missed": "true"})
         assert response.status_code == 200
@@ -428,7 +428,7 @@ class TestGetDeadlines:
         assert data["total_entries"] == 1
         assert data["deadlines"][0]["missed"] is True
 
-    def test_filter_missed_false(self, test_client):
+    def test_filter_missed_false(self, test_client) -> None:
         """Only non-missed (pending) deadlines are returned when missed=false."""
         response = test_client.get("/dags/~/dagRuns/~/deadlines", params={"missed": "false"})
         assert response.status_code == 200
@@ -438,7 +438,7 @@ class TestGetDeadlines:
         for dl in data["deadlines"]:
             assert dl["missed"] is False
 
-    def test_filter_deadline_time_gte(self, test_client):
+    def test_filter_deadline_time_gte(self, test_client) -> None:
         """deadline_time_gte filters out deadlines before the given time."""
         response = test_client.get(
             "/dags/~/dagRuns/~/deadlines", params={"deadline_time_gte": "2025-02-01T00:00:00Z"}
@@ -448,7 +448,7 @@ class TestGetDeadlines:
         # Deadline times at/after 2025-02-01: run_multi 2025-02-01, 2025-03-01, run_other 2025-06-01 = 3
         assert data["total_entries"] == 3
 
-    def test_filter_deadline_time_lte(self, test_client):
+    def test_filter_deadline_time_lte(self, test_client) -> None:
         """deadline_time_lte filters out deadlines after the given time."""
         response = test_client.get(
             "/dags/~/dagRuns/~/deadlines", params={"deadline_time_lte": "2024-12-31T23:59:59Z"}
@@ -458,7 +458,7 @@ class TestGetDeadlines:
         # Only run_missed's 2024-12-01 is before 2025
         assert data["total_entries"] == 1
 
-    def test_filter_last_updated_at_gte(self, test_client):
+    def test_filter_last_updated_at_gte(self, test_client) -> None:
         """last_updated_at_gte filters deadlines updated before the given time."""
         response = test_client.get(
             "/dags/~/dagRuns/~/deadlines", params={"last_updated_at_gte": "2099-01-01T00:00:00Z"}
@@ -466,7 +466,7 @@ class TestGetDeadlines:
         assert response.status_code == 200
         assert response.json()["total_entries"] == 0
 
-    def test_filter_last_updated_at_lte(self, test_client):
+    def test_filter_last_updated_at_lte(self, test_client) -> None:
         """last_updated_at_lte filters deadlines updated after the given time."""
         response = test_client.get(
             "/dags/~/dagRuns/~/deadlines", params={"last_updated_at_lte": "2099-01-01T00:00:00Z"}
@@ -474,14 +474,14 @@ class TestGetDeadlines:
         assert response.status_code == 200
         assert response.json()["total_entries"] == 9
 
-    def test_ordered_by_deadline_time_ascending_by_default(self, test_client):
+    def test_ordered_by_deadline_time_ascending_by_default(self, test_client) -> None:
         """Deadlines are ordered by deadline_time ascending by default."""
         response = test_client.get("/dags/~/dagRuns/~/deadlines")
         assert response.status_code == 200
         times = [dl["deadline_time"] for dl in response.json()["deadlines"]]
         assert times == sorted(times)
 
-    def test_pagination(self, test_client):
+    def test_pagination(self, test_client) -> None:
         """limit and offset work correctly."""
         all_resp = test_client.get("/dags/~/dagRuns/~/deadlines")
         all_ids = [dl["id"] for dl in all_resp.json()["deadlines"]]
@@ -496,7 +496,7 @@ class TestGetDeadlines:
         assert [dl["id"] for dl in page1] == all_ids[:3]
         assert [dl["id"] for dl in page2] == all_ids[3:6]
 
-    def test_alert_name_present_when_linked(self, test_client, session):
+    def test_alert_name_present_when_linked(self, test_client, session) -> None:
         """Deadlines linked to a DeadlineAlert include both alert_name and alert_id."""
         alert = session.scalar(select(DeadlineAlert).where(DeadlineAlert.name == ALERT_NAME))
         response = test_client.get(f"/dags/{DAG_ID}/dagRuns/~/deadlines")
@@ -533,7 +533,7 @@ class TestGetDeadlines:
             assert teams_by_dag == {DAG_ID: expected_team_name, DAG_ID_2: None}
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_not_query_on_event_loop(self, test_client, session, event_loop_queries):
+    def test_should_not_query_on_event_loop(self, test_client, session, event_loop_queries) -> None:
         """Nothing is queried while the response is serialized on the event loop."""
         with attach_dag_to_team(
             session, DAG_ID, bundle_name="team-bundle-deadline-loop", team_name="team-deadline-loop"
@@ -545,7 +545,7 @@ class TestGetDeadlines:
         assert event_loop_queries == []
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_filter_by_team(self, test_client, session):
+    def test_filter_by_team(self, test_client, session) -> None:
         with attach_dag_to_team(
             session, DAG_ID, bundle_name="team-bundle-deadline-filter", team_name="team-deadline-filter"
         ):
@@ -563,22 +563,22 @@ class TestGetDeadlines:
             assert response.status_code == 200
             assert response.json()["total_entries"] == 0
 
-    def test_filter_nonexistent_dag_returns_empty(self, test_client):
+    def test_filter_nonexistent_dag_returns_empty(self, test_client) -> None:
         """Filtering by a dag_id that doesn't exist returns an empty list."""
         response = test_client.get("/dags/nonexistent_dag/dagRuns/~/deadlines")
         assert response.status_code == 200
         assert response.json() == {"deadlines": [], "total_entries": 0}
 
-    def test_dag_run_id_without_dag_id_returns_400(self, test_client):
+    def test_dag_run_id_without_dag_id_returns_400(self, test_client) -> None:
         """Specifying a concrete dag_run_id with dag_id=~ is a bad request."""
         response = test_client.get(f"/dags/~/dagRuns/{RUN_SINGLE}/deadlines")
         assert response.status_code == 400
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dags/~/dagRuns/~/deadlines")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dags/~/dagRuns/~/deadlines")
         assert response.status_code == 403
 
@@ -586,7 +586,7 @@ class TestGetDeadlines:
 class TestGetDagDeadlineAlerts:
     """Tests for GET /dags/{dag_id}/deadlineAlerts."""
 
-    def test_limits_serialized_dag_lookup(self):
+    def test_limits_serialized_dag_lookup(self) -> None:
         session = Mock()
         session.scalar.return_value = None
 
@@ -603,7 +603,7 @@ class TestGetDagDeadlineAlerts:
         statement = session.scalar.call_args.args[0]
         assert "LIMIT 1" in str(statement.compile(compile_kwargs={"literal_binds": True}))
 
-    def test_returns_deadline_alerts_for_dag(self, test_client):
+    def test_returns_deadline_alerts_for_dag(self, test_client) -> None:
         """Returns all deadline alerts defined on the DAG."""
         response = test_client.get(f"/dags/{DAG_ID}/deadlineAlerts")
         assert response.status_code == 200
@@ -611,7 +611,7 @@ class TestGetDagDeadlineAlerts:
         assert data["total_entries"] == 2
         assert len(data["deadline_alerts"]) == 2
 
-    def test_alert_response_fields(self, test_client):
+    def test_alert_response_fields(self, test_client) -> None:
         """Alert response includes expected fields with correct values."""
         response = test_client.get(f"/dags/{DAG_ID}/deadlineAlerts")
 
@@ -651,7 +651,7 @@ class TestGetDagDeadlineAlerts:
             ),
         ],
     )
-    def test_filter_by_name_pattern(self, test_client, params, expected_alerts):
+    def test_filter_by_name_pattern(self, test_client, params, expected_alerts) -> None:
         """Filtering by name pattern returns matching DeadlineAlerts."""
         response = test_client.get(
             f"/dags/{DAG_ID}/deadlineAlerts",
@@ -665,7 +665,7 @@ class TestGetDagDeadlineAlerts:
         assert data["total_entries"] == len(expected_alerts)
         assert sorted(alert["name"] for alert in data["deadline_alerts"]) == sorted(expected_alerts)
 
-    def test_dag_with_no_alerts_returns_empty_list(self, test_client, dag_maker, session):
+    def test_dag_with_no_alerts_returns_empty_list(self, test_client, dag_maker, session) -> None:
         """A DAG with no deadline alerts returns an empty list."""
         with dag_maker("dag_no_alerts", serialized=True, session=session):
             EmptyOperator(task_id="task")
@@ -676,7 +676,7 @@ class TestGetDagDeadlineAlerts:
         assert response.status_code == 200
         assert response.json() == {"deadline_alerts": [], "total_entries": 0}
 
-    def test_should_response_404_for_nonexistent_dag(self, test_client):
+    def test_should_response_404_for_nonexistent_dag(self, test_client) -> None:
         response = test_client.get("/dags/nonexistent_dag/deadlineAlerts")
         assert response.status_code == 404
 
@@ -737,14 +737,14 @@ class TestGetDagDeadlineAlerts:
         data = response.json()
         assert [alert["name"] for alert in data["deadline_alerts"]] == expected_alerts
 
-    def test_unknown_version_number_returns_404(self, test_client, dag_maker, session):
+    def test_unknown_version_number_returns_404(self, test_client, dag_maker, session) -> None:
         dag_id = self._make_two_versions_with_alerts(dag_maker, session)
         response = test_client.get(f"/dags/{dag_id}/deadlineAlerts", params={"version_number": 999})
         assert response.status_code == 404
         assert response.json()["detail"] == f"Dag with id {dag_id} and version number 999 was not found"
 
     @pytest.mark.parametrize("order_by", ["interval", "-interval"])
-    def test_order_by_interval_is_rejected(self, test_client, order_by):
+    def test_order_by_interval_is_rejected(self, test_client, order_by) -> None:
         """``interval`` is a serialized-JSON column (timedelta/VariableInterval dict), so DB-level
         ordering by it is meaningless (sorts by JSON structure, not duration). It must NOT be an
         allowed sort key — the endpoint should reject it with a 400 rather than silently returning
@@ -754,11 +754,11 @@ class TestGetDagDeadlineAlerts:
         assert response.status_code == 400
         assert "interval" in response.json()["detail"]
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/dags/{DAG_ID}/deadlineAlerts")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/dags/{DAG_ID}/deadlineAlerts")
         assert response.status_code == 403
 
@@ -910,7 +910,7 @@ class TestGetCallbackLogs:
         [(RUN_MISSED, False), (RUN_SINGLE, True)],
         ids=["unknown_callback", "callback_of_other_run"],
     )
-    def test_should_response_404(self, test_client, missed_callback_id, run_id, known_callback):
+    def test_should_response_404(self, test_client, missed_callback_id, run_id, known_callback) -> None:
         callback_id = missed_callback_id if known_callback else uuid.uuid4()
         response = test_client.get(f"/dags/{DAG_ID}/dagRuns/{run_id}/callbacks/{callback_id}/logs")
         assert response.status_code == 404
@@ -921,13 +921,13 @@ class TestGetCallbackLogs:
         response = test_client.get(f"/dags/{DAG_ID}/dagRuns/{bad_run_id}/callbacks/{missed_callback_id}/logs")
         assert response.status_code == 400
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             f"/dags/{DAG_ID}/dagRuns/{RUN_MISSED}/callbacks/{uuid.uuid4()}/logs"
         )
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             f"/dags/{DAG_ID}/dagRuns/{RUN_MISSED}/callbacks/{uuid.uuid4()}/logs"
         )

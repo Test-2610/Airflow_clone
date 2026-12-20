@@ -283,10 +283,10 @@ class TestDagTags(TestDagEndpoint):
         }
         assert res_json == expected
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dagTags")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dagTags")
         assert response.status_code == 403

@@ -127,7 +127,7 @@ def no_ssl_cert():
 
 
 class TestJWTRefreshMiddleware:
-    def test_no_token(self, mock_resolve_user, mock_auth_manager):
+    def test_no_token(self, mock_resolve_user, mock_auth_manager) -> None:
         app, _ = _build_app()
 
         response = TestClient(app).get("/api/v2/dags")
@@ -136,7 +136,7 @@ class TestJWTRefreshMiddleware:
         assert "set-cookie" not in response.headers
         mock_resolve_user.assert_not_called()
 
-    def test_invalid_token_clears_cookie(self, mock_resolve_user, mock_auth_manager):
+    def test_invalid_token_clears_cookie(self, mock_resolve_user, mock_auth_manager) -> None:
         mock_resolve_user.side_effect = HTTPException(status_code=403, detail="Invalid JWT token")
         app, seen = _build_app()
 
@@ -179,7 +179,7 @@ class TestJWTRefreshMiddleware:
         assert record.levelname == "ERROR"
         assert record.exc_info is not None
 
-    def test_no_refreshed_user(self, mock_resolve_user, mock_auth_manager):
+    def test_no_refreshed_user(self, mock_resolve_user, mock_auth_manager) -> None:
         app, seen = _build_app()
 
         response = TestClient(app, cookies={COOKIE_NAME_JWT_TOKEN: "valid_token"}).get("/api/v2/dags")
@@ -190,7 +190,7 @@ class TestJWTRefreshMiddleware:
         mock_resolve_user.assert_called_once_with("valid_token")
         mock_auth_manager.generate_jwt.assert_not_called()
 
-    def test_reads_the_most_specific_token_cookie(self, mock_resolve_user, mock_auth_manager):
+    def test_reads_the_most_specific_token_cookie(self, mock_resolve_user, mock_auth_manager) -> None:
         """A stale ``_token`` at ``/`` comes after the subpath one and must not be the one resolved."""
         app, _ = _build_app()
 
@@ -201,7 +201,7 @@ class TestJWTRefreshMiddleware:
 
         mock_resolve_user.assert_called_once_with("subpath_token")
 
-    def test_refreshed_user(self, mock_resolve_user, mock_auth_manager):
+    def test_refreshed_user(self, mock_resolve_user, mock_auth_manager) -> None:
         refreshed_user = MagicMock(spec=BaseUser)
         mock_auth_manager.refresh_user.return_value = refreshed_user
         mock_auth_manager.generate_jwt.return_value = "new_token"
@@ -226,7 +226,7 @@ class TestJWTRefreshMiddleware:
 
         assert _get_browser_cookies(response) == {(COOKIE_NAME_JWT_TOKEN, "/"): "issued_token"}
 
-    def test_refreshed_token_does_not_override_logout(self, mock_resolve_user, mock_auth_manager):
+    def test_refreshed_token_does_not_override_logout(self, mock_resolve_user, mock_auth_manager) -> None:
         mock_auth_manager.refresh_user.return_value = MagicMock(spec=BaseUser)
         mock_auth_manager.generate_jwt.return_value = "new_token"
         app, _ = _build_app()
@@ -251,7 +251,7 @@ class TestJWTRefreshMiddleware:
             (COOKIE_NAME_JWT_TOKEN, "/"): None,
         }
 
-    def test_refresh_user_runs_off_the_event_loop(self, mock_resolve_user, mock_auth_manager):
+    def test_refresh_user_runs_off_the_event_loop(self, mock_resolve_user, mock_auth_manager) -> None:
         """``refresh_user`` is synchronous and may do blocking I/O, so it must not block the loop."""
         refresh_threads = []
         mock_auth_manager.refresh_user.side_effect = lambda user: refresh_threads.append(
@@ -266,7 +266,7 @@ class TestJWTRefreshMiddleware:
         assert len(refresh_threads) == 1
         assert refresh_threads != loop_threads
 
-    def test_streaming_response_passthrough(self, mock_resolve_user, mock_auth_manager):
+    def test_streaming_response_passthrough(self, mock_resolve_user, mock_auth_manager) -> None:
         mock_auth_manager.refresh_user.return_value = MagicMock(spec=BaseUser)
         mock_auth_manager.generate_jwt.return_value = "new_token"
         app, _ = _build_app()
@@ -290,7 +290,7 @@ class TestJWTRefreshMiddleware:
 
     @pytest.mark.parametrize("root_path", ["", "/team-a"])
     @pytest.mark.parametrize("path", ["/api/v2/monitor/health", "/api/v2/version", "/static/main.js"])
-    def test_skipped_paths(self, mock_resolve_user, mock_auth_manager, tmp_path, path, root_path):
+    def test_skipped_paths(self, mock_resolve_user, mock_auth_manager, tmp_path, path, root_path) -> None:
         """Static assets and unauthenticated endpoints never decode the JWT or hit the DB."""
         (tmp_path / "main.js").write_text("console.log('hi');")
         app, _ = _build_app(static_dir=tmp_path, root_path=root_path)
@@ -383,7 +383,7 @@ class TestJWTRefreshMiddleware:
     @pytest.mark.parametrize(
         ("new_user", "expected_token"), [(MagicMock(spec=BaseUser), "new_token"), (None, "")]
     )
-    async def test_generate_new_user_token(self, mock_auth_manager, new_user, expected_token):
+    async def test_generate_new_user_token(self, mock_auth_manager, new_user, expected_token) -> None:
         mock_auth_manager.generate_jwt.return_value = "new_token"
         app, seen = _build_app()
         middleware = JWTRefreshMiddleware(app)

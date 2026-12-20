@@ -36,18 +36,18 @@ from tests_common.test_utils.paths import (
 
 
 class TestProjectStructure:
-    def test_reference_to_providers_from_core(self):
+    def test_reference_to_providers_from_core(self) -> None:
         for filename in AIRFLOW_CORE_SOURCES_PATH.glob("example_dags/**/*.py"):
             self.assert_file_not_contains(filename, "providers")
 
-    def test_deprecated_packages(self):
+    def test_deprecated_packages(self) -> None:
         for filename in AIRFLOW_CORE_SOURCES_PATH.glob("airflow/contrib/**/*.py"):
             if filename.name == "__init__.py":
                 self.assert_file_contains(filename, "This package is deprecated.")
             else:
                 self.assert_file_contains(filename, "This module is deprecated.")
 
-    def test_requires_python_excludes_whole_minor_versions(self):
+    def test_requires_python_excludes_whole_minor_versions(self) -> None:
         """``!=3.15`` only excludes 3.15.0, so excluding a minor version needs the ``!=3.15.*`` form."""
         pyprojects = [
             AIRFLOW_ROOT_PATH / "pyproject.toml",
@@ -83,7 +83,7 @@ class TestProjectStructure:
             if content.find(bytes(pattern, "utf-8")) == -1:
                 pytest.fail(f"File {filename} contains illegal pattern - {pattern}")
 
-    def test_providers_modules_should_have_tests(self):
+    def test_providers_modules_should_have_tests(self) -> None:
         """
         Assert every module in /providers/ has a corresponding test_ file in providers/providers.
         """
@@ -301,7 +301,7 @@ class ExampleCoverageTest(ProjectStructureTest):
             recursive=True,
         )
 
-    def test_missing_examples(self):
+    def test_missing_examples(self) -> None:
         """
         Assert that all operators defined under operators, sensors and transfers directories
         are used in any of the example dags
@@ -338,7 +338,7 @@ class AssetsCoverageTest(ProjectStructureTest):
     # Please add assets to following classes
     MISSING_ASSETS_FOR_CLASSES: set = set()
 
-    def test_missing_assets(self):
+    def test_missing_assets(self) -> None:
         classes = self.list_of_classes()
         assets, no_assets = set(), set()
         for name, operator in classes.items():
@@ -517,7 +517,7 @@ class TestGoogleProviderProjectStructure(ExampleCoverageTest, AssetsCoverageTest
     }
 
     @pytest.mark.xfail(reason="We did not reach full coverage yet")
-    def test_missing_assets(self):
+    def test_missing_assets(self) -> None:
         super().test_missing_assets()
 
 
@@ -593,7 +593,7 @@ class TestDockerProviderProjectStructure(ExampleCoverageTest):
 
 
 class TestOperatorsHooks:
-    def test_no_illegal_suffixes(self):
+    def test_no_illegal_suffixes(self) -> None:
         illegal_suffixes = ["_operator.py", "_hook.py", "_sensor.py"]
         files = itertools.chain.from_iterable(
             glob.glob(f"{AIRFLOW_ROOT_PATH}/{part}/providers/**/{resource_type}/*.py", recursive=True)

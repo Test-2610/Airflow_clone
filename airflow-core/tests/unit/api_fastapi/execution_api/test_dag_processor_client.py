@@ -511,7 +511,7 @@ def test_completion_recovery_after_token_expiry(
 
 
 @mock.patch("airflow.dag_processing.api_client.monotonic", autospec=True, return_value=0)
-def test_replaced_job_signals_restart(clock, api_url, provision_token, session):
+def test_replaced_job_signals_restart(clock, api_url, provision_token, session) -> None:
     token_file = provision_token()
     with (
         DagProcessorAPIClient(base_url=api_url, token_file=token_file, hostname="processor-1") as replaced,

@@ -22,7 +22,7 @@ import airflow
 from airflow.exceptions import AirflowException
 
 
-def test_deprecated_exception():
+def test_deprecated_exception() -> None:
     from airflow.utils.deprecation_tools import DeprecatedImportWarning
 
     warning_pattern = "Import 'AirflowException' directly from the airflow module is deprecated"

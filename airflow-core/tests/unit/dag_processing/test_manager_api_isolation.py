@@ -82,7 +82,7 @@ def database_calls(monkeypatch):
 
 
 @mock.patch.object(DagFileProcessorManager, "deactivate_stale_dags", autospec=True)
-def test_stale_dag_scan_does_not_deactivate_dags(deactivate):
+def test_stale_dag_scan_does_not_deactivate_dags(deactivate) -> None:
     manager = create_manager(max_runs=1, api_client=_create_client(), parsing_cleanup_interval=0)
 
     manager._scan_stale_dags()
@@ -91,7 +91,7 @@ def test_stale_dag_scan_does_not_deactivate_dags(deactivate):
 
 
 @mock.patch.object(DagFileProcessorManager, "get_bundle_state", autospec=True, return_value=None)
-def test_unreadable_catalog_does_not_read_bundle_state_or_refresh(get_bundle_state):
+def test_unreadable_catalog_does_not_read_bundle_state_or_refresh(get_bundle_state) -> None:
     client = _create_client()
     client.get_bundles.side_effect = httpx2.ConnectError("API unavailable")
     manager = create_manager(max_runs=1, api_client=client, bundle_refresh_check_interval=0)
@@ -124,7 +124,7 @@ def test_sync_bundles_checks_provisioning_without_writing_bundles(bundles_manage
 
 
 @mock.patch("airflow.dag_processing.manager.BundleUsageTrackingManager", autospec=True)
-def test_stale_bundle_version_cleanup_is_scoped_to_loaded_versioned_bundles(tracking_manager):
+def test_stale_bundle_version_cleanup_is_scoped_to_loaded_versioned_bundles(tracking_manager) -> None:
     manager = create_manager(max_runs=1, api_client=_create_client())
     manager._dag_bundles = [_create_bundle("versioned", supports_versioning=True), _create_bundle("plain")]
 

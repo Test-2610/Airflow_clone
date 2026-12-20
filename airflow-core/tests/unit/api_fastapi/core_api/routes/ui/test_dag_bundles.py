@@ -58,7 +58,7 @@ def bundles():
     _clear()
 
 
-def test_counts_bundles_holding_only_stale_dags(test_client):
+def test_counts_bundles_holding_only_stale_dags(test_client) -> None:
     response = test_client.get("/dagBundles/count")
 
     assert response.status_code == 200
@@ -87,7 +87,7 @@ def test_counts_a_bundle_whose_files_never_registered_a_dag_for_import_error_rea
     assert response.json() == {"total_entries": expected_count}
 
 
-def test_counts_only_bundles_holding_a_readable_dag(test_client):
+def test_counts_only_bundles_holding_a_readable_dag(test_client) -> None:
     with mock.patch.object(
         test_client.app.state.auth_manager,
         "get_authorized_dag_ids",
@@ -99,5 +99,5 @@ def test_counts_only_bundles_holding_a_readable_dag(test_client):
     assert response.json() == {"total_entries": 1}
 
 
-def test_should_raise_403_without_dag_read(unauthorized_test_client):
+def test_should_raise_403_without_dag_read(unauthorized_test_client) -> None:
     assert unauthorized_test_client.get("/dagBundles/count").status_code == 403

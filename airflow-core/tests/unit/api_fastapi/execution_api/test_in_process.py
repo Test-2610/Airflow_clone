@@ -28,7 +28,7 @@ import pytest
 from airflow.api_fastapi.execution_api.in_process import InProcessExecutionAPI
 
 
-def test_construction_defers_execution_api_imports():
+def test_construction_defers_execution_api_imports() -> None:
     result = subprocess.run(
         [
             sys.executable,
@@ -59,7 +59,7 @@ def test_construction_defers_execution_api_imports():
     assert result.returncode == 0, result.stderr
 
 
-def test_app_reexports_in_process_api():
+def test_app_reexports_in_process_api() -> None:
     from airflow.api_fastapi.execution_api.app import InProcessExecutionAPI as legacy_api
 
     assert legacy_api is InProcessExecutionAPI
@@ -67,13 +67,13 @@ def test_app_reexports_in_process_api():
 
 @pytest.mark.parametrize("only_version", [None, "2025-01-01"])
 @mock.patch("airflow.api_fastapi.execution_api.app.create_task_execution_api_app", autospec=True)
-def test_app_passes_only_version_through(mock_create_app, only_version):
+def test_app_passes_only_version_through(mock_create_app, only_version) -> None:
     InProcessExecutionAPI(only_version=only_version).app
 
     assert mock_create_app.call_args.kwargs["only_version"] == only_version
 
 
-def test_only_version_is_keyword_only():
+def test_only_version_is_keyword_only() -> None:
     api = InProcessExecutionAPI(None, None, True)
 
     assert api.serve_while_debugger_paused is True
@@ -83,7 +83,7 @@ def test_only_version_is_keyword_only():
 
 
 @pytest.mark.parametrize("serve_while_debugger_paused", [True, False])
-def test_transport_loop_thread_debugger_marker(serve_while_debugger_paused):
+def test_transport_loop_thread_debugger_marker(serve_while_debugger_paused) -> None:
     before = set(threading.enumerate())
 
     # Held until the assertion: dropping the transport stops and joins the loop thread.

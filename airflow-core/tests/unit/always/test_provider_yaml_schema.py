@@ -42,7 +42,7 @@ BLOCK_SCALAR_VALUE = yaml.safe_load("connection-type: |\n  pydanticai_vertex\n")
 
 
 @pytest.mark.parametrize("invalid_version", ["3.10.", "3.10.0.1", "3.10.0\n"])
-def test_excluded_python_versions_accept_minor_or_patch_only(invalid_version):
+def test_excluded_python_versions_accept_minor_or_patch_only(invalid_version) -> None:
     schema = json.loads(SCHEMA_PATH.read_text())["properties"]["excluded-python-versions"]["items"]
 
     jsonschema.validate("3.10", schema=schema)
@@ -55,7 +55,7 @@ def test_excluded_python_versions_accept_minor_or_patch_only(invalid_version):
     "connection_type",
     ["pydanticai", "google_cloud_platform", "pagerduty_events", "a", "s3"],
 )
-def test_schema_accepts_a_registrable_connection_type(connection_type):
+def test_schema_accepts_a_registrable_connection_type(connection_type) -> None:
     jsonschema.validate(connection_type, schema=CONNECTION_TYPE_SCHEMA)
 
 
@@ -72,7 +72,7 @@ def test_schema_accepts_a_registrable_connection_type(connection_type):
         pytest.param("", "a connection type is required to be non-empty", id="empty"),
     ],
 )
-def test_schema_rejects_a_connection_type_that_cannot_be_resolved(connection_type, reason):
+def test_schema_rejects_a_connection_type_that_cannot_be_resolved(connection_type, reason) -> None:
     """
     The trailing-newline cases are why the pattern carries a lookahead rather than ending at
     '$'. A schema pattern is matched with ``re.search``, and Python's '$' matches before a

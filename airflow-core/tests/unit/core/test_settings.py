@@ -145,7 +145,7 @@ class TestLocalSettings:
 
         assert mock_local_settings.mock_calls == expected_calls
 
-    def test_import_with_dunder_all_not_specified(self):
+    def test_import_with_dunder_all_not_specified(self) -> None:
         """
         Tests that if __all__ is specified in airflow_local_settings,
         only module attributes specified within are imported.
@@ -158,7 +158,7 @@ class TestLocalSettings:
             with pytest.raises(AttributeError):
                 settings.not_policy()
 
-    def test_import_with_dunder_all(self):
+    def test_import_with_dunder_all(self) -> None:
         """
         Tests that if __all__ is specified in airflow_local_settings,
         only module attributes specified within are imported.
@@ -174,7 +174,7 @@ class TestLocalSettings:
             assert task_instance.run_as_user == "myself"
 
     @mock.patch("airflow.settings.log.debug")
-    def test_import_local_settings_without_syspath(self, log_mock):
+    def test_import_local_settings_without_syspath(self, log_mock) -> None:
         """
         Tests that an ImportError is raised in import_local_settings
         if there is no airflow_local_settings module on the syspath.
@@ -184,7 +184,7 @@ class TestLocalSettings:
         settings.import_local_settings()
         log_mock.assert_called_once_with("No airflow_local_settings to import.", exc_info=True)
 
-    def test_policy_function(self):
+    def test_policy_function(self) -> None:
         """
         Tests that task instances are mutated by the policy
         function in airflow_local_settings.
@@ -199,7 +199,7 @@ class TestLocalSettings:
 
             assert task_instance.run_as_user == "myself"
 
-    def test_pod_mutation_hook(self):
+    def test_pod_mutation_hook(self) -> None:
         """
         Tests that pods are mutated by the pod_mutation_hook
         function in airflow_local_settings.
@@ -214,7 +214,7 @@ class TestLocalSettings:
 
             assert pod.namespace == "airflow-tests"
 
-    def test_custom_policy(self):
+    def test_custom_policy(self) -> None:
         with SettingsContext(SETTINGS_FILE_CUSTOM_POLICY, "airflow_local_settings"):
             from airflow import settings
 
@@ -298,7 +298,7 @@ class TestMetadataEngineHooks:
 
     @patch("airflow.settings.setup_event_handlers")
     @patch("airflow.settings.create_async_metadata_engine")
-    def test_configure_async_session_forwards_the_psycopg3_default(self, mock_create_async_engine, _):
+    def test_configure_async_session_forwards_the_psycopg3_default(self, mock_create_async_engine, _) -> None:
         """The docs promise the default on both engines, so assert the async one separately."""
         from airflow import settings
 
@@ -383,7 +383,7 @@ class TestMetadataEngineHooks:
         assert "pool_size" not in engine_args
 
     @patch("airflow.settings.create_async_metadata_engine")
-    def test_configure_async_session_skips_when_no_async_conn(self, mock_create_async_engine):
+    def test_configure_async_session_skips_when_no_async_conn(self, mock_create_async_engine) -> None:
         """_configure_async_session() must not call the hook when SQL_ALCHEMY_CONN_ASYNC is empty."""
         from airflow import settings
 
@@ -393,7 +393,7 @@ class TestMetadataEngineHooks:
         assert mock_create_async_engine.mock_calls == []
 
     @patch("airflow.settings.create_engine")
-    def test_default_create_metadata_engine_forwards_args(self, mock_sa_create_engine):
+    def test_default_create_metadata_engine_forwards_args(self, mock_sa_create_engine) -> None:
         """Default create_metadata_engine must forward all args to sqlalchemy.create_engine."""
         from airflow import settings
 
@@ -414,7 +414,7 @@ class TestMetadataEngineHooks:
         ]
 
     @patch("airflow.settings.create_async_engine")
-    def test_default_create_async_metadata_engine_forwards_args(self, mock_sa_create_async):
+    def test_default_create_async_metadata_engine_forwards_args(self, mock_sa_create_async) -> None:
         """Default create_async_metadata_engine must forward args to sqlalchemy.create_async_engine."""
         from airflow import settings
 
@@ -435,7 +435,7 @@ class TestMetadataEngineHooks:
             future=True,
         )
 
-    def test_override_via_local_settings(self):
+    def test_override_via_local_settings(self) -> None:
         """An override in airflow_local_settings.py replaces the default create_metadata_engine."""
         with SettingsContext(SETTINGS_FILE_CUSTOM_ENGINE, "airflow_local_settings"):
             from airflow import settings
@@ -481,7 +481,7 @@ class TestMetadataEngineHooks:
         ("postgresql://u:p@h/db", "postgresql+asyncpg", {}),
     ],
 )
-def test_get_async_conn_uri_translates_pg_sslmode(sync_uri, expected_drivername, expected_query):
+def test_get_async_conn_uri_translates_pg_sslmode(sync_uri, expected_drivername, expected_query) -> None:
     from airflow import settings
     from airflow.settings import _get_async_conn_uri_from_sync
 
@@ -501,7 +501,7 @@ def test_get_async_conn_uri_translates_pg_sslmode(sync_uri, expected_drivername,
         "sqlite:////tmp/airflow.db",
     ],
 )
-def test_get_async_conn_uri_leaves_non_postgres_query_untouched(sync_uri):
+def test_get_async_conn_uri_leaves_non_postgres_query_untouched(sync_uri) -> None:
     from airflow.settings import _get_async_conn_uri_from_sync
 
     src_query = dict(make_url(sync_uri).query)
@@ -530,7 +530,7 @@ _local_db_path_error = pytest.raises(AirflowConfigException, match=r"Cannot use 
         ("sqlite://", contextlib.nullcontext()),
     ],
 )
-def test_sqlite_relative_path(value, expectation):
+def test_sqlite_relative_path(value, expectation) -> None:
     from airflow import settings
 
     with (
@@ -554,7 +554,7 @@ def test_sqlite_relative_path(value, expectation):
         ("mssql://user:pass@host/db", True, "mssql://user:pass@host/db"),
     ],
 )
-def test_get_async_conn_uri_from_sync(sync_uri, use_psycopg3, expected_async_uri):
+def test_get_async_conn_uri_from_sync(sync_uri, use_psycopg3, expected_async_uri) -> None:
     from airflow import settings
 
     with patch.object(settings, "_USE_PSYCOPG3", use_psycopg3):
@@ -563,7 +563,7 @@ def test_get_async_conn_uri_from_sync(sync_uri, use_psycopg3, expected_async_uri
 
 @pytest.mark.parametrize("sync_scheme", ["mysql", "mysql+mysqldb", "mysql+pymysql"])
 @pytest.mark.parametrize(("use_asyncmy", "expected_driver"), [(True, "asyncmy"), (False, "aiomysql")])
-def test_get_async_mysql_conn_uri_from_sync(monkeypatch, sync_scheme, use_asyncmy, expected_driver):
+def test_get_async_mysql_conn_uri_from_sync(monkeypatch, sync_scheme, use_asyncmy, expected_driver) -> None:
     monkeypatch.setattr(settings, "_USE_ASYNCMY", use_asyncmy)
     rest = "user:p%40ss@host:3307/db?charset=utf8mb4&unix_socket=%2Ftmp%2Fmysql.sock"
 
@@ -580,7 +580,7 @@ def test_get_async_mysql_conn_uri_from_sync(monkeypatch, sync_scheme, use_asyncm
         "mysql+asyncmy://user:pass@host/db",
     ],
 )
-def test_explicit_sql_alchemy_conn_async_is_not_rewritten(explicit_async_uri):
+def test_explicit_sql_alchemy_conn_async_is_not_rewritten(explicit_async_uri) -> None:
     from airflow import settings
 
     try:
@@ -607,7 +607,7 @@ class TestDisposeOrm:
         for attr, val in self._orig.items():
             setattr(settings, attr, val)
 
-    def test_disposes_async_engine(self):
+    def test_disposes_async_engine(self) -> None:
         """dispose_orm() must dispose the async engine and clear AsyncSession."""
         mock_sync_engine = MagicMock(spec=Engine)
         mock_async_engine = MagicMock(spec=AsyncEngine)
@@ -625,7 +625,7 @@ class TestDisposeOrm:
         assert settings.async_engine is None
         assert settings.AsyncSession is None
 
-    def test_disposes_both_sync_and_async(self):
+    def test_disposes_both_sync_and_async(self) -> None:
         """dispose_orm() disposes both engines when both are set."""
         mock_engine = MagicMock(spec=Engine)
         mock_sync_engine = MagicMock(spec=Engine)
@@ -647,7 +647,7 @@ class TestDisposeOrm:
         assert settings.async_engine is None
         assert settings.AsyncSession is None
 
-    def test_early_return_when_all_none(self):
+    def test_early_return_when_all_none(self) -> None:
         """dispose_orm() returns early without side effects when nothing is configured."""
         settings.engine = None
         settings.Session = None
@@ -665,12 +665,12 @@ class TestDisposeAsyncEngine:
         monkeypatch.setattr(settings, "async_engine", None)
         monkeypatch.setattr(settings, "AsyncSession", None)
 
-    def test_disposal_without_an_async_engine_is_a_noop(self):
+    def test_disposal_without_an_async_engine_is_a_noop(self) -> None:
         asyncio.run(settings.dispose_async_engine())
         assert settings.async_engine is None
         assert settings.AsyncSession is None
 
-    def test_disposes_async_pool_without_changing_sync_resources(self, monkeypatch):
+    def test_disposes_async_pool_without_changing_sync_resources(self, monkeypatch) -> None:
         engine = mock.create_autospec(AsyncEngine, instance=True)
         factory = mock.create_autospec(settings.async_sessionmaker, instance=True)
         monkeypatch.setattr(settings, "async_engine", engine)
@@ -691,7 +691,7 @@ class TestDisposeAsyncEngine:
         assert settings.Session is sync_factory
 
     @pytest.mark.parametrize("error", [RuntimeError("disposal failed"), asyncio.CancelledError()])
-    def test_failed_disposal_preserves_resources_for_retry(self, monkeypatch, error):
+    def test_failed_disposal_preserves_resources_for_retry(self, monkeypatch, error) -> None:
         engine = mock.create_autospec(AsyncEngine, instance=True)
         factory = mock.create_autospec(settings.async_sessionmaker, instance=True)
         monkeypatch.setattr(settings, "async_engine", engine)
@@ -720,7 +720,7 @@ class TestDisposeAsyncEngine:
         pytest.param("sqlite+aiosqlite", marks=pytest.mark.backend("sqlite")),
     ],
 )
-def test_async_pool_is_closed_before_process_shutdown(driver):
+def test_async_pool_is_closed_before_process_shutdown(driver) -> None:
     script = textwrap.dedent(
         """
         import asyncio
@@ -832,12 +832,12 @@ def test_async_engine_connections_get_the_sync_engine_setup(monkeypatch, driver,
         (None, {}),
     ],
 )
-def test_psycopg3_connect_args_only_targets_psycopg3(sql_alchemy_conn, expected):
+def test_psycopg3_connect_args_only_targets_psycopg3(sql_alchemy_conn, expected) -> None:
     assert settings._psycopg3_connect_args(sql_alchemy_conn) == expected
 
 
 @pytest.mark.parametrize("mode", ["sync", "async"])
-def test_get_connect_args_defaults_off_auto_prepare_for_psycopg3(mode):
+def test_get_connect_args_defaults_off_auto_prepare_for_psycopg3(mode) -> None:
     with (
         patch.object(settings, "SQL_ALCHEMY_CONN", "postgresql+psycopg://user:pass@host/db"),
         patch.object(settings, "SQL_ALCHEMY_CONN_ASYNC", "postgresql+psycopg_async://user:pass@host/db"),

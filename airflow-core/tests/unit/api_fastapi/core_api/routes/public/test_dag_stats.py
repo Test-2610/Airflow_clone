@@ -141,7 +141,7 @@ class TestDagStatsEndpoint:
 class TestGetDagStats(TestDagStatsEndpoint):
     """Unit tests for Get DAG Stats."""
 
-    def test_should_respond_200(self, test_client, session, testing_dag_bundle):
+    def test_should_respond_200(self, test_client, session, testing_dag_bundle) -> None:
         self._create_dag_and_runs(session)
         exp_payload = {
             "dags": [
@@ -200,15 +200,15 @@ class TestGetDagStats(TestDagStatsEndpoint):
         assert res_json["total_entries"] == len(res_json["dags"])
         assert res_json == exp_payload
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"{API_PREFIX}?dag_ids={DAG1_ID}&dag_ids={DAG2_ID}")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"{API_PREFIX}?dag_ids={DAG1_ID}&dag_ids={DAG2_ID}")
         assert response.status_code == 403
 
-    def test_all_dags_should_respond_200(self, test_client, session, testing_dag_bundle):
+    def test_all_dags_should_respond_200(self, test_client, session, testing_dag_bundle) -> None:
         self._create_dag_and_runs(session)
         exp_payload = {
             "dags": [

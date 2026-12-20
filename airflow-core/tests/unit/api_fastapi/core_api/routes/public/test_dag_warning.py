@@ -108,15 +108,15 @@ class TestGetDagWarnings:
             dag_id = dag_warning["dag_id"]
             assert dag_warning["dag_display_name"] == expected_display_names[dag_id]
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dagWarnings", params={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dagWarnings", params={})
         assert response.status_code == 403
 
-    def test_get_dag_warnings_bad_request(self, test_client):
+    def test_get_dag_warnings_bad_request(self, test_client) -> None:
         response = test_client.get("/dagWarnings", params={"warning_type": "invalid"})
         response_json = response.json()
         assert response.status_code == 422
@@ -125,14 +125,14 @@ class TestGetDagWarnings:
             "'runtime varying value' or 'task group cycle'"
         )
 
-    def test_get_dag_warnings_non_matching_type(self, test_client):
+    def test_get_dag_warnings_non_matching_type(self, test_client) -> None:
         response = test_client.get("/dagWarnings", params={"warning_type": "yaml:unused_type"})
         response_json = response.json()
         assert response.status_code == 200
         assert response_json["total_entries"] == 0
         assert response_json["dag_warnings"] == []
 
-    def test_get_dag_warnings_importer_defined_type(self, test_client, session):
+    def test_get_dag_warnings_importer_defined_type(self, test_client, session) -> None:
         session.add(DagWarning(DAG1_ID, "yaml:schema_violation", "importer message"))
         session.commit()
 
@@ -144,7 +144,7 @@ class TestGetDagWarnings:
         assert response_json["dag_warnings"][0]["warning_type"] == "yaml:schema_violation"
         assert response_json["dag_warnings"][0]["message"] == "importer message"
 
-    def test_get_pending_partition_warnings_for_one_dag(self, test_client, session):
+    def test_get_pending_partition_warnings_for_one_dag(self, test_client, session) -> None:
         session.add_all(
             [
                 DagWarning(DAG1_ID, "asset partition pending", "First Dag is waiting for asset inputs"),

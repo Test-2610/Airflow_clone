@@ -40,7 +40,7 @@ TIMESTAMP_STR = "2024-09-30T12:00:00Z"
 
 
 @pytest.mark.parametrize("version", ["2025-04-11", "2026-06-30", "2026-10-30"])
-def test_task_coordinate_schema_by_version(client, version):
+def test_task_coordinate_schema_by_version(client, version) -> None:
     response = client.get(f"/execution/openapi.json?version={version}")
     assert response.status_code == 200
     properties = response.json()["components"]["schemas"]["TaskInstance"]["properties"]
@@ -79,7 +79,7 @@ def test_retired_state_report_response_by_version(
 
 
 @pytest.mark.parametrize("version", ["2025-04-11", "2026-06-30"])
-def test_old_api_omits_stopped_report_from_schema(client, version):
+def test_old_api_omits_stopped_report_from_schema(client, version) -> None:
     response = client.get(f"/execution/openapi.json?version={version}")
     assert response.status_code == 200
     schemas = response.json()["components"]["schemas"]
@@ -89,7 +89,7 @@ def test_old_api_omits_stopped_report_from_schema(client, version):
 
 
 @pytest.mark.parametrize("version", ["2025-04-11", "2026-06-30"])
-def test_old_api_rejects_stopped_report(client, session, create_task_instance, version):
+def test_old_api_rejects_stopped_report(client, session, create_task_instance, version) -> None:
     ti = create_task_instance(task_id="legacy_stopped_report", state=State.RESTARTING)
     ti.hostname = "worker"
     ti.pid = 123
@@ -109,7 +109,7 @@ def test_old_api_rejects_stopped_report(client, session, create_task_instance, v
 
 @pytest.mark.parametrize("version", ["2025-04-11", "2026-06-30"])
 @pytest.mark.parametrize("extra_field", [None, "hostname", "pid"])
-def test_legacy_worker_finish_payload(client, session, create_task_instance, version, extra_field):
+def test_legacy_worker_finish_payload(client, session, create_task_instance, version, extra_field) -> None:
     ti = create_task_instance(task_id="legacy_finish", state=State.RUNNING)
     session.commit()
     client.headers["Airflow-API-Version"] = version
@@ -198,7 +198,7 @@ def test_legacy_worker_completion_payload_preserves_attempt(
             assert reschedule.duration == 60
 
 
-def test_legacy_worker_heartbeat_rejects_restarting_task(client, session, create_task_instance):
+def test_legacy_worker_heartbeat_rejects_restarting_task(client, session, create_task_instance) -> None:
     ti = create_task_instance(task_id="legacy_clear", state=State.RESTARTING)
     ti.hostname = "worker"
     ti.pid = 123
@@ -261,12 +261,12 @@ class TestArgBindingsFieldBackwardCompat:
         dag_maker.session.flush()
         return tis["transform"]
 
-    def test_old_version_strips_arg_bindings_even_when_set(self, old_ver_client, stub_ti):
+    def test_old_version_strips_arg_bindings_even_when_set(self, old_ver_client, stub_ti) -> None:
         response = old_ver_client.patch(f"/execution/task-instances/{stub_ti.id}/run", json=RUN_PATCH_BODY)
         assert response.status_code == 200
         assert "arg_bindings" not in response.json()
 
-    def test_head_version_includes_arg_bindings(self, client, stub_ti):
+    def test_head_version_includes_arg_bindings(self, client, stub_ti) -> None:
         response = client.patch(f"/execution/task-instances/{stub_ti.id}/run", json=RUN_PATCH_BODY)
         assert response.status_code == 200
         assert response.json()["arg_bindings"] == [

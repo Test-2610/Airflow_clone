@@ -74,7 +74,7 @@ def async_db_app():
         event.remove(Engine, "close", record_close)
 
 
-def test_async_connections_are_reused_and_disposed_on_the_client_loop(async_db_app):
+def test_async_connections_are_reused_and_disposed_on_the_client_loop(async_db_app) -> None:
     app, opened, closed = async_db_app
     configured_engine = settings.async_engine
     configured_factory = settings.AsyncSession
@@ -93,7 +93,7 @@ def test_async_connections_are_reused_and_disposed_on_the_client_loop(async_db_a
     assert opened[0][1] is not opened[1][1]
 
 
-def test_async_pool_is_disposed_after_a_request_error(async_db_app):
+def test_async_pool_is_disposed_after_a_request_error(async_db_app) -> None:
     app, opened, closed = async_db_app
     with pytest.raises(RuntimeError, match="request failed"):
         with TestClient(app) as client:
@@ -125,7 +125,7 @@ def test_async_pool_is_disposed_after_a_lifespan_error(async_db_app, fail_at):
     assert closed == opened
 
 
-def test_main_app_lifespan(client):
+def test_main_app_lifespan(client) -> None:
     with client() as test_client:
         test_app = test_client.app
 
@@ -137,7 +137,7 @@ def test_main_app_lifespan(client):
 @mock.patch("airflow.api_fastapi.app.init_views")
 @mock.patch("airflow.api_fastapi.app.init_plugins")
 @mock.patch("airflow.api_fastapi.app.create_task_execution_api_app")
-def test_core_api_app(mock_create_task_exec_api, mock_init_plugins, mock_init_views):
+def test_core_api_app(mock_create_task_exec_api, mock_init_plugins, mock_init_views) -> None:
     test_app = app_module.create_app(apps="core")
 
     # Assert that core-related functions were called
@@ -151,7 +151,7 @@ def test_core_api_app(mock_create_task_exec_api, mock_init_plugins, mock_init_vi
 @mock.patch("airflow.api_fastapi.app.init_views")
 @mock.patch("airflow.api_fastapi.app.init_plugins")
 @mock.patch("airflow.api_fastapi.app.create_task_execution_api_app")
-def test_execution_api_app(mock_create_task_exec_api, mock_init_plugins, mock_init_views):
+def test_execution_api_app(mock_create_task_exec_api, mock_init_plugins, mock_init_views) -> None:
     app_module.create_app(apps="execution")
 
     # Assert that execution-related functions were called
@@ -162,7 +162,7 @@ def test_execution_api_app(mock_create_task_exec_api, mock_init_plugins, mock_in
     mock_init_plugins.assert_not_called()
 
 
-def test_execution_api_app_lifespan(client, get_execution_app):
+def test_execution_api_app_lifespan(client, get_execution_app) -> None:
     with client(apps="execution") as test_client:
         execution_app = get_execution_app(test_client)
         assert execution_app, "Execution API app not found in FastAPI app."
@@ -172,7 +172,7 @@ def test_execution_api_app_lifespan(client, get_execution_app):
 @mock.patch("airflow.api_fastapi.app.init_views")
 @mock.patch("airflow.api_fastapi.app.init_plugins")
 @mock.patch("airflow.api_fastapi.app.create_task_execution_api_app")
-def test_all_apps(mock_create_task_exec_api, mock_init_plugins, mock_init_views):
+def test_all_apps(mock_create_task_exec_api, mock_init_plugins, mock_init_views) -> None:
     test_app = app_module.create_app(apps="all")
 
     # Assert that core-related functions were called
@@ -184,7 +184,7 @@ def test_all_apps(mock_create_task_exec_api, mock_init_plugins, mock_init_views)
 
 
 @pytest.mark.parametrize("apps", ["all", "core", "execution"])
-def test_access_log_middleware_installed_outermost_for_every_apps_selection(apps):
+def test_access_log_middleware_installed_outermost_for_every_apps_selection(apps) -> None:
     """Both server backends disable their own access logger, so a selection that skips this
     middleware has no access logging at all. It must also stay outermost so it times the full
     request including inner middlewares (GZip compression in particular — see #60165); the
@@ -197,7 +197,7 @@ def test_access_log_middleware_installed_outermost_for_every_apps_selection(apps
 
 @pytest.mark.parametrize("apps", ["all", "core", "execution"])
 @conf_vars({("metrics", "statsd_on"): "True"})
-def test_api_metrics_middleware_installed_for_every_apps_selection(apps):
+def test_api_metrics_middleware_installed_for_every_apps_selection(apps) -> None:
     """The execution API is mounted as a sub-app and `--apps execution` never reaches
     ``init_middlewares``, so installing this middleware there would leave the surface every
     running task depends on unmetered. It must also wrap GZipMiddleware so the recorded
@@ -210,7 +210,7 @@ def test_api_metrics_middleware_installed_for_every_apps_selection(apps):
 
 
 @pytest.mark.parametrize("apps", ["all", "core", "execution"])
-def test_api_metrics_middleware_skipped_without_a_metrics_backend(apps):
+def test_api_metrics_middleware_skipped_without_a_metrics_backend(apps) -> None:
     installed = [m.cls for m in app_module.create_app(apps=apps).user_middleware]
 
     assert HttpMetricsMiddleware not in installed
@@ -224,7 +224,7 @@ def test_api_metrics_middleware_skipped_without_a_metrics_backend(apps):
         pytest.param("/execution/health", id="mounted-execution-app"),
     ],
 )
-def test_fastapi_native_telemetry_records_no_spans(path):
+def test_fastapi_native_telemetry_records_no_spans(path) -> None:
     exporter = InMemorySpanExporter()
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
@@ -238,7 +238,7 @@ def test_fastapi_native_telemetry_records_no_spans(path):
     ] == []
 
 
-def test_jwt_refresh_middleware_skips_static_mount():
+def test_jwt_refresh_middleware_skips_static_mount() -> None:
     """Static UI assets are served without resolving the user from the JWT cookie."""
     [middleware] = [
         m for m in app_module.create_app(apps="core").user_middleware if m.cls is JWTRefreshMiddleware
@@ -247,7 +247,7 @@ def test_jwt_refresh_middleware_skips_static_mount():
     assert middleware.kwargs == {"skip_path_prefixes": ("/static/",)}
 
 
-def test_catch_all_route_last():
+def test_catch_all_route_last() -> None:
     """
     Ensure the catch all route that returns the initial html is the last route in the fastapi app.
 
@@ -265,7 +265,7 @@ def test_catch_all_route_last():
         *((prefix, "attempted to use reserved url_prefix") for prefix in app_module.RESERVED_URL_PREFIXES),
     ],
 )
-def test_plugin_with_invalid_url_prefix(caplog, invalid_prefix, expected_message):
+def test_plugin_with_invalid_url_prefix(caplog, invalid_prefix, expected_message) -> None:
     fastapi_apps = [{"name": "test", "app": FastAPI(), "url_prefix": invalid_prefix}]
     app = FastAPI()
     with mock.patch.object(plugins_manager, "get_fastapi_plugins", return_value=(fastapi_apps, [])):
@@ -292,7 +292,7 @@ class TestInitPluginsTeamAuthorization:
         return isinstance(mount.app, TeamAuthorizationMiddleware) and mount.app.team_name == team_name
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_team_plugin_app_is_wrapped(self):
+    def test_team_plugin_app_is_wrapped(self) -> None:
         fastapi_apps = [
             {"name": "team_a_app", "app": FastAPI(), "url_prefix": "/team_a", "team_name": "team_a"}
         ]
@@ -303,7 +303,7 @@ class TestInitPluginsTeamAuthorization:
         assert self._has_team_middleware(self._mount_for(app, "/team_a"), "team_a")
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_global_plugin_app_is_not_wrapped(self):
+    def test_global_plugin_app_is_not_wrapped(self) -> None:
         fastapi_apps = [{"name": "global_app", "app": FastAPI(), "url_prefix": "/global", "team_name": None}]
         app = FastAPI()
         with mock.patch.object(plugins_manager, "get_fastapi_plugins", return_value=(fastapi_apps, [])):
@@ -313,7 +313,7 @@ class TestInitPluginsTeamAuthorization:
         assert not self._has_team_middleware(mount, None)
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_team_plugin_app_is_not_wrapped_when_multi_team_disabled(self):
+    def test_team_plugin_app_is_not_wrapped_when_multi_team_disabled(self) -> None:
         fastapi_apps = [
             {"name": "team_a_app", "app": FastAPI(), "url_prefix": "/team_a", "team_name": "team_a"}
         ]
@@ -324,7 +324,7 @@ class TestInitPluginsTeamAuthorization:
         assert not self._has_team_middleware(self._mount_for(app, "/team_a"), "team_a")
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_team_plugin_root_middleware_is_skipped(self, caplog):
+    def test_team_plugin_root_middleware_is_skipped(self, caplog) -> None:
         root_middlewares = [
             {"name": "team_a_middleware", "middleware": mock.MagicMock(), "team_name": "team_a"}
         ]
@@ -337,7 +337,7 @@ class TestInitPluginsTeamAuthorization:
         assert any("Skipping root middleware team_a_middleware" in rec.message for rec in caplog.records)
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_global_root_middleware_is_still_added(self):
+    def test_global_root_middleware_is_still_added(self) -> None:
         middleware = mock.MagicMock()
         root_middlewares = [{"name": "global_middleware", "middleware": middleware, "team_name": None}]
         app = FastAPI()
@@ -349,22 +349,22 @@ class TestInitPluginsTeamAuthorization:
 
 
 class TestGetCookiePath:
-    def test_default_returns_slash(self):
+    def test_default_returns_slash(self) -> None:
         """When no base_url is configured, get_cookie_path() should return '/'."""
         with mock.patch.object(app_module, "API_ROOT_PATH", "/"):
             assert app_module.get_cookie_path() == "/"
 
-    def test_empty_returns_slash(self):
+    def test_empty_returns_slash(self) -> None:
         """When API_ROOT_PATH is empty, get_cookie_path() should return '/'."""
         with mock.patch.object(app_module, "API_ROOT_PATH", ""):
             assert app_module.get_cookie_path() == "/"
 
-    def test_subpath(self):
+    def test_subpath(self) -> None:
         """When base_url contains a subpath, get_cookie_path() should return it."""
         with mock.patch.object(app_module, "API_ROOT_PATH", "/team-a/"):
             assert app_module.get_cookie_path() == "/team-a/"
 
-    def test_nested_subpath(self):
+    def test_nested_subpath(self) -> None:
         """When base_url contains a nested subpath, get_cookie_path() should return it."""
         with mock.patch.object(app_module, "API_ROOT_PATH", "/org/team-a/airflow/"):
             assert app_module.get_cookie_path() == "/org/team-a/airflow/"
@@ -379,14 +379,14 @@ class TestGetCookiePath:
         ("https", "/foo/bar/cert/crt", True),
     ],
 )
-def test_request_cookie_is_secure(scheme, ssl_cert, exp):
+def test_request_cookie_is_secure(scheme, ssl_cert, exp) -> None:
     request = mock.Mock()
     request.base_url.scheme = scheme
     with conf_vars({("api", "ssl_cert"): ssl_cert}):
         assert app_module.request_cookie_is_secure(request) == exp
 
 
-def test_create_auth_manager_thread_safety():
+def test_create_auth_manager_thread_safety() -> None:
     """Concurrent calls to create_auth_manager must return the same singleton instance."""
     call_count = 0
     singleton = None
@@ -425,7 +425,7 @@ class TestInitializeApiServerStats:
     Ensure that stats subsystem is properly initialized in API server.
     """
 
-    def test_initializes_api_server_stats_with_factory(self):
+    def test_initializes_api_server_stats_with_factory(self) -> None:
         """It initializes the Stats singleton in the API server using the configured factory."""
         sentinel_factory = object()
         with (
@@ -443,7 +443,7 @@ class TestInitializeApiServerStats:
             assert kwargs["factory"] is sentinel_factory
             assert isinstance(kwargs["export_legacy_names"], bool)
 
-    def test_stats_failure_does_not_block_startup(self):
+    def test_stats_failure_does_not_block_startup(self) -> None:
         """A metrics misconfiguration must not prevent the API server from starting."""
         with (
             mock.patch("airflow._shared.observability.metrics.stats") as mock_stats,
@@ -457,7 +457,7 @@ class TestInitializeApiServerStats:
 
         mock_logger.warning.assert_called_once()
 
-    def test_stats_initialized_during_lifespan(self, client):
+    def test_stats_initialized_during_lifespan(self, client) -> None:
         """_initialize_api_server_stats must be called as part of the app lifespan, not just defined."""
         with mock.patch.object(app_module, "_initialize_api_server_stats") as mock_init:
             with client():

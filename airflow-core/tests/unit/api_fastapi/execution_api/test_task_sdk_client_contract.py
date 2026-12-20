@@ -91,16 +91,16 @@ class TestXComOperations:
             pytest.param("plain", 0, None, id="unmapped-with-index"),
         ],
     )
-    def test_get(self, task_sdk_client, task_id, map_index, expected):
+    def test_get(self, task_sdk_client, task_id, map_index, expected) -> None:
         result = task_sdk_client.xcoms.get("dag", "runid", task_id, XCOM_RETURN_KEY, map_index)
         assert result == XComResponse(key=XCOM_RETURN_KEY, value=expected)
 
     @pytest.mark.parametrize("key", [XCOM_RETURN_KEY, SLASHED_KEY])
-    def test_get_mapped_omitted(self, task_sdk_client, key):
+    def test_get_mapped_omitted(self, task_sdk_client, key) -> None:
         result = task_sdk_client.xcoms.get("dag", "runid", "mapped", key)
         assert result == XComSequenceSliceResponse(MAPPED_VALUES)
 
-    def test_get_missing_key(self, task_sdk_client):
+    def test_get_missing_key(self, task_sdk_client) -> None:
         result = task_sdk_client.xcoms.get("dag", "runid", "plain", "missing")
         assert result == XComResponse(key="missing", value=None)
 
@@ -111,7 +111,7 @@ class TestXComOperations:
             pytest.param(-1, "b", id="last"),
         ],
     )
-    def test_get_sequence_item(self, task_sdk_client, offset, expected):
+    def test_get_sequence_item(self, task_sdk_client, offset, expected) -> None:
         result = task_sdk_client.xcoms.get_sequence_item("dag", "runid", "mapped", XCOM_RETURN_KEY, offset)
         assert result == XComSequenceIndexResponse(expected)
 
@@ -122,7 +122,7 @@ class TestXComOperations:
             pytest.param("missing", 0, id="missing-key"),
         ],
     )
-    def test_get_sequence_item_not_found(self, task_sdk_client, key, offset):
+    def test_get_sequence_item_not_found(self, task_sdk_client, key, offset) -> None:
         result = task_sdk_client.xcoms.get_sequence_item("dag", "runid", "mapped", key, offset)
         assert result == ErrorResponse(
             error=ErrorType.XCOM_NOT_FOUND,
@@ -137,7 +137,7 @@ class TestXComOperations:
             pytest.param("missing", None, [], id="missing-key"),
         ],
     )
-    def test_get_sequence_slice(self, task_sdk_client, key, start, expected):
+    def test_get_sequence_slice(self, task_sdk_client, key, start, expected) -> None:
         result = task_sdk_client.xcoms.get_sequence_slice("dag", "runid", "mapped", key, start, None, None)
         assert result == XComSequenceSliceResponse(expected)
 
@@ -149,7 +149,7 @@ class TestXComOperations:
             pytest.param("mapped", "missing", 0, id="missing-key"),
         ],
     )
-    def test_head(self, task_sdk_client, task_id, key, expected):
+    def test_head(self, task_sdk_client, task_id, key, expected) -> None:
         result = task_sdk_client.xcoms.head("dag", "runid", task_id, key)
         assert result == XComCountResponse(len=expected)
 
@@ -161,13 +161,13 @@ class TestVariableOperations:
         yield
         clear_db_variables()
 
-    def test_get(self, task_sdk_client, session):
+    def test_get(self, task_sdk_client, session) -> None:
         session.add(Variable(key="var", val="value"))
         session.commit()
         result = task_sdk_client.variables.get("var")
         assert result == VariableResponse(key="var", value="value")
 
-    def test_get_not_found(self, task_sdk_client):
+    def test_get_not_found(self, task_sdk_client) -> None:
         result = task_sdk_client.variables.get("missing")
         assert result == ErrorResponse(error=ErrorType.VARIABLE_NOT_FOUND, detail={"key": "missing"})
 
@@ -179,7 +179,7 @@ class TestConnectionOperations:
         yield
         clear_db_connections(add_default_connections_back=False)
 
-    def test_get(self, task_sdk_client, session):
+    def test_get(self, task_sdk_client, session) -> None:
         session.add(Connection(conn_id="conn", conn_type="http", host="localhost", port=8080))
         session.commit()
         result = task_sdk_client.connections.get("conn")
@@ -194,7 +194,7 @@ class TestConnectionOperations:
             extra=None,
         )
 
-    def test_get_not_found(self, task_sdk_client):
+    def test_get_not_found(self, task_sdk_client) -> None:
         result = task_sdk_client.connections.get("missing")
         assert result == ErrorResponse(error=ErrorType.CONNECTION_NOT_FOUND, detail={"conn_id": "missing"})
 
@@ -223,16 +223,16 @@ class TestTaskStateStoreOperations:
         with create_session() as cleanup:
             cleanup.execute(delete(TaskStateStoreModel))
 
-    def test_get(self, task_sdk_client, ti):
+    def test_get(self, task_sdk_client, ti) -> None:
         result = task_sdk_client.task_state_store.get(ti.id, "job_id")
         assert result == TaskStateStoreResponse(value="spark_001")
 
     @pytest.mark.parametrize("key", ["missing", "stored_null"])
-    def test_get_not_found(self, task_sdk_client, ti, key):
+    def test_get_not_found(self, task_sdk_client, ti, key) -> None:
         result = task_sdk_client.task_state_store.get(ti.id, key)
         assert result == ErrorResponse(error=ErrorType.TASK_STORE_NOT_FOUND, detail={"key": key})
 
-    def test_get_missing_task_instance(self, task_sdk_client):
+    def test_get_missing_task_instance(self, task_sdk_client) -> None:
         """A task instance that doesn't exist reads the same as a missing key."""
         result = task_sdk_client.task_state_store.get(uuid4(), "job_id")
         assert result == ErrorResponse(error=ErrorType.TASK_STORE_NOT_FOUND, detail={"key": "job_id"})
@@ -263,17 +263,17 @@ class TestAssetStateStoreOperations:
             cleanup.execute(delete(AssetStateStoreModel))
 
     @pytest.mark.parametrize("by", ["name", "uri"])
-    def test_get(self, task_sdk_client, asset, by):
+    def test_get(self, task_sdk_client, asset, by) -> None:
         result = task_sdk_client.asset_state_store.get("watermark", **{by: getattr(asset, by)})
         assert result == AssetStateStoreResponse(value="2026-04-29")
 
     @pytest.mark.parametrize("key", ["missing", "stored_null"])
-    def test_get_not_found(self, task_sdk_client, asset, key):
+    def test_get_not_found(self, task_sdk_client, asset, key) -> None:
         result = task_sdk_client.asset_state_store.get(key, name=asset.name)
         assert result == ErrorResponse(error=ErrorType.ASSET_STORE_NOT_FOUND, detail={"key": key})
 
     @pytest.mark.parametrize("by", [{"name": "missing"}, {"uri": "s3://bucket/missing"}])
-    def test_get_missing_asset(self, task_sdk_client, by):
+    def test_get_missing_asset(self, task_sdk_client, by) -> None:
         """An asset that doesn't exist reads the same as a missing key."""
         result = task_sdk_client.asset_state_store.get("watermark", **by)
         assert result == ErrorResponse(error=ErrorType.ASSET_STORE_NOT_FOUND, detail={"key": "watermark"})
@@ -281,13 +281,13 @@ class TestAssetStateStoreOperations:
 
 class TestTaskInstanceOperations:
     @pytest.mark.parametrize("state", [TaskInstanceState.RUNNING, TaskInstanceState.RESTARTING])
-    def test_start_running_elsewhere(self, task_sdk_client, create_task_instance, session, state):
+    def test_start_running_elsewhere(self, task_sdk_client, create_task_instance, session, state) -> None:
         ti = create_task_instance(state=state, hostname="other-host", pid=1, session=session)
         session.commit()
         with pytest.raises(TaskAlreadyRunningError):
             task_sdk_client.task_instances.start(ti.id, 2, timezone.utcnow())
 
-    def test_start_finished(self, task_sdk_client, create_task_instance, session):
+    def test_start_finished(self, task_sdk_client, create_task_instance, session) -> None:
         ti = create_task_instance(state=TaskInstanceState.SUCCESS, session=session)
         session.commit()
         with pytest.raises(ServerResponseError):
@@ -301,12 +301,12 @@ class TestDagRunOperations:
             EmptyOperator(task_id="task")
         session.commit()
 
-    def test_trigger_existing_run(self, task_sdk_client):
+    def test_trigger_existing_run(self, task_sdk_client) -> None:
         assert task_sdk_client.dag_runs.trigger("target", "runid") == OKResponse(ok=True)
         result = task_sdk_client.dag_runs.trigger("target", "runid")
         assert result == ErrorResponse(error=ErrorType.DAGRUN_ALREADY_EXISTS)
 
-    def test_trigger_existing_run_with_reset(self, task_sdk_client):
+    def test_trigger_existing_run_with_reset(self, task_sdk_client) -> None:
         task_sdk_client.dag_runs.trigger("target", "runid")
         result = task_sdk_client.dag_runs.trigger("target", "runid", reset_dag_run=True)
         assert result == OKResponse(ok=True)
@@ -315,12 +315,12 @@ class TestDagRunOperations:
 @pytest.mark.usefixtures("asset")
 class TestAssetOperations:
     @pytest.mark.parametrize("by", ["name", "uri"])
-    def test_get(self, task_sdk_client, asset, by):
+    def test_get(self, task_sdk_client, asset, by) -> None:
         result = task_sdk_client.assets.get(**{by: getattr(asset, by)})
         assert result == AssetResponse(name="asset", uri="s3://bucket/asset", group="asset", extra={})
 
     @pytest.mark.parametrize("by", [{"name": "missing"}, {"uri": "s3://bucket/missing"}])
-    def test_get_not_found(self, task_sdk_client, by):
+    def test_get_not_found(self, task_sdk_client, by) -> None:
         result = task_sdk_client.assets.get(**by)
         assert result == ErrorResponse(error=ErrorType.ASSET_NOT_FOUND, detail=by)
 
@@ -360,7 +360,7 @@ def _find_methods_handling_server_errors() -> set[str]:
     }
 
 
-def test_every_client_method_handling_server_errors_has_a_contract_test():
+def test_every_client_method_handling_server_errors_has_a_contract_test() -> None:
     """
     Fail if a client method catches ``ServerResponseError`` but no test in this file calls it.
 

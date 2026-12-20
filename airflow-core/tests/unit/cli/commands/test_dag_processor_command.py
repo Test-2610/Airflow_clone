@@ -70,7 +70,7 @@ class TestDagProcessorCommand:
 
     @conf_vars({("core", "load_examples"): "False"})
     @mock.patch("airflow.cli.commands.dag_processor_command.DagProcessorJobRunner")
-    def test_start_job(self, mock_runner):
+    def test_start_job(self, mock_runner) -> None:
         """Ensure that DagProcessorJobRunner is started"""
         mock_runner.return_value.job_type = "DagProcessorJob"
         mock_runner.return_value.processor.api_client = None
@@ -80,7 +80,7 @@ class TestDagProcessorCommand:
 
     @conf_vars({("core", "load_examples"): "False"})
     @mock.patch("airflow.cli.commands.dag_processor_command.DagProcessorJobRunner")
-    def test_bundle_names_passed(self, mock_runner, configure_testing_dag_bundle):
+    def test_bundle_names_passed(self, mock_runner, configure_testing_dag_bundle) -> None:
         mock_runner.return_value.job_type = "DagProcessorJob"
         mock_runner.return_value.processor.api_client = None
         args = self.parser.parse_args(["dag-processor", "--bundle-name", "testing"])
@@ -102,14 +102,14 @@ class TestDagProcessorCommand:
             pytest.param(["unknown_bundle"], [], id="unknown-bundle"),
         ],
     )
-    def test_get_team_names(self, bundle_names, expected_team_names):
+    def test_get_team_names(self, bundle_names, expected_team_names) -> None:
         assert dag_processor_command._get_team_names(bundle_names) == expected_team_names
 
     @conf_vars({("core", "multi_team"): "False"})
     @mock.patch.object(
         dag_processor_command, "get_configured_bundle_team_names", return_value=dict(BUNDLE_TEAMS)
     )
-    def test_get_team_names_returns_empty_outside_multi_team(self, mock_configured):
+    def test_get_team_names_returns_empty_outside_multi_team(self, mock_configured) -> None:
         assert dag_processor_command._get_team_names(["bundle_a"]) == []
         mock_configured.assert_not_called()
 
@@ -117,7 +117,7 @@ class TestDagProcessorCommand:
     @mock.patch("airflow.cli.commands.dag_processor_command.DagProcessorJobRunner")
     @mock.patch("airflow.utils.cli.validate_dag_bundle_arg")
     @pytest.mark.usefixtures("dag_bundles_with_teams")
-    def test_job_records_the_teams_owning_the_parsed_bundles(self, _, mock_runner):
+    def test_job_records_the_teams_owning_the_parsed_bundles(self, _, mock_runner) -> None:
         mock_runner.return_value.job_type = "DagProcessorJob"
         mock_runner.return_value.processor.api_client = None
         args = self.parser.parse_args(
@@ -150,7 +150,7 @@ class TestDagProcessorCommand:
         assert "_AIRFLOW_PROCESS_CONTEXT" not in os.environ
 
     @mock.patch("airflow.cli.hot_reload.run_with_reloader")
-    def test_dag_processor_with_dev_flag(self, mock_reloader):
+    def test_dag_processor_with_dev_flag(self, mock_reloader) -> None:
         """Ensure that dag-processor with --dev flag uses hot-reload"""
         args = self.parser.parse_args(["dag-processor", "--dev"])
         dag_processor_command.dag_processor(args)
@@ -165,7 +165,7 @@ class TestDagProcessorCommand:
     )
     @mock.patch("airflow.cli.commands.dag_processor_command.run_command_with_daemon_option")
     @mock.patch("airflow.cli.commands.dag_processor_command.DagProcessorJobRunner")
-    def test_memray_traces_the_job_and_not_the_parent_process(self, mock_runner, mock_daemon_option):
+    def test_memray_traces_the_job_and_not_the_parent_process(self, mock_runner, mock_daemon_option) -> None:
         """The callback runs on the far side of the daemon fork, so the tracer has to start there."""
         mock_runner.return_value.job_type = "DagProcessorJob"
         mock_runner.return_value.processor.api_client = None
@@ -302,7 +302,7 @@ def test_api_mode_without_credentials_fails_before_database_startup(run_job, act
 @mock.patch("airflow.dag_processing.api_client.DagProcessorAPIClient", autospec=True)
 @mock.patch("airflow.cli.commands.dag_processor_command.run_job", autospec=True)
 @mock.patch("airflow.cli.commands.dag_processor_command.DagProcessorJobRunner", autospec=True)
-def test_token_file_alone_does_not_select_api_mode(runner_class, run_job, client):
+def test_token_file_alone_does_not_select_api_mode(runner_class, run_job, client) -> None:
     runner = runner_class.return_value
     runner.job = mock.create_autospec(Job, instance=True)
     runner.processor = mock.create_autospec(DagFileProcessorManager, instance=True)
@@ -431,7 +431,7 @@ def test_health_probes_run_only_in_api_mode(check_health, start, flag, readiness
 
 @mock.patch("airflow.cli.commands.dag_processor_command.run_job", autospec=True)
 @mock.patch("airflow.cli.commands.dag_processor_command.DagProcessorJobRunner", autospec=True)
-def test_unloadable_bundle_exits_with_a_message_instead_of_a_traceback(mock_runner, run_job):
+def test_unloadable_bundle_exits_with_a_message_instead_of_a_traceback(mock_runner, run_job) -> None:
     runner = mock_runner.return_value
     runner.job = mock.sentinel.job
     runner.processor = mock.create_autospec(DagFileProcessorManager, instance=True)

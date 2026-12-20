@@ -22,7 +22,7 @@ from pathlib import Path
 from airflow.api_fastapi.execution_api.versions import v2026_10_30
 
 
-def test_module_loads_without_docstrings():
+def test_module_loads_without_docstrings() -> None:
     """The module must load under ``python -OO`` / ``PYTHONOPTIMIZE=2``, where ``__doc__`` is None."""
     source = Path(v2026_10_30.__file__).read_text()
     namespace = vars(types.ModuleType(v2026_10_30.__name__))

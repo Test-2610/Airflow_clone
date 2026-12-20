@@ -40,7 +40,7 @@ class TestCliConfigList:
 
     @mock.patch("airflow.cli.commands.config_command.StringIO")
     @mock.patch("airflow.cli.commands.config_command.conf")
-    def test_cli_show_config_should_write_data(self, mock_conf, mock_stringio):
+    def test_cli_show_config_should_write_data(self, mock_conf, mock_stringio) -> None:
         config_command.show_config(self.parser.parse_args(["config", "list", "--color", "off"]))
         mock_conf.write.assert_called_once_with(
             mock_stringio.return_value.__enter__.return_value,
@@ -58,7 +58,7 @@ class TestCliConfigList:
 
     @mock.patch("airflow.cli.commands.config_command.StringIO")
     @mock.patch("airflow.cli.commands.config_command.conf")
-    def test_cli_show_config_should_write_data_specific_section(self, mock_conf, mock_stringio):
+    def test_cli_show_config_should_write_data_specific_section(self, mock_conf, mock_stringio) -> None:
         config_command.show_config(
             self.parser.parse_args(["config", "list", "--section", "core", "--color", "off"])
         )
@@ -77,7 +77,7 @@ class TestCliConfigList:
         )
 
     @conf_vars({("core", "testkey"): "test_value"})
-    def test_cli_show_config_should_display_key(self, stdout_capture):
+    def test_cli_show_config_should_display_key(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--show-values"])
@@ -86,7 +86,7 @@ class TestCliConfigList:
         assert "[core]" in output
         assert "testkey = test_value" in temp_stdout.getvalue()
 
-    def test_cli_show_config_should_not_show_sensitive_values(self, stdout_capture):
+    def test_cli_show_config_should_not_show_sensitive_values(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(
@@ -97,21 +97,21 @@ class TestCliConfigList:
         assert "sql_alchemy_conn = < hidden >" in output
         assert "fernet_key = < hidden >" in output
 
-    def test_cli_show_config_should_not_show_values(self, stdout_capture):
+    def test_cli_show_config_should_not_show_values(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(self.parser.parse_args(["config", "list", "--color", "off"]))
         output = temp_stdout.getvalue()
         lines = output.splitlines()
         assert all(not line.startswith("testkey =") for line in lines if line)
 
-    def test_cli_show_config_should_only_show_comments_when_no_defaults(self, stdout_capture):
+    def test_cli_show_config_should_only_show_comments_when_no_defaults(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(self.parser.parse_args(["config", "list", "--color", "off"]))
         output = temp_stdout.getvalue()
         lines = output.splitlines()
         assert all(not line.startswith("#") or line.endswith("= ") for line in lines if line)
 
-    def test_cli_show_config_shows_descriptions(self, stdout_capture):
+    def test_cli_show_config_shows_descriptions(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--include-descriptions"])
@@ -124,7 +124,7 @@ class TestCliConfigList:
         assert all(not line.startswith("# Example:") for line in lines if line)
         assert all(not line.startswith("# Variable:") for line in lines if line)
 
-    def test_cli_show_config_shows_examples(self, stdout_capture):
+    def test_cli_show_config_shows_examples(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--include-examples"])
@@ -136,7 +136,7 @@ class TestCliConfigList:
         assert any(line.startswith("# Example:") for line in lines if line)
         assert all(not line.startswith("# Variable:") for line in lines if line)
 
-    def test_cli_show_config_shows_variables(self, stdout_capture):
+    def test_cli_show_config_shows_variables(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--include-env-vars"])
@@ -148,7 +148,7 @@ class TestCliConfigList:
         assert all(not line.startswith("# Example:") for line in lines if line)
         assert any(line.startswith("# Variable:") for line in lines if line)
 
-    def test_cli_show_config_shows_sources(self, stdout_capture):
+    def test_cli_show_config_shows_sources(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--include-sources"])
@@ -160,7 +160,7 @@ class TestCliConfigList:
         assert all(not line.startswith("# Example:") for line in lines if line)
         assert all(not line.startswith("# Variable:") for line in lines if line)
 
-    def test_cli_show_config_defaults(self, stdout_capture):
+    def test_cli_show_config_defaults(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--defaults", "--show-values"])
@@ -177,7 +177,7 @@ class TestCliConfigList:
         )
 
     @conf_vars({("core", "hostname_callable"): "testfn"})
-    def test_cli_show_config_defaults_not_show_conf_changes(self, stdout_capture):
+    def test_cli_show_config_defaults_not_show_conf_changes(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--defaults", "--show-values"])
@@ -189,7 +189,7 @@ class TestCliConfigList:
         )
 
     @mock.patch("os.environ", {"AIRFLOW__CORE__HOSTNAME_CALLABLE": "test_env"})
-    def test_cli_show_config_defaults_do_not_show_env_changes(self, stdout_capture):
+    def test_cli_show_config_defaults_do_not_show_env_changes(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--defaults", "--show-values"])
@@ -201,7 +201,7 @@ class TestCliConfigList:
         )
 
     @conf_vars({("core", "hostname_callable"): "testfn"})
-    def test_cli_show_changed_defaults_when_overridden_in_conf(self, stdout_capture):
+    def test_cli_show_changed_defaults_when_overridden_in_conf(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--show-values"])
@@ -211,7 +211,7 @@ class TestCliConfigList:
         assert any(line.startswith("hostname_callable = testfn") for line in lines if line)
 
     @mock.patch("os.environ", {"AIRFLOW__CORE__HOSTNAME_CALLABLE": "test_env"})
-    def test_cli_show_changed_defaults_when_overridden_in_env(self, stdout_capture):
+    def test_cli_show_changed_defaults_when_overridden_in_env(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--show-values"])
@@ -220,7 +220,7 @@ class TestCliConfigList:
         lines = output.splitlines()
         assert any(line.startswith("hostname_callable = test_env") for line in lines if line)
 
-    def test_cli_has_providers(self, stdout_capture):
+    def test_cli_has_providers(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--show-values"])
@@ -229,7 +229,7 @@ class TestCliConfigList:
         lines = output.splitlines()
         assert any(line.startswith("celery_config_options") for line in lines if line)
 
-    def test_cli_comment_out_everything(self, stdout_capture):
+    def test_cli_comment_out_everything(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.show_config(
                 self.parser.parse_args(["config", "list", "--color", "off", "--comment-out-everything"])
@@ -246,7 +246,7 @@ class TestCliConfigGetValue:
         cls.parser = cli_parser.get_parser()
 
     @conf_vars({("core", "test_key"): "test_value"})
-    def test_should_display_value(self, stdout_capture):
+    def test_should_display_value(self, stdout_capture) -> None:
         with stdout_capture as temp_stdout:
             config_command.get_value(self.parser.parse_args(["config", "get-value", "core", "test_key"]))
 
@@ -263,7 +263,7 @@ class TestCliConfigGetValue:
 
         config_command.get_value(self.parser.parse_args(["config", "get-value", "some_section", "value"]))
 
-    def test_should_raise_exception_when_option_is_missing(self, caplog):
+    def test_should_raise_exception_when_option_is_missing(self, caplog) -> None:
         config_command.get_value(
             self.parser.parse_args(["config", "get-value", "missing-section", "dags_folder"])
         )
@@ -274,7 +274,7 @@ class TestConfigLint:
     @pytest.mark.parametrize(
         "removed_config", [config for config in config_command.CONFIGS_CHANGES if config.was_removed]
     )
-    def test_lint_detects_removed_configs(self, removed_config, stdout_capture):
+    def test_lint_detects_removed_configs(self, removed_config, stdout_capture) -> None:
         with mock.patch("airflow.configuration.conf.has_option", return_value=True):
             with stdout_capture as temp_stdout:
                 config_command.lint_config(cli_parser.get_parser().parse_args(["config", "lint"]))
@@ -292,7 +292,7 @@ class TestConfigLint:
         "default_changed_config",
         [config for config in config_command.CONFIGS_CHANGES if config.default_change],
     )
-    def test_lint_detects_default_changed_configs(self, default_changed_config, stdout_capture):
+    def test_lint_detects_default_changed_configs(self, default_changed_config, stdout_capture) -> None:
         with mock.patch("airflow.configuration.conf.has_option", return_value=True):
             with stdout_capture as temp_stdout:
                 config_command.lint_config(cli_parser.get_parser().parse_args(["config", "lint"]))
@@ -325,7 +325,7 @@ class TestConfigLint:
             ),
         ],
     )
-    def test_lint_with_specific_removed_configs(self, section, option, suggestion, stdout_capture):
+    def test_lint_with_specific_removed_configs(self, section, option, suggestion, stdout_capture) -> None:
         with mock.patch("airflow.configuration.conf.has_option", return_value=True):
             with stdout_capture as temp_stdout:
                 config_command.lint_config(cli_parser.get_parser().parse_args(["config", "lint"]))
@@ -339,7 +339,7 @@ class TestConfigLint:
 
         assert suggestion in normalized_output
 
-    def test_lint_specific_section_option(self, stdout_capture):
+    def test_lint_specific_section_option(self, stdout_capture) -> None:
         with mock.patch("airflow.configuration.conf.has_option", return_value=True):
             with stdout_capture as temp_stdout:
                 config_command.lint_config(
@@ -357,7 +357,7 @@ class TestConfigLint:
             in normalized_output
         )
 
-    def test_lint_with_invalid_section_option(self, stdout_capture):
+    def test_lint_with_invalid_section_option(self, stdout_capture) -> None:
         with mock.patch("airflow.configuration.conf.has_option", return_value=False):
             with stdout_capture as temp_stdout:
                 config_command.lint_config(
@@ -372,7 +372,7 @@ class TestConfigLint:
 
         assert "No issues found in your airflow.cfg." in normalized_output
 
-    def test_lint_detects_multiple_issues(self, stdout_capture):
+    def test_lint_detects_multiple_issues(self, stdout_capture) -> None:
         with mock.patch(
             "airflow.configuration.conf.has_option",
             side_effect=lambda section, option, lookup_from_deprecated: (
@@ -417,7 +417,7 @@ class TestConfigLint:
             ],
         ],
     )
-    def test_lint_detects_multiple_removed_configs(self, removed_configs, stdout_capture):
+    def test_lint_detects_multiple_removed_configs(self, removed_configs, stdout_capture) -> None:
         with mock.patch("airflow.configuration.conf.has_option", return_value=True):
             with stdout_capture as temp_stdout:
                 config_command.lint_config(cli_parser.get_parser().parse_args(["config", "lint"]))
@@ -450,7 +450,7 @@ class TestConfigLint:
             ],
         ],
     )
-    def test_lint_detects_renamed_configs(self, renamed_configs, stdout_capture):
+    def test_lint_detects_renamed_configs(self, renamed_configs, stdout_capture) -> None:
         with mock.patch("airflow.configuration.conf.has_option", return_value=True):
             with stdout_capture as temp_stdout:
                 config_command.lint_config(cli_parser.get_parser().parse_args(["config", "lint"]))
@@ -506,7 +506,7 @@ class TestConfigLint:
         assert expected_message in normalized_output
         assert config_change.suggestion in normalized_output
 
-    def test_lint_detects_invalid_config(self, stdout_capture):
+    def test_lint_detects_invalid_config(self, stdout_capture) -> None:
         with mock.patch.dict(os.environ, {"AIRFLOW__CORE__PARALLELISM": "0"}):
             with stdout_capture as temp_stdout:
                 config_command.lint_config(cli_parser.get_parser().parse_args(["config", "lint"]))
@@ -520,7 +520,7 @@ class TestConfigLint:
             in normalized_output
         )
 
-    def test_lint_detects_invalid_config_negative(self, stdout_capture):
+    def test_lint_detects_invalid_config_negative(self, stdout_capture) -> None:
         with mock.patch.dict(os.environ, {"AIRFLOW__CORE__PARALLELISM": "42"}):
             with stdout_capture as temp_stdout:
                 config_command.lint_config(cli_parser.get_parser().parse_args(["config", "lint"]))
@@ -598,7 +598,7 @@ class TestConfigLint:
             ),
         ],
     )
-    def test_lint_detects_shipped_conditional_removals(self, section, option, value, stdout_capture):
+    def test_lint_detects_shipped_conditional_removals(self, section, option, value, stdout_capture) -> None:
         env_var = f"AIRFLOW__{section.upper()}__{option.upper()}"
         with mock.patch.dict(os.environ, {env_var: value}), stdout_capture as temp_stdout:
             config_command.lint_config(
@@ -612,7 +612,7 @@ class TestConfigLint:
 
 class TestCliConfigUpdate:
     @conf_vars({("core", "executor"): "SequentialExecutor"})
-    def test_update_config_all_options_dry_run(self, tmp_path, monkeypatch, capsys):
+    def test_update_config_all_options_dry_run(self, tmp_path, monkeypatch, capsys) -> None:
         cfg_file = tmp_path / "airflow.cfg"
         initial_config = "[core]\nexecutor = SequentialExecutor\n"
         cfg_file.write_text(initial_config)
@@ -644,7 +644,7 @@ class TestCliConfigUpdate:
         assert initial_config in current_cfg, "Dry-run should not modify the config file."
 
     @conf_vars({("core", "executor"): "SequentialExecutor"})
-    def test_update_config_dry_run_does_not_touch_filesystem(self, tmp_path, monkeypatch, capsys):
+    def test_update_config_dry_run_does_not_touch_filesystem(self, tmp_path, monkeypatch, capsys) -> None:
         cfg_file = tmp_path / "airflow.cfg"
         cfg_file.write_text("[core]\nexecutor = SequentialExecutor\n")
 
@@ -667,7 +667,7 @@ class TestCliConfigUpdate:
         assert not (tmp_path / "airflow.cfg.bak").exists()
 
     @conf_vars({("core", "executor"): "SequentialExecutor"})
-    def test_update_config_all_options_fix(self, tmp_path, monkeypatch, capsys):
+    def test_update_config_all_options_fix(self, tmp_path, monkeypatch, capsys) -> None:
         cfg_file = tmp_path / "airflow.cfg"
         initial_config = "[core]\nexecutor = SequentialExecutor\n"
         cfg_file.write_text(initial_config)
@@ -751,7 +751,7 @@ class TestCliConfigUpdate:
             ("smtp", "smtp_password"): "LegacySmtpSecret",
         }
     )
-    def test_update_config_dry_run_masks_sensitive_values(self, tmp_path, monkeypatch, capsys):
+    def test_update_config_dry_run_masks_sensitive_values(self, tmp_path, monkeypatch, capsys) -> None:
         cfg_file = tmp_path / "airflow.cfg"
         cfg_file.write_text("[core]\nexecutor = SequentialExecutor\n")
         monkeypatch.setattr(config_command, "AIRFLOW_CONFIG", str(cfg_file))
@@ -771,7 +771,7 @@ class TestCliConfigUpdate:
         assert "Use `--show-sensitive` to" in output
 
     @conf_vars({("database", "sql_alchemy_conn"): "postgresql://airflow:S3cr3tPassword@db:5432/airflow"})
-    def test_update_config_dry_run_show_sensitive_reveals_values(self, tmp_path, monkeypatch, capsys):
+    def test_update_config_dry_run_show_sensitive_reveals_values(self, tmp_path, monkeypatch, capsys) -> None:
         cfg_file = tmp_path / "airflow.cfg"
         cfg_file.write_text("[core]\nexecutor = SequentialExecutor\n")
         monkeypatch.setattr(config_command, "AIRFLOW_CONFIG", str(cfg_file))
@@ -786,7 +786,7 @@ class TestCliConfigUpdate:
         assert "Use `--show-sensitive` to" not in output
 
     @conf_vars({("database", "sql_alchemy_conn"): "postgresql://airflow:S3cr3tPassword@db:5432/airflow"})
-    def test_update_config_fix_always_writes_real_values(self, tmp_path, monkeypatch, capsys):
+    def test_update_config_fix_always_writes_real_values(self, tmp_path, monkeypatch, capsys) -> None:
         cfg_file = tmp_path / "airflow.cfg"
         cfg_file.write_text("[core]\nexecutor = SequentialExecutor\n")
         monkeypatch.setattr(config_command, "AIRFLOW_CONFIG", str(cfg_file))

@@ -74,7 +74,7 @@ WORKLOAD_FAMILIES: dict[WorkloadType, tuple[type, type, type, type]] = {
 @pytest.mark.db_test
 @pytest.mark.parametrize("caller", ["workload", "reader", "context"])
 @pytest.mark.parametrize("detached", [False, True])
-def test_log_context_callers_preserve_ambient_transaction(dag_maker, session, caller, detached):
+def test_log_context_callers_preserve_ambient_transaction(dag_maker, session, caller, detached) -> None:
     with dag_maker(session=session):
         EmptyOperator(task_id="task")
     ti = dag_maker.create_dagrun().task_instances[0]
@@ -102,7 +102,7 @@ def test_log_context_callers_preserve_ambient_transaction(dag_maker, session, ca
 
 
 @pytest.mark.db_test
-def test_execute_task_make_preserves_owner_for_lazy_bundle_loading(dag_maker, session):
+def test_execute_task_make_preserves_owner_for_lazy_bundle_loading(dag_maker, session) -> None:
     with dag_maker(session=session):
         EmptyOperator(task_id="task")
     ti = dag_maker.create_dagrun().task_instances[0]
@@ -150,7 +150,7 @@ def _union_members(alias) -> set[type]:
     return set(get_args(union))
 
 
-def test_workload_families_track_every_workload_type():
+def test_workload_families_track_every_workload_type() -> None:
     assert set(WORKLOAD_FAMILIES) == set(WorkloadType)
     assert set(WORKLOAD_TYPE_PRIORITY) == set(WorkloadType)
 
@@ -167,13 +167,13 @@ def test_workload_families_track_every_workload_type():
     assert _union_members(SchedulerWorkload) == models
 
 
-def test_task_instance_alias_keeps_backwards_compat():
+def test_task_instance_alias_keeps_backwards_compat() -> None:
     assert TaskInstance is TaskInstanceDTO
     assert workloads.TaskInstance is TaskInstanceDTO
     assert workloads.TaskInstanceDTO is TaskInstanceDTO
 
 
-def test_task_instance_uuid_distinguishes_task_from_other_workloads():
+def test_task_instance_uuid_distinguishes_task_from_other_workloads() -> None:
     task_id = uuid4()
     key = TaskInstanceUuid(task_id)
 
@@ -186,7 +186,7 @@ def test_task_instance_uuid_distinguishes_task_from_other_workloads():
         state_class_for_key(task_id)
 
 
-def test_token_excluded_from_workload_repr():
+def test_token_excluded_from_workload_repr() -> None:
     """Ensure JWT tokens do not leak into log output via repr()."""
     fake_token = "eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9.secret_payload.signature"
     ti = TaskInstanceDTO(
@@ -217,7 +217,7 @@ def test_token_excluded_from_workload_repr():
     assert workload.token == fake_token
 
 
-def test_generate_token_produces_workload_scope(monkeypatch):
+def test_generate_token_produces_workload_scope(monkeypatch) -> None:
     """generate_token should create a JWT with scope 'workload' and [scheduler] task_queued_timeout expiry."""
     monkeypatch.setattr(workloads_base.conf, "getfloat", lambda section, key: 86400.0)
 
@@ -230,19 +230,19 @@ def test_generate_token_produces_workload_scope(monkeypatch):
     assert claims["exp"] - claims["iat"] == 86400
 
 
-def test_generate_token_without_generator():
+def test_generate_token_without_generator() -> None:
     """generate_token should return empty string when no generator is provided."""
     assert BaseWorkloadSchema.generate_token("ti-123", None) == ""
 
 
-def test_token_scope_is_a_class_level_invariant():
+def test_token_scope_is_a_class_level_invariant() -> None:
     """Token scope is fixed per workload type, not caller-suppliable."""
     assert BaseWorkloadSchema.token_scope == "workload"
     assert ExecuteTask.token_scope == "workload"
     assert ExecuteCallback.token_scope == "callback"
 
 
-def test_generate_token_uses_subclass_token_scope(monkeypatch):
+def test_generate_token_uses_subclass_token_scope(monkeypatch) -> None:
     """ExecuteCallback.generate_token should stamp its own 'callback' scope."""
     monkeypatch.setattr(workloads_base.conf, "getfloat", lambda section, key: 86400.0)
 
@@ -254,7 +254,7 @@ def test_generate_token_uses_subclass_token_scope(monkeypatch):
     assert claims["scope"] == "callback"
 
 
-def test_callback_key_is_frozen_and_hashable():
+def test_callback_key_is_frozen_and_hashable() -> None:
     """CallbackKey must be usable as a dict key (hashable) and immutable (frozen)."""
     cid = "some-uuid-value"
 
@@ -268,7 +268,7 @@ def test_callback_key_is_frozen_and_hashable():
         key.id = "mutated"
 
 
-def test_callback_key_str_returns_id():
+def test_callback_key_str_returns_id() -> None:
     """str(CallbackKey) should return the raw id string."""
     cid = "some-uuid-value"
 
@@ -276,21 +276,21 @@ def test_callback_key_str_returns_id():
     assert str(key) == cid
 
 
-def test_callback_key_is_not_a_string():
+def test_callback_key_is_not_a_string() -> None:
     """CallbackKey must NOT pass isinstance(x, str)."""
 
     key = CallbackKey(id="some-uuid-value")
     assert not isinstance(key, str)
 
 
-def test_state_class_for_key_raises_on_unknown_type():
+def test_state_class_for_key_raises_on_unknown_type() -> None:
     """state_class_for_key should raise TypeError for unrecognized key types."""
 
     with pytest.raises(TypeError, match="Unknown workload key type"):
         state_class_for_key("bare-string-is-not-a-key")
 
 
-def test_callback_dto_key_returns_callback_key_instance():
+def test_callback_dto_key_returns_callback_key_instance() -> None:
     """CallbackDTO.key should return a CallbackKey, not a bare string."""
     cid = "some-uuid-value"
 
@@ -305,7 +305,7 @@ def test_callback_dto_key_returns_callback_key_instance():
     "coordinates",
     [{}, {"region_id": uuid4(), "region_index": 7}],
 )
-def test_workload_ti_round_trips_through_sdk_generated_model(coordinates):
+def test_workload_ti_round_trips_through_sdk_generated_model(coordinates) -> None:
     """
     The executor-side DTO and the SDK's generated TaskInstance share the
     execution API schema; the serialized workload must carry the routing
@@ -348,7 +348,7 @@ def test_workload_ti_round_trips_through_sdk_generated_model(coordinates):
 
 @pytest.mark.db_test
 @pytest.mark.parametrize("map_index", [-1, 3])
-def test_execute_task_carries_persisted_legacy_coordinates(dag_maker, session, map_index):
+def test_execute_task_carries_persisted_legacy_coordinates(dag_maker, session, map_index) -> None:
     with dag_maker():
         EmptyOperator(task_id="task")
     ti = dag_maker.create_dagrun().task_instances[0]
@@ -369,7 +369,7 @@ def test_execute_task_carries_persisted_legacy_coordinates(dag_maker, session, m
 
 
 @pytest.mark.db_test
-def test_execute_task_projects_unmapped_loop_index_without_changing_storage(dag_maker, session):
+def test_execute_task_projects_unmapped_loop_index_without_changing_storage(dag_maker, session) -> None:
     @task_group
     def body():
         EmptyOperator(task_id="task")
@@ -465,7 +465,7 @@ class TestExecuteTaskMakeVersionData:
 
         return ti
 
-    def test_pinned_run_populates_version_data(self):
+    def test_pinned_run_populates_version_data(self) -> None:
         """When the run is pinned, version_data from the run's created_dag_version flows to BundleInfo."""
         version_data = {"schema_version": 1, "files": {"dags/my_dag.py": "ver123"}}
         ti = self._make_mock_ti(bundle_version="abc123", version_data=version_data)
@@ -475,7 +475,7 @@ class TestExecuteTaskMakeVersionData:
         assert workload.bundle_info.version == "abc123"
         assert workload.bundle_info.version_data == version_data
 
-    def test_unpinned_run_suppresses_present_version_data(self):
+    def test_unpinned_run_suppresses_present_version_data(self) -> None:
         """An unpinned run must not expose version_data even when created_dag_version carries it."""
         version_data = {"schema_version": 1, "files": {"dags/my_dag.py": "ver123"}}
         ti = self._make_mock_ti(bundle_version=None, version_data=version_data)
@@ -485,7 +485,7 @@ class TestExecuteTaskMakeVersionData:
         assert workload.bundle_info.version is None
         assert workload.bundle_info.version_data is None
 
-    def test_missing_created_dag_version_yields_none(self):
+    def test_missing_created_dag_version_yields_none(self) -> None:
         """A pinned run whose DagRun has no created_dag_version yields no version_data."""
         ti = self._make_mock_ti(bundle_version="abc123", version_data=None, has_created_dag_version=False)
 
@@ -494,7 +494,7 @@ class TestExecuteTaskMakeVersionData:
         assert workload.bundle_info.version == "abc123"
         assert workload.bundle_info.version_data is None
 
-    def test_mid_run_dag_version_bump_uses_run_pinned_manifest(self):
+    def test_mid_run_dag_version_bump_uses_run_pinned_manifest(self) -> None:
         """Regression: a mid-run DAG re-parse can bump ti.dag_version to a newer version while the
         run stays pinned. make() must ship the run's pinned manifest (created_dag_version), not the
         TI's bumped one -- otherwise a versioned bundle would fetch the wrong (latest) code.
@@ -541,7 +541,7 @@ class TestExecuteCallbackMakeVersionData:
 
         return callback, dag_run
 
-    def test_pinned_run_populates_version_data(self):
+    def test_pinned_run_populates_version_data(self) -> None:
         """When the run is pinned, version_data from created_dag_version flows to BundleInfo."""
         version_data = {"schema_version": 1, "files": {"dags/my_dag.py": "ver123"}}
         callback, dag_run = self._make_mocks(bundle_version="abc123", version_data=version_data)
@@ -551,7 +551,7 @@ class TestExecuteCallbackMakeVersionData:
         assert workload.bundle_info.version == "abc123"
         assert workload.bundle_info.version_data == version_data
 
-    def test_unpinned_run_suppresses_present_version_data(self):
+    def test_unpinned_run_suppresses_present_version_data(self) -> None:
         """An unpinned run must not expose version_data even when created_dag_version carries it."""
         version_data = {"schema_version": 1, "files": {"dags/my_dag.py": "ver123"}}
         callback, dag_run = self._make_mocks(bundle_version=None, version_data=version_data)
@@ -561,7 +561,7 @@ class TestExecuteCallbackMakeVersionData:
         assert workload.bundle_info.version is None
         assert workload.bundle_info.version_data is None
 
-    def test_missing_created_dag_version_yields_none(self):
+    def test_missing_created_dag_version_yields_none(self) -> None:
         """A pinned run without a created_dag_version yields no version_data."""
         callback, dag_run = self._make_mocks(
             bundle_version="abc123", version_data=None, has_created_dag_version=False

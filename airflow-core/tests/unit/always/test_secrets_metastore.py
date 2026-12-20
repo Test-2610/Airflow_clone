@@ -46,7 +46,7 @@ class TestMetastoreBackendSessionSafety:
         clear_db_variables()
 
     @pytest.mark.parametrize("conn_exists", [True, False], ids=["found", "not_found"])
-    def test_get_connection_preserves_pending_session_objects(self, conn_exists):
+    def test_get_connection_preserves_pending_session_objects(self, conn_exists) -> None:
         """get_connection must not remove unrelated pending objects from session.new."""
         if conn_exists:
             with create_session() as session:
@@ -72,7 +72,7 @@ class TestMetastoreBackendSessionSafety:
             assert pending in session.new
 
     @pytest.mark.parametrize("var_exists", [True, False], ids=["found", "not_found"])
-    def test_get_variable_preserves_pending_session_objects(self, var_exists):
+    def test_get_variable_preserves_pending_session_objects(self, var_exists) -> None:
         """get_variable must not remove unrelated pending objects from session.new."""
         if var_exists:
             Variable.set(key="test_key", value="test_value")
@@ -93,7 +93,7 @@ class TestMetastoreBackendSessionSafety:
             # detach the queried Variable, not wipe unrelated pending objects.
             assert pending in session.new
 
-    def test_get_connection_returns_detached_object(self):
+    def test_get_connection_returns_detached_object(self) -> None:
         """Returned connection must be detached so callers can use it freely."""
         from sqlalchemy import inspect as sa_inspect
 
@@ -113,7 +113,7 @@ class TestMetastoreBackendSessionSafety:
 
     @pytest.mark.parametrize("exists", [True, False], ids=["found", "not_found"])
     @pytest.mark.parametrize("lookup", ["get_connection", "get_variable"])
-    def test_lookup_without_session_does_not_commit_or_close_caller_session(self, lookup, exists):
+    def test_lookup_without_session_does_not_commit_or_close_caller_session(self, lookup, exists) -> None:
         """A lookup without a session must not commit or close the caller's scoped session."""
         with create_session() as session:
             session.add(Connection(conn_id="loaded_conn", conn_type="http"))

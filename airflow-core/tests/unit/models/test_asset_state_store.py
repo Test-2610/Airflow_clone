@@ -50,7 +50,7 @@ def asset(session: Session) -> AssetModel:
 
 
 class TestAssetStateStoreModel:
-    def test_insert_and_read(self, session: Session, asset: AssetModel):
+    def test_insert_and_read(self, session: Session, asset: AssetModel) -> None:
         """A row written for an asset key is readable back with the correct value."""
         row = AssetStateStoreModel(
             asset_id=asset.id,
@@ -69,7 +69,7 @@ class TestAssetStateStoreModel:
         assert result is not None
         assert result.value == "2026-04-24T00:00:00Z"
 
-    def test_duplicate_pk_raises(self, session: Session, asset: AssetModel):
+    def test_duplicate_pk_raises(self, session: Session, asset: AssetModel) -> None:
         """Inserting a second row with the same (asset_id, key) raises IntegrityError."""
         session.add(AssetStateStoreModel(asset_id=asset.id, key="watermark", value="first"))
         session.flush()
@@ -78,7 +78,7 @@ class TestAssetStateStoreModel:
         with pytest.raises(IntegrityError):
             session.flush()
 
-    def test_multiple_keys_per_asset(self, session: Session, asset: AssetModel):
+    def test_multiple_keys_per_asset(self, session: Session, asset: AssetModel) -> None:
         """An asset can hold multiple independent keys in the same namespace."""
         for key in ("watermark", "last_file_count", "last_error"):
             session.add(AssetStateStoreModel(asset_id=asset.id, key=key, value=f"val_{key}"))
@@ -89,7 +89,7 @@ class TestAssetStateStoreModel:
         ).all()
         assert len(results) == 3
 
-    def test_cascade_delete_on_asset(self, session: Session, asset: AssetModel):
+    def test_cascade_delete_on_asset(self, session: Session, asset: AssetModel) -> None:
         """Deleting an asset cascades to its asset_state_store rows — no orphans remain."""
         session.add(
             AssetStateStoreModel(
@@ -108,7 +108,7 @@ class TestAssetStateStoreModel:
         ).all()
         assert remaining == []
 
-    def test_different_assets_are_isolated(self, session: Session, asset: AssetModel):
+    def test_different_assets_are_isolated(self, session: Session, asset: AssetModel) -> None:
         """State written for one asset is not visible when querying a different asset."""
         asset2 = AssetModel(uri="s3://bucket/other", name="other_asset", group="test")
         session.add(asset2)
@@ -131,7 +131,7 @@ class TestAssetStateStoreModel:
         )
         assert result is None
 
-    def test_state_survives_across_runs(self, session: Session, asset: AssetModel):
+    def test_state_survives_across_runs(self, session: Session, asset: AssetModel) -> None:
         """Asset state is not scoped to a DAG run — updating a value persists it for future reads."""
         row = AssetStateStoreModel(
             asset_id=asset.id,

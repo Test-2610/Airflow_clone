@@ -89,7 +89,7 @@ class TestTaskEndpoint:
 
 
 class TestGetTask(TestTaskEndpoint):
-    def test_should_respond_200(self, test_client):
+    def test_should_respond_200(self, test_client) -> None:
         expected = {
             "class_ref": {
                 "class_name": "EmptyOperator",
@@ -128,7 +128,7 @@ class TestGetTask(TestTaskEndpoint):
         assert response.status_code == 200
         assert response.json() == expected
 
-    def test_mapped_task(self, test_client):
+    def test_mapped_task(self, test_client) -> None:
         expected = {
             "class_ref": {
                 "class_name": "EmptyOperator",
@@ -167,7 +167,7 @@ class TestGetTask(TestTaskEndpoint):
         assert response.status_code == 200
         assert response.json() == expected
 
-    def test_unscheduled_task(self, test_client):
+    def test_unscheduled_task(self, test_client) -> None:
         expected = {
             "class_ref": {
                 "class_name": "EmptyOperator",
@@ -221,7 +221,7 @@ class TestGetTask(TestTaskEndpoint):
             expected["task_display_name"] = task_id
             assert response.json() == expected
 
-    def test_should_respond_200_serialized(self, test_client, testing_dag_bundle):
+    def test_should_respond_200_serialized(self, test_client, testing_dag_bundle) -> None:
         # Get the dag out of the dagbag before we patch it to an empty one
 
         with DAG(self.dag_id, schedule=None, start_date=self.task1_start_date, doc_md="details") as dag:
@@ -279,7 +279,7 @@ class TestGetTask(TestTaskEndpoint):
         assert response.status_code == 200
         assert response.json() == expected
 
-    def test_version_number_describes_the_task_as_it_was(self, test_client, dag_maker, session):
+    def test_version_number_describes_the_task_as_it_was(self, test_client, dag_maker, session) -> None:
         """A later edit must not change how an earlier version's task is reported."""
         dag_id = "test_versioned_task_dag"
 
@@ -305,7 +305,7 @@ class TestGetTask(TestTaskEndpoint):
         assert pinned.json()["retries"] == 4
 
     @pytest.mark.parametrize("version_number", [0, 99], ids=["zero", "never-written"])
-    def test_unknown_version_number_is_not_found(self, test_client, version_number):
+    def test_unknown_version_number_is_not_found(self, test_client, version_number) -> None:
         """Without this, an unresolvable version would reach ``get_task`` and raise a 500."""
         response = test_client.get(
             f"{self.api_prefix}/{self.dag_id}/tasks/{self.task_id}",
@@ -313,31 +313,31 @@ class TestGetTask(TestTaskEndpoint):
         )
         assert response.status_code == 404
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         task_id = "xxxx_not_existing"
         response = test_client.get(
             f"{self.api_prefix}/{self.dag_id}/tasks/{task_id}",
         )
         assert response.status_code == 404
 
-    def test_should_respond_404_when_dag_not_found(self, test_client):
+    def test_should_respond_404_when_dag_not_found(self, test_client) -> None:
         dag_id = "xxxx_not_existing"
         response = test_client.get(
             f"{self.api_prefix}/{dag_id}/tasks/{self.task_id}",
         )
         assert response.status_code == 404
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"{self.api_prefix}/{self.dag_id}/tasks/{self.task_id}")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"{self.api_prefix}/{self.dag_id}/tasks/{self.task_id}")
         assert response.status_code == 403
 
 
 class TestGetTasks(TestTaskEndpoint):
-    def test_should_respond_200(self, test_client):
+    def test_should_respond_200(self, test_client) -> None:
         expected = {
             "tasks": [
                 {
@@ -419,7 +419,7 @@ class TestGetTasks(TestTaskEndpoint):
         assert response.status_code == 200
         assert response.json() == expected
 
-    def test_get_tasks_mapped(self, test_client):
+    def test_get_tasks_mapped(self, test_client) -> None:
         expected = {
             "tasks": [
                 {
@@ -495,7 +495,7 @@ class TestGetTasks(TestTaskEndpoint):
         assert response.status_code == 200
         assert response.json() == expected
 
-    def test_get_unscheduled_tasks(self, test_client):
+    def test_get_unscheduled_tasks(self, test_client) -> None:
         downstream_dict = {
             self.unscheduled_task_id1: self.unscheduled_task_id2,
             self.unscheduled_task_id2: None,
@@ -551,7 +551,7 @@ class TestGetTasks(TestTaskEndpoint):
         assert response.status_code == 200
         assert response.json() == expected
 
-    def test_should_respond_200_ascending_order_by_start_date(self, test_client):
+    def test_should_respond_200_ascending_order_by_start_date(self, test_client) -> None:
         with assert_queries_count(2):
             response = test_client.get(
                 f"{self.api_prefix}/{self.dag_id}/tasks?order_by=start_date",
@@ -561,7 +561,7 @@ class TestGetTasks(TestTaskEndpoint):
         assert response.json()["tasks"][0]["task_id"] == self.task_id
         assert response.json()["tasks"][1]["task_id"] == self.task_id2
 
-    def test_should_respond_200_descending_order_by_start_date(self, test_client):
+    def test_should_respond_200_descending_order_by_start_date(self, test_client) -> None:
         with assert_queries_count(2):
             response = test_client.get(
                 f"{self.api_prefix}/{self.dag_id}/tasks?order_by=-start_date",
@@ -572,7 +572,7 @@ class TestGetTasks(TestTaskEndpoint):
         assert response.json()["tasks"][0]["task_id"] == self.task_id2
         assert response.json()["tasks"][1]["task_id"] == self.task_id
 
-    def test_should_raise_400_for_invalid_order_by_name(self, test_client):
+    def test_should_raise_400_for_invalid_order_by_name(self, test_client) -> None:
         response = test_client.get(
             f"{self.api_prefix}/{self.dag_id}/tasks?order_by=invalid_task_colume_name",
         )
@@ -582,7 +582,7 @@ class TestGetTasks(TestTaskEndpoint):
             "the attribute does not exist on the model"
         )
 
-    def test_should_respond_200_order_by_start_date_with_none(self, test_client):
+    def test_should_respond_200_order_by_start_date_with_none(self, test_client) -> None:
         """Sorting by a nullable field should not raise TypeError (issue #63927)."""
         response = test_client.get(
             f"{self.api_prefix}/{self.unscheduled_dag_id}/tasks?order_by=start_date",
@@ -593,15 +593,15 @@ class TestGetTasks(TestTaskEndpoint):
         # All start_dates are None for unscheduled tasks; verify they sort without error
         assert all(t["start_date"] is None for t in tasks)
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         dag_id = "xxxx_not_existing"
         response = test_client.get(f"{self.api_prefix}/{dag_id}/tasks")
         assert response.status_code == 404
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"{self.api_prefix}/{self.dag_id}/tasks")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"{self.api_prefix}/{self.dag_id}/tasks")
         assert response.status_code == 403

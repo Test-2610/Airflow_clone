@@ -97,7 +97,7 @@ MIGRATED_CLI_COMMANDS = [
     MIGRATED_CLI_COMMANDS,
     ids=[replacement for _, replacement in MIGRATED_CLI_COMMANDS],
 )
-def test_migrated_cli_command_records_airflowctl_replacement(command, replacement):
+def test_migrated_cli_command_records_airflowctl_replacement(command, replacement) -> None:
     """Each migrated command records its ``airflowctl`` counterpart for maintainers.
 
     The marker is the maintainer-facing trace of the migration; users see no runtime deprecation

@@ -51,14 +51,14 @@ def old_client(client, session):
 OLD_ASSET = {"name": "orders", "uri": "s3://bucket/orders", "group": "asset", "extra": {}}
 
 
-def test_old_version_asset_has_no_description_key(old_client):
+def test_old_version_asset_has_no_description_key(old_client) -> None:
     response = old_client.get("/execution/assets/by-name", params={"name": "orders"})
 
     assert response.status_code == 200
     assert response.json() == OLD_ASSET
 
 
-def test_old_version_asset_event_has_no_description_key(old_client):
+def test_old_version_asset_event_has_no_description_key(old_client) -> None:
     response = old_client.get(
         "/execution/asset-events/by-asset", params={"name": "orders", "uri": "s3://bucket/orders"}
     )

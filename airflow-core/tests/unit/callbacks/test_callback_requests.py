@@ -64,7 +64,7 @@ class TestCallbackRequest:
             ),
         ],
     )
-    def test_from_json(self, input, request_class):
+    def test_from_json(self, input, request_class) -> None:
         if input is None:
             ti = TaskInstance(
                 task=SerializedBaseOperator(task_id="test"),
@@ -84,7 +84,7 @@ class TestCallbackRequest:
         result = request_class.from_json(json_str)
         assert result == input
 
-    def test_taskcallback_to_json_with_start_date_and_end_date(self, session, create_task_instance):
+    def test_taskcallback_to_json_with_start_date_and_end_date(self, session, create_task_instance) -> None:
         ti = create_task_instance()
         ti.start_date = timezone.utcnow()
         ti.end_date = timezone.utcnow()
@@ -127,7 +127,7 @@ class TestCallbackRequest:
 
         assert request.is_failure_callback == expected_is_failure
 
-    def test_version_data_round_trips_and_defaults_none(self):
+    def test_version_data_round_trips_and_defaults_none(self) -> None:
         """version_data survives JSON serialization and defaults to None when omitted."""
         version_data = {"schema_version": 1, "files": {"dags/my_dag.py": "ver123"}}
         request = DagCallbackRequest(
@@ -156,7 +156,7 @@ class TestCallbackRequest:
 
 
 class TestDagRunContext:
-    def test_dagrun_context_creation(self):
+    def test_dagrun_context_creation(self) -> None:
         """Test DagRunContext can be created with dag_run and first_ti"""
         current_time = timezone.utcnow()
         dag_run_data = DRDataModel(
@@ -189,13 +189,13 @@ class TestDagRunContext:
         assert context.dag_run == dag_run_data
         assert context.last_ti == ti_data
 
-    def test_dagrun_context_none_values(self):
+    def test_dagrun_context_none_values(self) -> None:
         """Test DagRunContext can be created with None values"""
         context = DagRunContext()
         assert context.dag_run is None
         assert context.last_ti is None
 
-    def test_dagrun_context_serialization(self):
+    def test_dagrun_context_serialization(self) -> None:
         """Test DagRunContext can be serialized and deserialized"""
         current_time = timezone.utcnow()
         dag_run_data = DRDataModel(
@@ -234,7 +234,7 @@ class TestDagRunContext:
         assert deserialized.dag_run.dag_id == context.dag_run.dag_id
         assert deserialized.last_ti.task_id == context.last_ti.task_id
 
-    def test_dagrun_context_detached_consumed_asset_events(self, session):
+    def test_dagrun_context_detached_consumed_asset_events(self, session) -> None:
         """
         DagRunContext should not fail if a detached DagRun raises
         DetachedInstanceError when accessing consumed_asset_events.
@@ -264,7 +264,7 @@ class TestDagRunContext:
         assert events is not None
         assert isinstance(events, list)
 
-    def test_dagrun_context_attached_consumed_asset_events(self, session):
+    def test_dagrun_context_attached_consumed_asset_events(self, session) -> None:
         """
         DagRunContext should safely normalize consumed_asset_events
         when the DagRun is attached to a session.
@@ -297,7 +297,7 @@ class TestDagRunContext:
 
 
 class TestDagCallbackRequestWithContext:
-    def test_dag_callback_request_with_context_from_server(self):
+    def test_dag_callback_request_with_context_from_server(self) -> None:
         """Test DagCallbackRequest with context_from_server field"""
         current_time = timezone.utcnow()
         dag_run_data = DRDataModel(
@@ -342,7 +342,7 @@ class TestDagCallbackRequestWithContext:
         assert request.context_from_server.dag_run.dag_id == "test_dag"
         assert request.context_from_server.last_ti.task_id == "test_task"
 
-    def test_dag_callback_request_without_context_from_server(self):
+    def test_dag_callback_request_without_context_from_server(self) -> None:
         """Test DagCallbackRequest without context_from_server field"""
         request = DagCallbackRequest(
             filepath="test.py",
@@ -356,7 +356,7 @@ class TestDagCallbackRequestWithContext:
 
         assert request.context_from_server is None
 
-    def test_dag_callback_request_serialization_with_context(self):
+    def test_dag_callback_request_serialization_with_context(self) -> None:
         """Test DagCallbackRequest can be serialized and deserialized with context_from_server"""
         current_time = timezone.utcnow()
         dag_run_data = DRDataModel(
@@ -410,7 +410,7 @@ class TestDagCallbackRequestWithContext:
 
 
 class TestEmailRequest:
-    def test_email_notification_request_serialization(self):
+    def test_email_notification_request_serialization(self) -> None:
         """Test EmailRequest can be serialized and used in CallbackRequest union."""
         ti_data = TIDataModel(
             id=str(uuid.uuid4()),
@@ -464,7 +464,7 @@ class TestEmailRequest:
         assert result.email_type == "failure"
         assert result.ti.task_id == "test_task"
 
-    def test_callback_request_union_with_email_notification(self):
+    def test_callback_request_union_with_email_notification(self) -> None:
         """Test EmailRequest works in CallbackRequest union type."""
         ti_data = TIDataModel(
             id=str(uuid.uuid4()),

@@ -64,7 +64,7 @@ class TestDagBagSingleton:
             purge_cached_app()
             yield
 
-    def test_dagbag_used_as_singleton_in_dependency(self, session, dag_maker, fresh_test_client):
+    def test_dagbag_used_as_singleton_in_dependency(self, session, dag_maker, fresh_test_client) -> None:
         """
         Ensure DagBag is created only once and reused across multiple API requests.
 
@@ -135,7 +135,7 @@ class TestCreateDagBag:
             ),
         ],
     )
-    def test_create_dag_bag_rejects_negative_config(self, cache_size, cache_ttl, expected_message):
+    def test_create_dag_bag_rejects_negative_config(self, cache_size, cache_ttl, expected_message) -> None:
         with conf_vars({("api", "dag_cache_size"): cache_size, ("api", "dag_cache_ttl"): cache_ttl}):
             with pytest.raises(ValueError, match=re.escape(expected_message)):
                 create_dag_bag()

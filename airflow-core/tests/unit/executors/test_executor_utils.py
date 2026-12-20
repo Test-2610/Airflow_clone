@@ -97,7 +97,7 @@ class TestExecutorName:
         assert custom_executor_team_name_alias.team_name == CUSTOM_EXEC_TEAM_NAME
         assert custom_executor_team_name_alias.connector_source == ConnectorSource.CUSTOM_PATH
 
-    def test_repr_all(self, core_executor, core_executor_team_name, custom_executor_team_name_alias):
+    def test_repr_all(self, core_executor, core_executor_team_name, custom_executor_team_name_alias) -> None:
         assert repr(core_executor) == f":{CORE_EXEC_ALIAS}:"
         assert repr(core_executor_team_name) == f"{CORE_EXEC_TEAM_NAME}:{CORE_EXEC_ALIAS}:"
         assert (
@@ -105,18 +105,18 @@ class TestExecutorName:
             == f"{CUSTOM_EXEC_TEAM_NAME}:{CUSTOM_EXEC_ALIAS}:{CUSTOM_EXEC_MODULE_PATH}"
         )
 
-    def test_eq_same(self, core_executor_team_name):
+    def test_eq_same(self, core_executor_team_name) -> None:
         compare_exec = ExecutorName(
             alias=CORE_EXEC_ALIAS, module_path=CORE_EXEC_MODULE_PATH, team_name=CORE_EXEC_TEAM_NAME
         )
 
         assert core_executor_team_name == compare_exec
 
-    def test_eq_different(self, core_executor, core_executor_team_name, custom_executor_team_name):
+    def test_eq_different(self, core_executor, core_executor_team_name, custom_executor_team_name) -> None:
         assert core_executor != core_executor_team_name
         assert core_executor_team_name != custom_executor_team_name
 
-    def test_hash_same(self, core_executor_team_name):
+    def test_hash_same(self, core_executor_team_name) -> None:
         compare_exec = ExecutorName(
             alias=CORE_EXEC_ALIAS, module_path=CORE_EXEC_MODULE_PATH, team_name=CORE_EXEC_TEAM_NAME
         )

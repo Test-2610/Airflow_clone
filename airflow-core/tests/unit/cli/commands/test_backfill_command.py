@@ -74,7 +74,7 @@ class TestCliBackfill:
             ("failed", ReprocessBehavior.FAILED),
         ],
     )
-    def test_backfill(self, mock_create, repro, expected_repro):
+    def test_backfill(self, mock_create, repro, expected_repro) -> None:
         args = [
             "backfill",
             "create",
@@ -110,7 +110,7 @@ class TestCliBackfill:
         )
 
     @mock.patch("airflow.cli.commands.backfill_command._create_backfill")
-    def test_backfill_with_run_on_latest_version(self, mock_create):
+    def test_backfill_with_run_on_latest_version(self, mock_create) -> None:
         args = [
             "backfill",
             "create",
@@ -141,7 +141,7 @@ class TestCliBackfill:
         "reverse",
         [False, True],
     )
-    def test_backfill_dry_run(self, mock_dry_run, reverse):
+    def test_backfill_dry_run(self, mock_dry_run, reverse) -> None:
         args = [
             "backfill",
             "create",
@@ -170,7 +170,7 @@ class TestCliBackfill:
         )
 
     @mock.patch("airflow.cli.commands.backfill_command._create_backfill")
-    def test_backfill_with_dag_run_conf(self, mock_create):
+    def test_backfill_with_dag_run_conf(self, mock_create) -> None:
         """Test that dag_run_conf is properly parsed from JSON string."""
         args = [
             "backfill",
@@ -198,7 +198,7 @@ class TestCliBackfill:
             run_on_latest_version=True,
         )
 
-    def test_backfill_with_invalid_dag_run_conf(self):
+    def test_backfill_with_invalid_dag_run_conf(self) -> None:
         """Test that invalid JSON in dag_run_conf raises ValueError."""
         args = [
             "backfill",
@@ -215,7 +215,7 @@ class TestCliBackfill:
         with pytest.raises(ValueError, match="Invalid JSON in --dag-run-conf"):
             airflow.cli.commands.backfill_command.create_backfill(self.parser.parse_args(args))
 
-    def test_backfill_create_missing_from_date_raises(self):
+    def test_backfill_create_missing_from_date_raises(self) -> None:
         """Test that omitting --from-date causes argparse to exit with an error."""
         args = [
             "backfill",
@@ -228,7 +228,7 @@ class TestCliBackfill:
         with pytest.raises(SystemExit):
             self.parser.parse_args(args)
 
-    def test_backfill_create_missing_to_date_raises(self):
+    def test_backfill_create_missing_to_date_raises(self) -> None:
         """Test that omitting --to-date causes argparse to exit with an error."""
         args = [
             "backfill",
@@ -243,7 +243,7 @@ class TestCliBackfill:
 
     @mock.patch("airflow.cli.commands.backfill_command.getuser", return_value="test_user")
     @mock.patch("airflow.cli.commands.backfill_command._create_backfill")
-    def test_backfill_with_empty_dag_run_conf(self, mock_create, mock_getuser):
+    def test_backfill_with_empty_dag_run_conf(self, mock_create, mock_getuser) -> None:
         """Test that empty dag_run_conf ({}) is parsed as an empty dict, not None."""
         args = [
             "backfill",
@@ -272,7 +272,7 @@ class TestCliBackfill:
         )
 
     @mock.patch("airflow.cli.commands.backfill_command._do_dry_run", autospec=True)
-    def test_backfill_dry_run_passes_dag_run_conf(self, mock_dry_run):
+    def test_backfill_dry_run_passes_dag_run_conf(self, mock_dry_run) -> None:
         """dry-run path forwards parsed dag_run_conf dict (not raw string) to _do_dry_run."""
         mock_dry_run.return_value = iter([])
         args = [
@@ -303,7 +303,7 @@ class TestCliBackfill:
         )
 
     @mock.patch("airflow.cli.commands.backfill_command._create_backfill", autospec=True)
-    def test_backfill_empty_window_shows_friendly_message(self, mock_create):
+    def test_backfill_empty_window_shows_friendly_message(self, mock_create) -> None:
         """Empty-window backfill exits with code 1 and prints a message, no traceback."""
         from airflow.models.backfill import NoBackfillRunsToCreate
 

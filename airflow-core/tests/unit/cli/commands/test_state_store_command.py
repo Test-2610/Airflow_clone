@@ -30,7 +30,7 @@ pytestmark = pytest.mark.db_test
 
 
 class TestStateStoreCleanCommand:
-    def test_clean_calls_backend(self):
+    def test_clean_calls_backend(self) -> None:
         args = Namespace(dry_run=False, verbose=False)
         backend = MetastoreBackend()
         with (
@@ -49,7 +49,7 @@ class TestStateStoreCleanCommand:
         ("expired", "expected"),
         [([], "Nothing to delete"), ([("dag", "run", "task", 4, "key")], "region_index 4")],
     )
-    def test_dry_run_does_not_call_backend(self, capsys, expired, expected):
+    def test_dry_run_does_not_call_backend(self, capsys, expired, expected) -> None:
         args = Namespace(dry_run=True, verbose=False)
         backend = MetastoreBackend()
         with (
@@ -65,7 +65,7 @@ class TestStateStoreCleanCommand:
             captured = capsys.readouterr()
             assert expected in captured.out
 
-    def test_custom_backend_is_skipped(self, capsys):
+    def test_custom_backend_is_skipped(self, capsys) -> None:
         # Custom (non-metastore) backends are intentionally skipped; cleanup() must not run.
         args = Namespace(dry_run=False, verbose=False)
         custom_backend = MagicMock(spec=BaseStoreBackend)

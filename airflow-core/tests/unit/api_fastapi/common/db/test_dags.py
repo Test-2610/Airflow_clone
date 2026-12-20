@@ -110,7 +110,7 @@ class TestGenerateDagWithLatestRunQuery:
 
         return dag_model, dagrun
 
-    def test_includes_queued_run_without_start_date(self, dag_with_queued_run, session):
+    def test_includes_queued_run_without_start_date(self, dag_with_queued_run, session) -> None:
         """DAGs with QUEUED runs and null start_date should be included when no filters are applied, and joined DagRun state must not be None."""
         dag_model, _ = dag_with_queued_run
         query = generate_dag_with_latest_run_query(
@@ -179,7 +179,7 @@ class TestGenerateDagWithLatestRunQuery:
         assert running_row[2] is not None, "Joined DagRun start_date for RUNNING DAG must not be None"
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_latest_queued_run_without_start_date_is_included(self, session):
+    def test_latest_queued_run_without_start_date_is_included(self, session) -> None:
         """Even if the latest DagRun is QUEUED+start_date=None, joined DagRun state must not be None."""
         dag_id = "dag_with_multiple_runs"
         dag_model = DagModel(
@@ -274,7 +274,7 @@ class TestGenerateDagWithLatestRunQuery:
         assert running_dagrun_state is not None, "Running DAG should have DagRun state joined"
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_filters_by_dag_ids_when_provided(self, session):
+    def test_filters_by_dag_ids_when_provided(self, session) -> None:
         """
         Verify that when dag_ids is provided, only those DAGs and their runs are queried.
 

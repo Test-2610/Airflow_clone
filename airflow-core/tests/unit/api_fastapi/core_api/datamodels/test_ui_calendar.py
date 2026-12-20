@@ -19,7 +19,7 @@ from __future__ import annotations
 from airflow.api_fastapi.core_api.datamodels.ui.calendar import CalendarTimeRangeCollectionResponse
 
 
-def test_calendar_schema_requires_planned_runs_capped():
+def test_calendar_schema_requires_planned_runs_capped() -> None:
     schema = CalendarTimeRangeCollectionResponse.model_json_schema(mode="serialization")
 
     assert "planned_runs_capped" in schema["required"]

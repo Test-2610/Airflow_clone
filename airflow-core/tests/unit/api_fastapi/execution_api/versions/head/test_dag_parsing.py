@@ -185,7 +185,7 @@ def test_publishes_worker_source_without_filesystem_access(mock_code, client, se
     mock_code.assert_not_called()
 
 
-def test_replay_returns_receipt_without_rewriting_metadata(client, session, job, body, time_machine):
+def test_replay_returns_receipt_without_rewriting_metadata(client, session, job, body, time_machine) -> None:
     first = client.post(f"/execution/jobs/{job.id}/parse-results", json=body)
     assert first.status_code == 200, first.json()
     parsed_at = session.get(DagModel, "published").last_parsed_time
@@ -271,7 +271,7 @@ def test_publication_preserves_pause_on_creation_and_existing_pause_state(client
 @pytest.mark.parametrize(
     ("change", "reason"), [("payload", "publication_conflict"), ("attempt", "publication_superseded")]
 )
-def test_rejects_conflicting_or_superseded_publication(client, session, job, body, change, reason):
+def test_rejects_conflicting_or_superseded_publication(client, session, job, body, change, reason) -> None:
     assert client.post(f"/execution/jobs/{job.id}/parse-results", json=body).status_code == 200
     if change == "payload":
         body["parse_duration"] = 99
@@ -284,7 +284,7 @@ def test_rejects_conflicting_or_superseded_publication(client, session, job, bod
 
 
 @conf_vars({("core", "min_serialized_dag_update_interval"): "0"})
-def test_newer_result_supersedes_old_attempt(client, session, job, body):
+def test_newer_result_supersedes_old_attempt(client, session, job, body) -> None:
     original = deepcopy(body)
     assert client.post(f"/execution/jobs/{job.id}/parse-results", json=body).status_code == 200
     body.update(attempt_id=str(uuid7()), dispatch_sequence=2, parse_duration=2.0)
@@ -321,7 +321,7 @@ def test_allows_file_relocation_but_not_cross_bundle_takeover(client, session, j
         ("missing_bundle", 409, "bundle_inactive"),
     ],
 )
-def test_rejects_unauthorized_publication(client, session, job, body, failure, status_code, reason):
+def test_rejects_unauthorized_publication(client, session, job, body, failure, status_code, reason) -> None:
     job_id = job.id
     if failure == "bundle":
         body["bundle_name"] = "other"
@@ -361,7 +361,7 @@ def test_rejects_unauthorized_publication(client, session, job, body, failure, s
         "no_result_without_error",
     ],
 )
-def test_invalid_result_is_rejected_without_writes(client, session, job, body, failure):
+def test_invalid_result_is_rejected_without_writes(client, session, job, body, failure) -> None:
     dag = body["serialized_dags"][0]
     if failure == "source":
         body["source_codes"] = []
@@ -440,7 +440,7 @@ def test_invalid_dag_is_dropped_without_failing_its_container(
     assert session.scalar(select(DagProcessorPublicationReceipt)) is not None
 
 
-def test_invalid_dag_stales_the_dags_defined_beside_it(client, session, job, body):
+def test_invalid_dag_stales_the_dags_defined_beside_it(client, session, job, body) -> None:
     invalid = DAG("invalid", schedule=None)
     invalid.fileloc = "/worker-only/dags/a.py"
     invalid.relative_fileloc = "a.py"
@@ -462,7 +462,7 @@ def test_invalid_dag_stales_the_dags_defined_beside_it(client, session, job, bod
 
 
 @pytest.mark.parametrize("relative_fileloc", ["bundle.zip/a.py", "bundle.zip/b.py"], ids=["same", "moved"])
-def test_invalid_dag_with_a_stored_row_goes_stale(client, session, job, body, relative_fileloc):
+def test_invalid_dag_with_a_stored_row_goes_stale(client, session, job, body, relative_fileloc) -> None:
     body["relative_fileloc"] = "bundle.zip"
     document = body["serialized_dags"][0]
     document["dag"]["relative_fileloc"] = "bundle.zip/a.py"
@@ -491,7 +491,7 @@ def test_invalid_dag_with_a_stored_row_goes_stale(client, session, job, body, re
     autospec=True,
     side_effect=reject_unpublishable_dags,
 )
-def test_dags_are_checked_before_the_job_is_locked(reject, validate_job, client, job, body):
+def test_dags_are_checked_before_the_job_is_locked(reject, validate_job, client, job, body) -> None:
     calls = mock.Mock()
     calls.attach_mock(reject, "reject")
     calls.attach_mock(validate_job, "validate_job")
@@ -504,7 +504,7 @@ def test_dags_are_checked_before_the_job_is_locked(reject, validate_job, client,
 @mock.patch("airflow.api_fastapi.execution_api.routes.dag_parsing.MAX_PUBLICATION_BYTES", 10)
 @pytest.mark.parametrize("chunked", [False, True], ids=["declared", "chunked"])
 @pytest.mark.parametrize("path", ["parse-results", "bundles/bundle/inventory"])
-def test_rejects_a_body_over_the_limit_before_reading_it(client, session, job, body, path, chunked):
+def test_rejects_a_body_over_the_limit_before_reading_it(client, session, job, body, path, chunked) -> None:
     content = json.dumps(body).encode()
     response = client.post(
         f"/execution/jobs/{job.id}/{path}",
@@ -563,7 +563,7 @@ def test_client_disconnect_during_the_body_is_a_bad_request():
     ],
     ids=["long_dag_id", "dag_id_with_slash", "long_tag", "long_fileloc"],
 )
-def test_rejects_dag_metadata_the_database_cannot_hold(client, session, job, body, field, value):
+def test_rejects_dag_metadata_the_database_cannot_hold(client, session, job, body, field, value) -> None:
     body["serialized_dags"][0]["dag"][field] = value
     if field == "dag_id":
         body["dag_source_indexes"] = {value: 0}
@@ -575,7 +575,7 @@ def test_rejects_dag_metadata_the_database_cannot_hold(client, session, job, bod
     assert session.scalar(select(DagProcessorPublicationReceipt)) is None
 
 
-def test_rejects_non_json_version_metadata(client, session, job, body):
+def test_rejects_non_json_version_metadata(client, session, job, body) -> None:
     body["version_data"] = {"invalid": float("nan")}
     response = client.post(f"/execution/jobs/{job.id}/parse-results", content=json.dumps(body))
     assert response.status_code == 422
@@ -587,7 +587,7 @@ def test_rejects_non_json_version_metadata(client, session, job, body):
     autospec=True,
     side_effect=RuntimeError("write failed"),
 )
-def test_diagnostic_failure_rolls_back_metadata_and_receipt(mock_update, client, session, job, body):
+def test_diagnostic_failure_rolls_back_metadata_and_receipt(mock_update, client, session, job, body) -> None:
     with pytest.raises(RuntimeError, match="write failed"):
         client.post(f"/execution/jobs/{job.id}/parse-results", json=body)
     assert session.get(DagModel, "published") is None
@@ -595,7 +595,7 @@ def test_diagnostic_failure_rolls_back_metadata_and_receipt(mock_update, client,
     assert session.scalar(select(DagProcessorPublicationReceipt)) is None
 
 
-def test_empty_result_clears_file_errors_and_has_replay_receipt(client, session, job, body):
+def test_empty_result_clears_file_errors_and_has_replay_receipt(client, session, job, body) -> None:
     body.update(serialized_dags=[], source_codes=[], dag_source_indexes={}, import_errors={"a.py": "broken"})
     assert client.post(f"/execution/jobs/{job.id}/parse-results", json=body).status_code == 200
     assert session.scalar(select(ParseImportError)) is not None
@@ -606,7 +606,7 @@ def test_empty_result_clears_file_errors_and_has_replay_receipt(client, session,
     assert client.post(f"/execution/jobs/{job.id}/parse-results", json=body).json() == result.json()
 
 
-def test_container_result_keeps_member_errors_and_source(client, session, job, body):
+def test_container_result_keeps_member_errors_and_source(client, session, job, body) -> None:
     body["relative_fileloc"] = "bundle.zip"
     body["serialized_dags"][0]["dag"]["relative_fileloc"] = "bundle.zip/a.py"
     body["parsed_definitions"] = ["bundle.zip/a.py", "bundle.zip/b.py"]
@@ -694,7 +694,7 @@ def test_file_without_a_result_keeps_its_dags_within_the_threshold(
     assert session.scalar(select(ParseImportError.filename)) == "a.py"
 
 
-def test_warnings_of_a_dropped_dag_are_not_stored(client, session, job, body):
+def test_warnings_of_a_dropped_dag_are_not_stored(client, session, job, body) -> None:
     body["serialized_dags"][0]["dag"]["tasks"] = "invalid"
     body["warnings"] = [{"dag_id": "published", "warning_type": "non-existent pool", "message": "No pool"}]
 
@@ -743,7 +743,7 @@ def test_plugin_team_is_checked_again_under_the_bundle_lock(
     autospec=True,
     return_value=[],
 )
-def test_plugin_refusal_precedes_deserialization(reject, deserialize, client, session, job, body):
+def test_plugin_refusal_precedes_deserialization(reject, deserialize, client, session, job, body) -> None:
     response = client.post(f"/execution/jobs/{job.id}/parse-results", json=body)
     assert response.status_code == 200, response.json()
     deserialize.assert_not_called()
@@ -801,7 +801,7 @@ def test_other_job_publication_is_not_overwritten_by_receipt_recovery(client, se
     assert len(session.scalars(select(DagProcessorPublicationReceipt)).all()) == 2
 
 
-def test_job_cleanup_removes_its_receipt(client, session, job, body):
+def test_job_cleanup_removes_its_receipt(client, session, job, body) -> None:
     assert client.post(f"/execution/jobs/{job.id}/parse-results", json=body).status_code == 200
     session.delete(job)
     session.commit()
@@ -827,7 +827,7 @@ def test_concurrent_replay_commits_one_publication(client, session, job, body):
 
 
 @pytest.mark.backend("postgres")
-def test_publication_locks_do_not_block_foreign_key_inserts(client, session, job, body):
+def test_publication_locks_do_not_block_foreign_key_inserts(client, session, job, body) -> None:
     statements = []
 
     def capture(conn, cursor, statement, parameters, context, executemany):
@@ -863,7 +863,7 @@ def test_publication_locks_do_not_block_foreign_key_inserts(client, session, job
 
 
 @pytest.mark.backend("postgres", "mysql")
-def test_catalog_read_does_not_lock_the_job(client, job):
+def test_catalog_read_does_not_lock_the_job(client, job) -> None:
     statements = []
 
     def capture(conn, cursor, statement, parameters, context, executemany):
@@ -963,7 +963,7 @@ def test_invalid_fab_access_control_rejects_and_rolls_back_publication(
 
 @conf_vars({("core", "auth_manager"): "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager"})
 @mock.patch.object(Session, "commit", autospec=True)
-def test_fab_backend_exception_is_not_reported_as_invalid_dag(commit, client, session, job, body):
+def test_fab_backend_exception_is_not_reported_as_invalid_dag(commit, client, session, job, body) -> None:
     override = pytest.importorskip("airflow.providers.fab.auth_manager.security_manager.override")
     dag_id = f"published_{uuid7().hex}"
     body["serialized_dags"][0]["dag"]["dag_id"] = dag_id
@@ -981,7 +981,7 @@ def test_fab_backend_exception_is_not_reported_as_invalid_dag(commit, client, se
 
 
 @conf_vars({("core", "auth_manager"): "airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager"})
-def test_transient_permission_failure_remains_server_error(client, session, job, body, mocker):
+def test_transient_permission_failure_remains_server_error(client, session, job, body, mocker) -> None:
     fab = pytest.importorskip("airflow.providers.fab.auth_manager.fab_auth_manager")
     assert client.post(f"/execution/jobs/{job.id}/parse-results", json=body).status_code == 200
     original_attempt = UUID(body["attempt_id"])
@@ -1006,7 +1006,7 @@ def test_transient_permission_failure_remains_server_error(client, session, job,
 
 
 @pytest.mark.parametrize("ineligible", [None, "active_bundle", "active_dag", "file_location", "version"])
-def test_recovers_only_orphaned_legacy_dags(client, session, job, body, ineligible):
+def test_recovers_only_orphaned_legacy_dags(client, session, job, body, ineligible) -> None:
     previous_bundle = session.get(DagBundleModel, "other")
     previous_bundle.active = ineligible == "active_bundle"
     session.add(
@@ -1034,7 +1034,7 @@ def test_recovers_only_orphaned_legacy_dags(client, session, job, body, ineligib
 
 @conf_vars({("core", "multi_team"): "True"})
 @pytest.mark.parametrize("same_team", [True, False])
-def test_legacy_dag_recovery_stays_within_a_team(client, session, job, body, same_team):
+def test_legacy_dag_recovery_stays_within_a_team(client, session, job, body, same_team) -> None:
     publishing_team, other_team = Team(name=f"team_{uuid7().hex}"), Team(name=f"team_{uuid7().hex}")
     session.get(DagBundleModel, "bundle").teams = [publishing_team]
     previous_bundle = session.get(DagBundleModel, "other")
@@ -1159,7 +1159,7 @@ def test_concurrent_creation_cannot_overwrite_another_bundle(
     assert [row.job_id for row in session.scalars(select(DagProcessorPublicationReceipt))] == [other.id]
 
 
-def test_complete_inventory_reconciles_only_its_bundle_and_replays(client, session, job, body):
+def test_complete_inventory_reconciles_only_its_bundle_and_replays(client, session, job, body) -> None:
     assert client.post(f"/execution/jobs/{job.id}/parse-results", json=body).status_code == 200
     session.add(DagModel(dag_id="other_bundle", bundle_name="other", relative_fileloc="a.py", is_stale=False))
     session.commit()
@@ -1230,7 +1230,7 @@ def test_inventory_removes_asset_references_of_removed_dags(client, session, job
     assert session.scalar(select(DagScheduleAssetReference)) is None
 
 
-def test_inventory_deactivates_dags_never_parsed_since_upgrade(client, session, job):
+def test_inventory_deactivates_dags_never_parsed_since_upgrade(client, session, job) -> None:
     session.add(
         DagModel(
             dag_id="legacy", bundle_name="bundle", relative_fileloc=None, fileloc="/old/a.py", is_stale=False
@@ -1252,7 +1252,7 @@ def test_inventory_deactivates_dags_never_parsed_since_upgrade(client, session, 
 
 
 @pytest.mark.parametrize("recovery", ["member_present", "member_removed", "archive_removed"])
-def test_failed_archive_inventory_preserves_members(client, session, job, body, recovery):
+def test_failed_archive_inventory_preserves_members(client, session, job, body, recovery) -> None:
     body["relative_fileloc"] = "archive.zip"
     body["serialized_dags"][0]["dag"]["relative_fileloc"] = "archive.zip/dag.py"
     assert client.post(f"/execution/jobs/{job.id}/parse-results", json=body).status_code == 200
@@ -1318,7 +1318,7 @@ def test_failed_archive_inventory_preserves_members(client, session, job, body, 
     assert not session.scalars(select(ParseImportError)).all()
 
 
-def test_inventory_revision_fences_late_refreshes(client, session, job):
+def test_inventory_revision_fences_late_refreshes(client, session, job) -> None:
     url = f"/execution/jobs/{job.id}/bundles/bundle/inventory"
     inventory = {
         "attempt_id": str(uuid7()),
@@ -1342,7 +1342,7 @@ def test_inventory_revision_fences_late_refreshes(client, session, job):
 
 
 @pytest.mark.parametrize("change", [None, "version", "revision"])
-def test_publication_must_match_the_inventory_revision(client, session, job, body, change):
+def test_publication_must_match_the_inventory_revision(client, session, job, body, change) -> None:
     inventory = client.post(
         f"/execution/jobs/{job.id}/bundles/bundle/inventory",
         json={
@@ -1438,7 +1438,7 @@ def test_rejects_unauthorized_inventory(client, session, exec_app, job, failure,
     ("failure", "status_code", "reason"),
     [("job", 404, "not_found"), ("closed", 403, "job_closed"), ("replaced", 403, "job_closed")],
 )
-def test_catalog_rejects_a_closed_or_foreign_job(client, session, job, failure, status_code, reason):
+def test_catalog_rejects_a_closed_or_foreign_job(client, session, job, failure, status_code, reason) -> None:
     job_id = job.id
     if failure == "job":
         job_id += 1000
@@ -1473,7 +1473,7 @@ def test_catalog_lists_only_granted_active_bundles(client, exec_app, session, jo
 
 
 @pytest.mark.parametrize("bundle_count", [2, 8])
-def test_catalog_loads_teams_with_bounded_queries(session, job, bundle_count):
+def test_catalog_loads_teams_with_bounded_queries(session, job, bundle_count) -> None:
     bundles = [DagBundleModel(name=f"bundle_{index}") for index in range(bundle_count)]
     team = Team(name="catalog_team")
     bundles[0].teams = [team]
@@ -1495,7 +1495,7 @@ def test_catalog_loads_teams_with_bounded_queries(session, job, bundle_count):
 
 @pytest.mark.parametrize("field", ["files", "failed_sources"])
 @pytest.mark.parametrize("files", [["../a.py"], ["a.py", "a.py"], ["/a.py"]])
-def test_invalid_inventory_cannot_remove_dags(client, session, job, body, files, field):
+def test_invalid_inventory_cannot_remove_dags(client, session, job, body, files, field) -> None:
     assert client.post(f"/execution/jobs/{job.id}/parse-results", json=body).status_code == 200
     response = client.post(
         f"/execution/jobs/{job.id}/bundles/bundle/inventory",
@@ -1513,7 +1513,7 @@ def test_invalid_inventory_cannot_remove_dags(client, session, job, body, files,
 
 
 @pytest.mark.parametrize("rejected", [False, True])
-def test_empty_publication_deactivates_only_after_acceptance(client, session, job, body, rejected):
+def test_empty_publication_deactivates_only_after_acceptance(client, session, job, body, rejected) -> None:
     url = f"/execution/jobs/{job.id}/parse-results"
     assert client.post(url, json=body).status_code == 200
     body.update(
@@ -1570,7 +1570,7 @@ def test_publication_resolves_shared_and_distinct_dag_sources(client, session, j
     }
 
 
-def test_factory_publication_carries_source_once(body):
+def test_factory_publication_carries_source_once(body) -> None:
     source = "x" * (42 * 1024)
     body["source_codes"][0]["source_code"] = source
     document = body["serialized_dags"][0]
@@ -1592,7 +1592,7 @@ def test_factory_publication_carries_source_once(body):
 
 
 @pytest.mark.parametrize("index", [-1, 1, True, "0", 0.5])
-def test_publication_rejects_invalid_source_index(client, session, job, body, index):
+def test_publication_rejects_invalid_source_index(client, session, job, body, index) -> None:
     body["dag_source_indexes"]["published"] = index
 
     response = client.post(f"/execution/jobs/{job.id}/parse-results", json=body)
@@ -1624,7 +1624,7 @@ def test_publication_rejects_incomplete_source_mapping(get_code_from_file, clien
 
 
 @pytest.mark.parametrize("length", [1024, 1025])
-def test_publication_bounds_import_error_paths(client, session, job, body, length):
+def test_publication_bounds_import_error_paths(client, session, job, body, length) -> None:
     path = "a.py/" + "x" * (length - len("a.py/"))
     body.update(serialized_dags=[], source_codes=[], dag_source_indexes={}, import_errors={path: "broken"})
 
@@ -1639,7 +1639,7 @@ def test_publication_bounds_import_error_paths(client, session, job, body, lengt
 
 @pytest.mark.parametrize("field", ["relative_fileloc", "parsed_definitions"])
 @pytest.mark.parametrize("length", [2000, 2001])
-def test_publication_bounds_definition_paths(client, session, job, body, field, length):
+def test_publication_bounds_definition_paths(client, session, job, body, field, length) -> None:
     path = "a.py/" + "x" * (length - len("a.py/"))
     if field == "relative_fileloc":
         body["serialized_dags"][0]["dag"]["relative_fileloc"] = path
@@ -1662,7 +1662,7 @@ def test_publication_bounds_definition_paths(client, session, job, body, field, 
     autospec=True,
     side_effect=ValueError("Dag published contains a cycle"),
 )
-def test_publication_records_the_validation_failure_reason(validate, client, session, job, body):
+def test_publication_records_the_validation_failure_reason(validate, client, session, job, body) -> None:
     response = client.post(f"/execution/jobs/{job.id}/parse-results", json=body)
 
     assert response.status_code == 200, response.json()
@@ -1670,7 +1670,7 @@ def test_publication_records_the_validation_failure_reason(validate, client, ses
     assert session.get(DagModel, "published") is None
 
 
-def test_inventory_cleanup_does_not_load_import_error_stacktraces(client, session, job):
+def test_inventory_cleanup_does_not_load_import_error_stacktraces(client, session, job) -> None:
     session.add_all(
         ParseImportError(bundle_name="bundle", filename=path, stacktrace="traceback" * 1000)
         for path in ("a.py", "removed.py")
@@ -1704,7 +1704,7 @@ def test_inventory_cleanup_does_not_load_import_error_stacktraces(client, sessio
 
 
 @pytest.mark.parametrize("kind", ["callbacks", "priority"])
-def test_requested_work_claim_survives_response_loss_and_ack_replay(client, session, job, kind):
+def test_requested_work_claim_survives_response_loss_and_ack_replay(client, session, job, kind) -> None:
     if kind == "callbacks":
         work = DagProcessorCallback(
             priority_weight=5,
@@ -1866,7 +1866,7 @@ def test_requested_work_claim_respects_limit_and_active_bundle(
 
 
 @pytest.mark.parametrize("callback_class", [DagCallbackRequest, TaskCallbackRequest, EmailRequest])
-def test_callback_claim_returns_typed_request(client, session, job, callback_class):
+def test_callback_claim_returns_typed_request(client, session, job, callback_class) -> None:
     ti = TaskInstance(
         id=uuid7(), task_id="task", dag_id="dag", run_id="run", try_number=1, dag_version_id=uuid7()
     )
@@ -1921,7 +1921,7 @@ def test_callback_claim_returns_typed_request(client, session, job, callback_cla
     assert client.post(url, json=claim).json() == response.json()
 
 
-def test_callback_claim_openapi_exposes_nested_request_models(client):
+def test_callback_claim_openapi_exposes_nested_request_models(client) -> None:
     response = client.get(f"/execution/openapi.json?version={bundle.version_values[0]}")
     assert response.status_code == 200
     schemas = response.json()["components"]["schemas"]
@@ -2031,7 +2031,7 @@ def test_completed_claim_replay_cannot_take_new_work(
 
 
 @pytest.mark.parametrize("changed_field", ["claim_id", "bundle_names", "limit"])
-def test_claim_replay_rejects_different_payload(client, job, changed_field):
+def test_claim_replay_rejects_different_payload(client, job, changed_field) -> None:
     claim = {"claim_id": str(uuid7()), "claim_sequence": 1, "bundle_names": ["bundle"], "limit": 1}
     url = f"/execution/jobs/{job.id}/requested-work/priority/claim"
     assert client.post(url, json=claim).status_code == 200
@@ -2041,7 +2041,7 @@ def test_claim_replay_rejects_different_payload(client, job, changed_field):
     assert response.json()["detail"]["reason"] == "claim_conflict"
 
 
-def test_claim_sequences_are_tracked_per_kind(client, job, create_requested_work):
+def test_claim_sequences_are_tracked_per_kind(client, job, create_requested_work) -> None:
     work = {kind: create_requested_work(kind) for kind in ("callbacks", "priority")}
     claims = {
         "callbacks": {"claim_id": str(uuid7()), "claim_sequence": 5, "bundle_names": ["bundle"]},
@@ -2103,7 +2103,7 @@ def test_unreadable_callback_is_preserved_without_blocking_healthy_peer(
     assert unreadable.data == unreadable_data
 
 
-def test_callback_claim_replay_preserves_priority_order(client, session, job, create_requested_work):
+def test_callback_claim_replay_preserves_priority_order(client, session, job, create_requested_work) -> None:
     low = create_requested_work("callbacks", priority=1)
     high = create_requested_work("callbacks", priority=100)
     low.id, high.id = UUID(int=1), UUID(int=2)
@@ -2119,7 +2119,7 @@ def test_callback_claim_replay_preserves_priority_order(client, session, job, cr
 
 @pytest.mark.parametrize("kind", ["callbacks", "priority"])
 @pytest.mark.parametrize("replay", [False, True])
-def test_claim_rejects_ungranted_bundle(client, session, job, create_requested_work, kind, replay):
+def test_claim_rejects_ungranted_bundle(client, session, job, create_requested_work, kind, replay) -> None:
     work = create_requested_work(kind)
     claim = {"claim_id": str(uuid7()), "claim_sequence": 1, "bundle_names": ["bundle"]}
     url = f"/execution/jobs/{job.id}/requested-work/{kind}/claim"
@@ -2135,7 +2135,7 @@ def test_claim_rejects_ungranted_bundle(client, session, job, create_requested_w
 
 
 @pytest.mark.parametrize("kind", ["callbacks", "priority"])
-def test_acknowledgment_rejects_ungranted_bundle(client, session, job, create_requested_work, kind):
+def test_acknowledgment_rejects_ungranted_bundle(client, session, job, create_requested_work, kind) -> None:
     work = create_requested_work(kind)
     work.bundle_name = "other"
     work.processor_job_id = job.id
@@ -2151,7 +2151,7 @@ def test_acknowledgment_rejects_ungranted_bundle(client, session, job, create_re
     assert session.get(type(work), work.id) is not None
 
 
-def test_acknowledgment_rejects_invalid_callback_uuid(client, job):
+def test_acknowledgment_rejects_invalid_callback_uuid(client, job) -> None:
     response = client.post(
         f"/execution/jobs/{job.id}/requested-work/callbacks/not-a-uuid/ack",
         json={"claim_id": str(uuid7())},
@@ -2171,7 +2171,7 @@ def test_acknowledgment_rejects_invalid_callback_uuid(client, job):
         ("limit", 101),
     ],
 )
-def test_claim_rejects_out_of_range_body(client, session, job, create_requested_work, field, value):
+def test_claim_rejects_out_of_range_body(client, session, job, create_requested_work, field, value) -> None:
     work = create_requested_work("priority")
     claim = {"claim_id": str(uuid7()), "claim_sequence": 1, "bundle_names": ["bundle"], field: value}
 

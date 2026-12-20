@@ -76,7 +76,7 @@ from unit.models import DEFAULT_DATE
 pytestmark = [pytest.mark.db_test, pytest.mark.need_serialized_dag]
 
 
-def test_superseded_execution_is_archived_in_place_without_successor(dag_maker, session):
+def test_superseded_execution_is_archived_in_place_without_successor(dag_maker, session) -> None:
     with dag_maker("superseded_clear"):
         EmptyOperator(task_id="superseded")
         EmptyOperator(task_id="retried")
@@ -125,7 +125,7 @@ def test_superseding_carries_state_only_for_never_started_successor(
     assert ti.state == expected_state
 
 
-def test_clearing_an_unmapped_task_instance_takes_no_dagrun_lock(dag_maker, session):
+def test_clearing_an_unmapped_task_instance_takes_no_dagrun_lock(dag_maker, session) -> None:
     with dag_maker("unmapped_clear_without_run_lock"):
         EmptyOperator(task_id="task")
     ti = dag_maker.create_dagrun().task_instances[0]
@@ -148,7 +148,7 @@ def test_clearing_an_unmapped_task_instance_takes_no_dagrun_lock(dag_maker, sess
     ]
 
 
-def test_clearing_a_loop_gate_locks_its_dag_run_once(completed_loop, session):
+def test_clearing_a_loop_gate_locks_its_dag_run_once(completed_loop, session) -> None:
     dr, loop, _ = completed_loop
     tis = dr.get_task_instances(session=session)
     selected = [
@@ -174,7 +174,7 @@ def test_clearing_a_loop_gate_locks_its_dag_run_once(completed_loop, session):
     assert len(locks) == 1
 
 
-def test_complete_restart_rejects_outcome_for_ordinary_execution(dag_maker, session):
+def test_complete_restart_rejects_outcome_for_ordinary_execution(dag_maker, session) -> None:
     with dag_maker("ordinary_restart_outcome"):
         EmptyOperator(task_id="task")
     dr = dag_maker.create_dagrun()
@@ -186,7 +186,7 @@ def test_complete_restart_rejects_outcome_for_ordinary_execution(dag_maker, sess
         ti.complete_restart(session=session, terminal_outcome=TaskInstanceState.FAILED)
 
 
-def test_partition_clear_archives_legacy_expansion_once_across_batches(dag_maker, session):
+def test_partition_clear_archives_legacy_expansion_once_across_batches(dag_maker, session) -> None:
     with dag_maker("legacy_partition_clear", serialized=True):
         MockOperator.partial(task_id="mapped").expand(arg2=list(range(1200)))
     dr = dag_maker.create_dagrun()
@@ -231,7 +231,7 @@ def test_partition_clear_archives_legacy_expansion_once_across_batches(dag_maker
 
 
 @mock.patch("airflow.models.dagrun._TI_CHUNK_SIZE", 4)
-def test_partition_clear_keeps_loop_runs_whole_across_batches(loop_run, session):
+def test_partition_clear_keeps_loop_runs_whole_across_batches(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     dr.partition_key = "loop"
     for ti in tis:
@@ -262,7 +262,7 @@ def test_partition_clear_keeps_loop_runs_whole_across_batches(loop_run, session)
         ), (task_id, pass_index)
 
 
-def test_loop_clear_scope_adds_setups_and_teardowns_of_selected_tasks(dag_maker, session):
+def test_loop_clear_scope_adds_setups_and_teardowns_of_selected_tasks(dag_maker, session) -> None:
     @task_group
     def body():
         EmptyOperator(task_id="work")
@@ -417,7 +417,7 @@ class TestClearTasks:
         )
 
     @pytest.mark.parametrize("state", [TaskInstanceState.RUNNING, TaskInstanceState.RESTARTING])
-    def test_clear_running_attempt_preserves_identity_until_exit(self, dag_maker, session, state):
+    def test_clear_running_attempt_preserves_identity_until_exit(self, dag_maker, session, state) -> None:
         with dag_maker():
             EmptyOperator(task_id="task", retries=2)
         ti = dag_maker.create_dagrun(session=session).task_instances[0]
@@ -444,7 +444,7 @@ class TestClearTasks:
     @pytest.mark.parametrize(
         "state", [TaskInstanceState.QUEUED, TaskInstanceState.RUNNING, TaskInstanceState.RESTARTING]
     )
-    def test_failure_allocates_next_attempt(self, dag_maker, session, state):
+    def test_failure_allocates_next_attempt(self, dag_maker, session, state) -> None:
         with dag_maker():
             task = EmptyOperator(task_id="task", retries=2)
         dr = dag_maker.create_dagrun(session=session)
@@ -521,7 +521,7 @@ class TestClearTasks:
         assert session.execute(history_query).mappings().all() == history_before
 
     @pytest.mark.parametrize("retries", [0, 2])
-    def test_clear_unstarted_task_preserves_identity(self, dag_maker, session, retries):
+    def test_clear_unstarted_task_preserves_identity(self, dag_maker, session, retries) -> None:
         with dag_maker():
             PythonSensor(task_id="task", python_callable=lambda: True, retries=retries)
         dr = dag_maker.create_dagrun(session=session)
@@ -558,7 +558,7 @@ class TestClearTasks:
         db.clear_db_runs()
         db.clear_db_serialized_dags()
 
-    def test_clear_task_instances(self, dag_maker):
+    def test_clear_task_instances(self, dag_maker) -> None:
         # Explicitly needs catchup as True as test is creating history runs
         with dag_maker(
             "test_clear_task_instances",
@@ -595,7 +595,7 @@ class TestClearTasks:
         assert (successors["1"].state, successors["1"].try_number, successors["1"].max_tries) == (None, 2, 3)
 
     @pytest.mark.parametrize("keep_task_state", [False, True])
-    def test_clear_task_instances_task_state(self, dag_maker, session, keep_task_state):
+    def test_clear_task_instances_task_state(self, dag_maker, session, keep_task_state) -> None:
         with dag_maker("test_clear_task_instances_task_state", session=session):
             EmptyOperator(task_id="cleared")
             EmptyOperator(task_id="untouched")
@@ -621,7 +621,7 @@ class TestClearTasks:
         assert sorted(remaining) == (["cleared", "untouched"] if keep_task_state else ["untouched"])
 
     @mock.patch("airflow.models.taskinstance._TASK_STATE_DISCARD_BATCH_SIZE", 1)
-    def test_clear_task_instances_discards_task_state_in_batches(self, dag_maker, session):
+    def test_clear_task_instances_discards_task_state_in_batches(self, dag_maker, session) -> None:
         with dag_maker("test_clear_task_instances_discards_in_batches", session=session):
             for task_id in ("a", "b", "untouched"):
                 EmptyOperator(task_id=task_id)
@@ -644,7 +644,7 @@ class TestClearTasks:
         ).all()
         assert remaining == ["untouched"]
 
-    def test_clear_task_instances_external_executor_id(self, dag_maker):
+    def test_clear_task_instances_external_executor_id(self, dag_maker) -> None:
         with dag_maker(
             "test_clear_task_instances_external_executor_id",
             start_date=DEFAULT_DATE,
@@ -677,7 +677,7 @@ class TestClearTasks:
             assert successor.state is None
             assert successor.external_executor_id is None
 
-    def test_clear_task_instances_next_method(self, dag_maker, session):
+    def test_clear_task_instances_next_method(self, dag_maker, session) -> None:
         with dag_maker(
             "test_clear_task_instances_next_method",
             start_date=DEFAULT_DATE,
@@ -704,7 +704,7 @@ class TestClearTasks:
     @pytest.mark.parametrize(
         ("state", "last_scheduling"), [(DagRunState.QUEUED, None), (DagRunState.RUNNING, DEFAULT_DATE)]
     )
-    def test_clear_task_instances_dr_state(self, state, last_scheduling, dag_maker):
+    def test_clear_task_instances_dr_state(self, state, last_scheduling, dag_maker) -> None:
         """
         Test that DR state is set to None after clear.
         And that DR.last_scheduling_decision is handled OK.
@@ -765,7 +765,7 @@ class TestClearTasks:
         assert dr.last_scheduling_decision == last_scheduling
 
     @pytest.mark.parametrize("state", [DagRunState.QUEUED, DagRunState.RUNNING])
-    def test_clear_task_instances_on_running_dr(self, state, dag_maker):
+    def test_clear_task_instances_on_running_dr(self, state, dag_maker) -> None:
         """
         Test that DagRun state, start_date and last_scheduling_decision
         are not changed after clearing TI in an unfinished DagRun.
@@ -826,7 +826,7 @@ class TestClearTasks:
             (DagRunState.FAILED, DEFAULT_DATE),
         ],
     )
-    def test_clear_task_instances_on_finished_dr(self, state, last_scheduling, dag_maker):
+    def test_clear_task_instances_on_finished_dr(self, state, last_scheduling, dag_maker) -> None:
         """
         Test that DagRun state, start_date and last_scheduling_decision
         are changed after clearing TI in a finished DagRun.
@@ -872,7 +872,7 @@ class TestClearTasks:
         assert dr.queued_at is not None
 
     @pytest.mark.parametrize("delete_tasks", [True, False])
-    def test_clear_task_instances_maybe_task_removed(self, delete_tasks, dag_maker, session):
+    def test_clear_task_instances_maybe_task_removed(self, delete_tasks, dag_maker, session) -> None:
         """This verifies the behavior of clear_task_instances re task removal.
 
         When clearing a TI, if the best available serdag for that task doesn't have the
@@ -935,7 +935,7 @@ class TestClearTasks:
         session.refresh(dr)
         assert dr.state == "queued"
 
-    def test_clear_task_instances_without_dag_param(self, dag_maker, session):
+    def test_clear_task_instances_without_dag_param(self, dag_maker, session) -> None:
         # Explicitly needs catchup as True as test is creating history runs
         with dag_maker(
             "test_clear_task_instances_without_dag_param",
@@ -981,7 +981,7 @@ class TestClearTasks:
         assert (successors["task0"].try_number, successors["task0"].max_tries) == (2, 1)
         assert (successors["task1"].try_number, successors["task1"].max_tries) == (2, 3)
 
-    def test_clear_task_instances_in_multiple_dags(self, dag_maker, session):
+    def test_clear_task_instances_in_multiple_dags(self, dag_maker, session) -> None:
         with dag_maker("test_clear_task_instances_in_multiple_dags0", session=session):
             EmptyOperator(task_id="task0")
 
@@ -1085,7 +1085,7 @@ class TestClearTasks:
             (TaskInstanceState.RESTARTING, None),
         ],
     )
-    def test_task_instance_history_record(self, state, state_recorded, dag_maker):
+    def test_task_instance_history_record(self, state, state_recorded, dag_maker) -> None:
         """Test that task instance history record is created with approapriate state"""
 
         # Explicitly needs catchup as True as test is creating history runs
@@ -1117,7 +1117,7 @@ class TestClearTasks:
 
         assert ti_history == ([str(state_recorded)] * 2 if state_recorded else [])
 
-    def test_dag_clear(self, dag_maker, session):
+    def test_dag_clear(self, dag_maker, session) -> None:
         with dag_maker("test_dag_clear") as dag:
             EmptyOperator(task_id="test_dag_clear_task_0")
             EmptyOperator(task_id="test_dag_clear_task_1", retries=2)
@@ -1308,7 +1308,7 @@ class TestClearTasks:
             for ti in dr.task_instances:
                 assert ti.dag_version_id == old_dag_version.id
 
-    def test_clear_task_instances_without_dag_version_forces_latest(self, dag_maker, session):
+    def test_clear_task_instances_without_dag_version_forces_latest(self, dag_maker, session) -> None:
         """A Dag run carried over from Airflow 2 has no version, so clearing must pin it to the latest."""
         dag_id = "test_clear_no_dag_version"
         dr = self._make_versionless_run(dag_maker, session, dag_id, DagRunState.SUCCESS)
@@ -1385,7 +1385,7 @@ class TestClearTasks:
         assert restored.state is None, "verify_integrity should have restored it"
         assert restored.dag_version_id == latest_dag_version.id
 
-    def test_clear_task_instances_pins_unfinished_siblings_on_running_run(self, dag_maker, session):
+    def test_clear_task_instances_pins_unfinished_siblings_on_running_run(self, dag_maker, session) -> None:
         """A queued/running run is pinned without verify_integrity, so its siblings need one too."""
         dag_id = "test_clear_no_dag_version_running"
         dr = self._make_versionless_run(
@@ -1407,7 +1407,7 @@ class TestClearTasks:
         sibling = session.scalar(select(TI).where(TI.dag_id == dag_id, TI.task_id == "1"))
         assert sibling.dag_version_id == latest_dag_version.id
 
-    def test_clear_task_instances_keeps_run_and_task_versions_together(self, dag_maker, session):
+    def test_clear_task_instances_keeps_run_and_task_versions_together(self, dag_maker, session) -> None:
         """A run pinned to a version must not leave its cleared task instances on another."""
         dag_id = "test_clear_backfilled_ti_null_run"
         with dag_maker(dag_id, start_date=DEFAULT_DATE, catchup=True, bundle_version="v1") as dag:
@@ -1447,7 +1447,7 @@ class TestClearTasks:
         archived = session.get(TI, ti0.id)
         assert (archived.working_set, archived.dag_version_id) == (None, old_dag_version.id)
 
-    def test_clear_task_instances_moves_versionless_task_to_its_run_version(self, dag_maker, session):
+    def test_clear_task_instances_moves_versionless_task_to_its_run_version(self, dag_maker, session) -> None:
         """A version-less task instance on a pinned run joins the run, not the latest version."""
         dag_id = "test_clear_versionless_ti_pinned_run"
         with dag_maker(dag_id, start_date=DEFAULT_DATE, catchup=True, bundle_version="v1") as dag:
@@ -1487,7 +1487,7 @@ class TestClearTasks:
             "the run and its task instance must end up on the same version"
         )
 
-    def test_clear_subset_run_on_latest_version_only_updates_cleared_tis(self, dag_maker, session):
+    def test_clear_subset_run_on_latest_version_only_updates_cleared_tis(self, dag_maker, session) -> None:
         """run_on_latest_version on a finished DR must not rewrite dag_version_id on TIs that were not cleared."""
         with dag_maker(
             "test_clear_subset_latest",
@@ -1708,7 +1708,7 @@ class TestClearTasks:
         schedulable = sorted(ti.map_index for ti in decision.schedulable_tis if ti.task_id == "mapped")
         assert schedulable == expected_schedulable
 
-    def test_complete_restart_uses_latest_version_for_unpinned_run(self, dag_maker, session):
+    def test_complete_restart_uses_latest_version_for_unpinned_run(self, dag_maker, session) -> None:
         with dag_maker("test_restart_unpinned", session=session):
             EmptyOperator(task_id="work")
         dr = dag_maker.create_dagrun(state=DagRunState.RUNNING)
@@ -1804,7 +1804,7 @@ class TestClearTasks:
         dr = session.scalar(select(DagRun).where(DagRun.dag_id == dag.dag_id))
         assert dr.bundle_version == "v2"
 
-    def test_clear_run_on_latest_version_unpins_disabled_bundle_versioning(self, dag_maker, session):
+    def test_clear_run_on_latest_version_unpins_disabled_bundle_versioning(self, dag_maker, session) -> None:
         with dag_maker(
             "test_clear_disable_bundle_versioning",
             start_date=DEFAULT_DATE,
@@ -1839,7 +1839,7 @@ class TestClearTasks:
         assert dr.created_dag_version_id == new_dag_version.id
         assert dr.bundle_version is None
 
-    def test_clear_only_new_tasks(self, dag_maker, session):
+    def test_clear_only_new_tasks(self, dag_maker, session) -> None:
         """Test that only_new queues only newly added tasks without clearing existing ones."""
 
         with dag_maker(
@@ -1907,7 +1907,7 @@ class TestClearTasks:
         for ti in all_tis:
             assert ti.dag_version_id == new_dag_version.id
 
-    def test_clear_only_new_tasks_dry_run(self, dag_maker, session):
+    def test_clear_only_new_tasks_dry_run(self, dag_maker, session) -> None:
         """Test that only_new with dry_run returns new tasks and changes can be rolled back."""
         with dag_maker(
             "test_clear_new_task_instances_dry_run",
@@ -1960,7 +1960,7 @@ class TestClearTasks:
         assert dr.created_dag_version_id == old_dag_version.id
         assert len(dr.task_instances) == 2  # should be only the 2 earlier tasks
 
-    def test_clear_only_new_no_new_tasks(self, dag_maker, session):
+    def test_clear_only_new_no_new_tasks(self, dag_maker, session) -> None:
         """Test that only_new returns 0 when no new tasks are added."""
         with dag_maker(
             "test_clear_no_new_task_instances",
@@ -2003,7 +2003,7 @@ class TestClearTasks:
 
         assert count == 0
 
-    def test_clear_normal_task_includes_setup_and_teardown(self, dag_maker):
+    def test_clear_normal_task_includes_setup_and_teardown(self, dag_maker) -> None:
         with dag_maker("test_clear_normal_task_includes_setup_and_teardown") as dag:
             setup_t = EmptyOperator(task_id="setup_t").as_setup()
             normal_t = EmptyOperator(task_id="normal_t")
@@ -2024,7 +2024,7 @@ class TestClearTasks:
         cleared_ids = {ti.task_id for ti in cleared}
         assert cleared_ids == {"setup_t", "normal_t", "teardown_t"}
 
-    def test_clear_setup_includes_paired_teardown(self, dag_maker):
+    def test_clear_setup_includes_paired_teardown(self, dag_maker) -> None:
         with dag_maker("test_clear_setup_includes_paired_teardown") as dag:
             setup_t = EmptyOperator(task_id="setup_t").as_setup()
             normal_t = EmptyOperator(task_id="normal_t")
@@ -2045,7 +2045,7 @@ class TestClearTasks:
         cleared_ids = {ti.task_id for ti in cleared}
         assert cleared_ids == {"setup_t", "teardown_t"}
 
-    def test_clear_teardown_does_not_include_setup(self, dag_maker):
+    def test_clear_teardown_does_not_include_setup(self, dag_maker) -> None:
         with dag_maker("test_clear_teardown_does_not_include_setup") as dag:
             setup_t = EmptyOperator(task_id="setup_t").as_setup()
             normal_t = EmptyOperator(task_id="normal_t")
@@ -2069,7 +2069,7 @@ class TestClearTasks:
 
 @pytest.mark.parametrize("downstream", [False, True])
 @pytest.mark.parametrize("later", [False, True])
-def test_loop_clear_controls_select_exact_live_executions(loop_run, session, downstream, later):
+def test_loop_clear_controls_select_exact_live_executions(loop_run, session, downstream, later) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     selected = next(
         ti for ti in tis if ti.task_id == "body.process" and iteration(ti) == 2 and ti.region_index == 0
@@ -2099,7 +2099,7 @@ def test_loop_clear_controls_select_exact_live_executions(loop_run, session, dow
 
 
 @pytest.mark.parametrize("whole", [False, True])
-def test_whole_mapped_task_selection_stays_in_selected_iteration(loop_run, session, whole):
+def test_whole_mapped_task_selection_stays_in_selected_iteration(loop_run, session, whole) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     selected = next(
         ti for ti in tis if ti.task_id == "body.process" and iteration(ti) == 2 and ti.region_index == 0
@@ -2120,7 +2120,7 @@ def test_whole_mapped_task_selection_stays_in_selected_iteration(loop_run, sessi
     assert not scope.archive_ids
 
 
-def test_direct_gate_clear_archives_later_passes_without_downstream(loop_run, session):
+def test_direct_gate_clear_archives_later_passes_without_downstream(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     gate = next(ti for ti in tis if ti.task_id == loop.gate_task_id and ti.region_index == 2)
 
@@ -2149,7 +2149,7 @@ def test_loop_clear_uses_execution_pinned_graph_after_latest_definition_changes(
 
 @pytest.mark.parametrize("width", [1, 3])
 @pytest.mark.parametrize("whole", [False, True])
-def test_loop_clear_preserves_mapped_group_relevant_indexes(dag_maker, session, width, whole):
+def test_loop_clear_preserves_mapped_group_relevant_indexes(dag_maker, session, width, whole) -> None:
     @task_group
     def mapped(value):
         PythonOperator(task_id="first", python_callable=list, op_kwargs={"value": value}) >> EmptyOperator(
@@ -2176,7 +2176,7 @@ def test_loop_clear_preserves_mapped_group_relevant_indexes(dag_maker, session, 
     assert not scope.archive_ids
 
 
-def test_loop_clear_does_not_resurrect_archived_passes_after_repeated_selection(loop_run, session):
+def test_loop_clear_does_not_resurrect_archived_passes_after_repeated_selection(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     selected = next(ti for ti in tis if ti.task_id == "body.process" and iteration(ti) == 2)
     first = select_loop_clear_scope([selected], whole_expansion_ids={selected.id}, session=session)
@@ -2218,7 +2218,7 @@ def test_loop_clear_does_not_resurrect_archived_passes_after_repeated_selection(
     assert not (first.archive_ids & (second.retry_ids | rewind.archive_ids))
 
 
-def test_loop_clear_rejects_deleted_selected_execution(loop_run, session):
+def test_loop_clear_rejects_deleted_selected_execution(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     selected = next(ti for ti in tis if ti.task_id == "body.consume")
     selected.archive(reason="superseded", session=session)
@@ -2227,7 +2227,7 @@ def test_loop_clear_rejects_deleted_selected_execution(loop_run, session):
         select_loop_clear_scope([selected], session=session)
 
 
-def test_ordinary_seed_without_relatives_selects_only_itself(loop_run, session):
+def test_ordinary_seed_without_relatives_selects_only_itself(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     selected = next(ti for ti in tis if ti.task_id == "outside")
 
@@ -2236,7 +2236,7 @@ def test_ordinary_seed_without_relatives_selects_only_itself(loop_run, session):
     assert not scope.archive_ids
 
 
-def test_mixed_clear_scope_applies_together_and_empty_scope_is_noop(loop_run, session):
+def test_mixed_clear_scope_applies_together_and_empty_scope_is_noop(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     outside = next(ti for ti in tis if ti.task_id == "outside")
     gate = next(ti for ti in tis if ti.task_id == loop.gate_task_id and ti.region_index == 2)
@@ -2259,7 +2259,7 @@ def test_mixed_clear_scope_applies_together_and_empty_scope_is_noop(loop_run, se
     }
 
 
-def test_running_clear_rejection_does_not_allocate_fork(loop_run, session):
+def test_running_clear_rejection_does_not_allocate_fork(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     gate = next(ti for ti in tis if ti.task_id == loop.gate_task_id and ti.region_index == 2)
     gate.state = State.RUNNING
@@ -2338,7 +2338,7 @@ def test_loop_upstream_and_downstream_scope_excludes_other_descendants_of_upstre
     }
 
 
-def test_outside_seed_upstream_selects_all_current_loop_occurrences(loop_run, session):
+def test_outside_seed_upstream_selects_all_current_loop_occurrences(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     outside = next(ti for ti in tis if ti.task_id == "outside")
 
@@ -2469,7 +2469,7 @@ def test_loop_clear_refreshes_pending_execution_version_after_concurrent_clear(l
     assert selected.dag_version_id == new_version
 
 
-def test_loop_clear_mixes_whole_and_single_index_for_same_task_in_different_passes(loop_run, session):
+def test_loop_clear_mixes_whole_and_single_index_for_same_task_in_different_passes(loop_run, session) -> None:
     dr, dag, loop, root, tis, iteration = loop_run
     whole = next(
         ti for ti in tis if ti.task_id == "body.process" and iteration(ti) == 1 and ti.region_index == 0
@@ -2489,7 +2489,7 @@ def test_loop_clear_mixes_whole_and_single_index_for_same_task_in_different_pass
 
 
 @pytest.mark.parametrize("decision", ["stop", "continue"])
-def test_repeated_selective_loop_clear_preserves_unselected_work(completed_loop, session, decision):
+def test_repeated_selective_loop_clear_preserves_unselected_work(completed_loop, session, decision) -> None:
     dr, loop, complete_pass = completed_loop
     original = {(ti.task_id, ti.region_index): ti.id for ti in dr.get_task_instances(session=session)}
     process = session.get(TaskInstance, original["body.process", 2])
@@ -2588,7 +2588,7 @@ class TestWholeRunClear:
         assert len(regenerated) == 4
         assert {ti.region_id for ti in regenerated} == {fork.id}
 
-    def test_rerun_can_shorten_the_loop(self, completed_loop, session, clear_run):
+    def test_rerun_can_shorten_the_loop(self, completed_loop, session, clear_run) -> None:
         dr, loop, complete_pass = completed_loop
 
         clear_run(dr, session)
@@ -2597,7 +2597,7 @@ class TestWholeRunClear:
         assert {ti.region_index for ti in dr.get_task_instances(session=session)} == {1}
 
 
-def test_selected_state_patch_locks_dag_run_before_task_instances(completed_loop, session):
+def test_selected_state_patch_locks_dag_run_before_task_instances(completed_loop, session) -> None:
     dr, loop, _ = completed_loop
     selected = next(
         ti
@@ -2629,7 +2629,7 @@ def test_selected_state_patch_locks_dag_run_before_task_instances(completed_loop
 
 
 @pytest.mark.backend("mysql", "postgres")
-def test_selected_state_patch_and_clear_take_locks_in_the_same_order(completed_loop, session):
+def test_selected_state_patch_and_clear_take_locks_in_the_same_order(completed_loop, session) -> None:
     dr, loop, _ = completed_loop
     selected = next(
         ti
@@ -2692,7 +2692,7 @@ def test_selected_state_patch_and_clear_take_locks_in_the_same_order(completed_l
             future.result(timeout=30)
 
 
-def test_ordinary_loop_task_clear_does_not_allocate_fork(completed_loop, session):
+def test_ordinary_loop_task_clear_does_not_allocate_fork(completed_loop, session) -> None:
     dr, loop, complete_pass = completed_loop
     selected = next(
         ti

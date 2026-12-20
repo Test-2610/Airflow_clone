@@ -59,7 +59,7 @@ class TestGetLogin(TestAuthEndpoint):
         ],
     )
     @patch("airflow.api_fastapi.core_api.routes.public.auth.is_safe_url", return_value=True)
-    def test_should_respond_307(self, mock_is_safe_url, test_client, params):
+    def test_should_respond_307(self, mock_is_safe_url, test_client, params) -> None:
         response = test_client.get("/auth/login", follow_redirects=False, params=params)
 
         assert response.status_code == 307
@@ -71,7 +71,7 @@ class TestGetLogin(TestAuthEndpoint):
         )
 
     @patch("airflow.api_fastapi.core_api.routes.public.auth.is_safe_url", return_value=True)
-    def test_next_url_correctly_encoded(self, mock_is_safe_url, test_client):
+    def test_next_url_correctly_encoded(self, mock_is_safe_url, test_client) -> None:
         """Test that special characters in the next URL are correctly url encoded."""
         next_url = "http://localhost:8080/dags/my_dag/runs/manual__2026-03-02T12:45:13.113989+00:00/tasks/t"
         response = test_client.get("/auth/login", follow_redirects=False, params={"next": next_url})
@@ -94,7 +94,7 @@ class TestGetLogin(TestAuthEndpoint):
         ],
     )
     @conf_vars({("api", "base_url"): "http://localhost:8080/prefix"})
-    def test_should_respond_400(self, test_client, params):
+    def test_should_respond_400(self, test_client, params) -> None:
         response = test_client.get("/auth/login", follow_redirects=False, params=params)
 
         assert response.status_code == 400
@@ -177,7 +177,7 @@ class TestLogout(TestAuthEndpoint):
             cookies = response.headers.get_list("set-cookie")
             assert any(f"{COOKIE_NAME_JWT_TOKEN}=" in c for c in cookies)
 
-    def test_logout_with_invalid_token_does_not_raise(self, test_client):
+    def test_logout_with_invalid_token_does_not_raise(self, test_client) -> None:
         """Test that logout with an invalid token does not raise."""
         test_client.app.state.auth_manager.get_url_logout.return_value = None
 
@@ -188,7 +188,7 @@ class TestLogout(TestAuthEndpoint):
         assert response.status_code == 307
 
     @patch("airflow.api_fastapi.core_api.routes.public.auth.get_cookie_path", return_value=SUBPATH)
-    def test_logout_cookie_uses_subpath(self, mock_cookie_path, test_client):
+    def test_logout_cookie_uses_subpath(self, mock_cookie_path, test_client) -> None:
         """Cookies must use the subpath so they are scoped to the correct instance."""
         test_client.app.state.auth_manager.get_url_logout.return_value = None
 
@@ -235,7 +235,7 @@ class TestLogoutTokenRevocation:
         with TestClient(logout_app, base_url="http://testserver/api/v2") as client:
             yield client
 
-    def test_logout_revokes_token(self, logout_client):
+    def test_logout_revokes_token(self, logout_client) -> None:
         """Test that logout revokes the JWT token and persists it in the database."""
         now = int(time.time())
         auth_manager = logout_client.app.state.auth_manager
@@ -261,7 +261,7 @@ class TestLogoutTokenRevocation:
         assert response.status_code == 307
         assert RevokedToken.is_revoked("test-jti-123") is True
 
-    def test_logout_without_cookie_does_not_revoke(self, logout_client):
+    def test_logout_without_cookie_does_not_revoke(self, logout_client) -> None:
         """Test that logout without a cookie does not attempt to revoke."""
         auth_manager = logout_client.app.state.auth_manager
         with patch.object(auth_manager, "get_url_logout", return_value=None):
@@ -288,7 +288,7 @@ class TestLogoutTokenRevocation:
             algorithm=signer.algorithm,
         )
 
-    def test_logout_revokes_a_bearer_token(self, logout_client):
+    def test_logout_revokes_a_bearer_token(self, logout_client) -> None:
         """A bearer-only logout must revoke the token it presented.
 
         Clients calling the API authenticate with `Authorization: Bearer`, and there is
@@ -309,7 +309,7 @@ class TestLogoutTokenRevocation:
         assert response.status_code == 307
         assert RevokedToken.is_revoked("test-jti-bearer") is True
 
-    def test_logout_revokes_every_credential_presented(self, logout_client):
+    def test_logout_revokes_every_credential_presented(self, logout_client) -> None:
         """Both a bearer and a cookie presented together must both be revoked.
 
         Revoking only the precedence-selected one would leave the other valid after the
@@ -332,7 +332,7 @@ class TestLogoutTokenRevocation:
         assert RevokedToken.is_revoked("test-jti-both-cookie") is True
 
     @pytest.mark.parametrize("separate_headers", [False, True], ids=["one-header", "two-headers"])
-    def test_logout_revokes_every_token_cookie(self, logout_client, separate_headers):
+    def test_logout_revokes_every_token_cookie(self, logout_client, separate_headers) -> None:
         """A browser holding ``_token`` cookies for several paths sends them all; each is revoked."""
         auth_manager = logout_client.app.state.auth_manager
         cookies = [
@@ -348,7 +348,7 @@ class TestLogoutTokenRevocation:
         assert RevokedToken.is_revoked("test-jti-root-path") is True
         assert RevokedToken.is_revoked("test-jti-subpath") is True
 
-    def test_logout_revokes_a_bounded_number_of_token_cookies(self, logout_client):
+    def test_logout_revokes_a_bounded_number_of_token_cookies(self, logout_client) -> None:
         """Logout needs no authentication, so a request piling up ``_token`` cookies must not make it validate them all."""
         auth_manager = logout_client.app.state.auth_manager
         jtis = [f"test-jti-{i}" for i in range(MAX_TOKENS_REVOKED_PER_LOGOUT + 1)]
@@ -395,7 +395,7 @@ class TestLogoutTokenRevocation:
         assert RevokedToken.is_revoked("test-jti-trusted-bearer") is True
         assert RevokedToken.is_revoked("test-jti-trusted-cookie") is True
 
-    def test_logout_revokes_a_bearer_token_before_an_external_redirect(self, logout_client):
+    def test_logout_revokes_a_bearer_token_before_an_external_redirect(self, logout_client) -> None:
         """The bearer must be revoked even when the auth manager redirects away."""
         auth_manager = logout_client.app.state.auth_manager
         token_str = self._mint(auth_manager, "test-jti-bearer-redirect")
@@ -410,7 +410,7 @@ class TestLogoutTokenRevocation:
         assert response.status_code == 307
         assert RevokedToken.is_revoked("test-jti-bearer-redirect") is True
 
-    def test_logout_revokes_token_when_logout_url_redirects(self, logout_client):
+    def test_logout_revokes_token_when_logout_url_redirects(self, logout_client) -> None:
         """Token must be revoked before the redirect when get_url_logout returns a URL."""
         now = int(time.time())
         auth_manager = logout_client.app.state.auth_manager
@@ -434,7 +434,7 @@ class TestLogoutTokenRevocation:
         assert response.headers["location"] == "http://external/logout"
         assert RevokedToken.is_revoked("test-jti-redirect-456") is True
 
-    def test_logout_clears_cookie_when_logout_url_redirects(self, logout_client):
+    def test_logout_clears_cookie_when_logout_url_redirects(self, logout_client) -> None:
         """The local session cookie is cleared on the external-logout redirect too, not only revoked."""
         auth_manager = logout_client.app.state.auth_manager
         token_str = self._mint(auth_manager, "test-jti-redirect-cookie")
@@ -455,7 +455,7 @@ class TestLogoutTokenRevocation:
         cookies = response.headers.get_list("set-cookie")
         assert any(c.startswith(f"{COOKIE_NAME_JWT_TOKEN}=") and "Max-Age=0" in c for c in cookies)
 
-    def test_logout_clears_cookie_when_revocation_cannot_be_recorded(self, logout_client):
+    def test_logout_clears_cookie_when_revocation_cannot_be_recorded(self, logout_client) -> None:
         """A failed revocation write does not leave the browser session in place."""
         from sqlalchemy.exc import SQLAlchemyError
 

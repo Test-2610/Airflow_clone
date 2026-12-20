@@ -63,7 +63,7 @@ def _claim_callback(source, client, bundle):
 
 
 @pytest.mark.parametrize("callback_type", [DagCallbackRequest, TaskCallbackRequest, EmailRequest])
-def test_callback_lifecycle_preserves_equal_payload_claim_identity(api_source, callback_type):
+def test_callback_lifecycle_preserves_equal_payload_claim_identity(api_source, callback_type) -> None:
     source, client, bundle = api_source
     assert not source.has_outstanding_work()
     fields = dict(
@@ -141,7 +141,7 @@ def test_callback_lifecycle_preserves_equal_payload_claim_identity(api_source, c
     assert not source.has_outstanding_work()
 
 
-def test_callback_finish_does_not_acknowledge_priority_claim_for_same_attempt(api_source):
+def test_callback_finish_does_not_acknowledge_priority_claim_for_same_attempt(api_source) -> None:
     source, client, bundle = api_source
     request, callback_work = _claim_callback(source, client, bundle)
     source.callback_queued(request)
@@ -169,7 +169,7 @@ def test_callback_finish_does_not_acknowledge_priority_claim_for_same_attempt(ap
     assert not source.has_outstanding_work()
 
 
-def test_priority_finish_keeps_newer_claim_for_same_file(api_source):
+def test_priority_finish_keeps_newer_claim_for_same_file(api_source) -> None:
     source, client, bundle = api_source
     first, second = [make_work(bundle.name) for _ in range(2)]
     client.claim_work.return_value = [first]
@@ -237,7 +237,7 @@ def test_flush_attempts_independent_claims_before_retrying_transient_errors(api_
 
 
 @pytest.mark.parametrize("status_code", [400, 403, 404, 409])
-def test_flush_discards_permanent_refusal_and_continues(api_source, status_code):
+def test_flush_discards_permanent_refusal_and_continues(api_source, status_code) -> None:
     source, client, bundle = api_source
     request, callback_work = _claim_callback(source, client, bundle)
     source.callback_discarded(request)
@@ -257,7 +257,7 @@ def test_flush_discards_permanent_refusal_and_continues(api_source, status_code)
 
 
 @mock.patch("airflow.dag_processing.api_requested_work.time.monotonic", autospec=True, return_value=10)
-def test_flush_preserves_pending_work_after_deadline(monotonic, api_source):
+def test_flush_preserves_pending_work_after_deadline(monotonic, api_source) -> None:
     source, client, bundle = api_source
     request, work = _claim_callback(source, client, bundle)
     source.callback_discarded(request)
@@ -324,7 +324,7 @@ def test_draining_run_fails_once_acknowledgments_make_no_progress_for_the_job_he
 @conf_vars(
     {("dag_processor", "job_heartbeat_timeout"): "3", ("dag_processor", "health_check_threshold"): "3"}
 )
-def test_callback_preparation_expiry_withholds_claim_once(monotonic, api_source):
+def test_callback_preparation_expiry_withholds_claim_once(monotonic, api_source) -> None:
     source, client, bundle = api_source
     request, work = _claim_callback(source, client, bundle)
     assert source.is_callback_preparation_ready(request)
@@ -356,7 +356,7 @@ def test_callback_preparation_expiry_withholds_claim_once(monotonic, api_source)
 @conf_vars(
     {("dag_processor", "job_heartbeat_timeout"): "3", ("dag_processor", "health_check_threshold"): "3"}
 )
-def test_interrupted_callback_retries_until_its_first_failure_expires(monotonic, api_source, outcome):
+def test_interrupted_callback_retries_until_its_first_failure_expires(monotonic, api_source, outcome) -> None:
     source, client, bundle = api_source
     request, work = _claim_callback(source, client, bundle)
     client.claim_work.return_value = []
@@ -399,7 +399,7 @@ def test_interrupted_callback_retries_until_its_first_failure_expires(monotonic,
 @conf_vars(
     {("dag_processor", "job_heartbeat_timeout"): "3", ("dag_processor", "health_check_threshold"): "3"}
 )
-def test_interrupted_callback_keeps_the_expiry_of_its_failed_preparation(monotonic, api_source):
+def test_interrupted_callback_keeps_the_expiry_of_its_failed_preparation(monotonic, api_source) -> None:
     source, client, bundle = api_source
     request, _ = _claim_callback(source, client, bundle)
     client.claim_work.return_value = []
@@ -448,7 +448,7 @@ def test_inventory_reconciles_only_authoritative_missing_files(
         client.acknowledge_work.assert_not_called()
 
 
-def test_unusable_bundle_keeps_active_claim_until_attempt_finishes(api_source):
+def test_unusable_bundle_keeps_active_claim_until_attempt_finishes(api_source) -> None:
     source, client, bundle = api_source
     work = [make_work(bundle.name, path) for path in ("a.py", "missing.py")]
     client.claim_work.return_value = work
@@ -471,7 +471,7 @@ def test_unusable_bundle_keeps_active_claim_until_attempt_finishes(api_source):
     assert not source.has_outstanding_work()
 
 
-def test_priority_capacity_retains_unavailable_claims_without_blocking_healthy_bundles(api_source):
+def test_priority_capacity_retains_unavailable_claims_without_blocking_healthy_bundles(api_source) -> None:
     source, client, bundle = api_source
     work = [make_work(bundle.name, path) for path in ("a.py", "missing.py")]
     client.claim_work.return_value = work
@@ -496,7 +496,7 @@ def test_priority_capacity_retains_unavailable_claims_without_blocking_healthy_b
 
 
 @pytest.mark.parametrize("supports_versioning", [False, True])
-def test_callbacks_are_claimed_only_for_initialized_bundles(api_source, supports_versioning):
+def test_callbacks_are_claimed_only_for_initialized_bundles(api_source, supports_versioning) -> None:
     source, client, bundle = api_source
     bundle.supports_versioning = supports_versioning
     bundle.is_initialized = False
@@ -508,7 +508,7 @@ def test_callbacks_are_claimed_only_for_initialized_bundles(api_source, supports
     client.claim_work.assert_called_with("callbacks", [bundle.name], 2)
 
 
-def test_claims_held_for_a_bundle_that_is_not_offered_take_no_capacity(api_source):
+def test_claims_held_for_a_bundle_that_is_not_offered_take_no_capacity(api_source) -> None:
     source, client, bundle = api_source
     healthy = LocalDagBundle(name="healthy", path=str(bundle.path), refresh_interval=0)
     healthy.is_initialized = True
@@ -531,7 +531,7 @@ def test_claims_held_for_a_bundle_that_is_not_offered_take_no_capacity(api_sourc
 
 
 @pytest.mark.parametrize(("deferred", "eligible"), [(1, ["testing", "healthy"]), (2, ["healthy"])])
-def test_deferred_callbacks_do_not_take_other_bundles_capacity(api_source, deferred, eligible):
+def test_deferred_callbacks_do_not_take_other_bundles_capacity(api_source, deferred, eligible) -> None:
     source, client, bundle = api_source
     healthy = LocalDagBundle(name="healthy", path=str(bundle.path), refresh_interval=0)
     healthy.is_initialized = True
@@ -558,7 +558,7 @@ def test_deferred_callbacks_do_not_take_other_bundles_capacity(api_source, defer
 
 @pytest.mark.parametrize("kind", ["callbacks", "priority"])
 @pytest.mark.parametrize("failure", [httpx2.ConnectError("unavailable"), make_status_error(503)])
-def test_claim_failure_retains_outstanding_work(api_source, caplog, kind, failure):
+def test_claim_failure_retains_outstanding_work(api_source, caplog, kind, failure) -> None:
     source, client, bundle = api_source
     if kind == "callbacks":
         request, _ = _claim_callback(source, client, bundle)

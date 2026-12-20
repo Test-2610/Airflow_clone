@@ -49,7 +49,7 @@ class TestCursorPagination:
         sp.to_orm(select(TaskInstance))
         return sp
 
-    def test_encode_decode_cursor_roundtrip(self):
+    def test_encode_decode_cursor_roundtrip(self) -> None:
         sp = self._make_sort_param_with_resolved_columns(["start_date"])
         row = MagicMock(spec=["start_date", "id"])
         row.start_date = "2024-01-15T10:00:00+00:00"
@@ -63,21 +63,21 @@ class TestCursorPagination:
             "019462ab-1234-5678-9abc-def012345678",
         ]
 
-    def test_decode_cursor_invalid_base64(self):
+    def test_decode_cursor_invalid_base64(self) -> None:
         with pytest.raises(HTTPException, match="Invalid cursor token"):
             decode_cursor("not-valid-base64!!!")
 
-    def test_decode_cursor_invalid_msgpack(self):
+    def test_decode_cursor_invalid_msgpack(self) -> None:
         token = base64.urlsafe_b64encode(b"not-msgpack").decode().rstrip("=")
         with pytest.raises(HTTPException, match="Invalid cursor token"):
             decode_cursor(token)
 
-    def test_decode_cursor_not_a_list(self):
+    def test_decode_cursor_not_a_list(self) -> None:
         token = _msgpack_cursor_token({"wrong": "type"})
         with pytest.raises(HTTPException, match="Invalid cursor token structure"):
             decode_cursor(token)
 
-    def test_encode_cursor_works_without_prior_to_orm(self):
+    def test_encode_cursor_works_without_prior_to_orm(self) -> None:
         """get_resolved_columns now lazily resolves, so to_orm is no longer required before encode."""
         sp = SortParam(["id"], TaskInstance)
         sp.set_value(["id"])
@@ -87,7 +87,7 @@ class TestCursorPagination:
         decoded = decode_cursor(token)
         assert decoded == ["019462ab-1234-5678-9abc-def012345678"]
 
-    def test_encode_cursor_with_column_form_to_replace_falls_back_to_row_attr(self):
+    def test_encode_cursor_with_column_form_to_replace_falls_back_to_row_attr(self) -> None:
         """Column-form ``to_replace`` should still allow cursor encoding via row attribute access."""
         sp = SortParam(["id", "run_after"], TaskInstance, {"run_after": DagRun.run_after})
         sp.set_value(["run_after"])
@@ -104,7 +104,7 @@ class TestCursorPagination:
             "019462ab-1234-5678-9abc-def012345678",
         ]
 
-    def test_encode_cursor_column_form_to_replace_raises_when_attribute_absent(self):
+    def test_encode_cursor_column_form_to_replace_raises_when_attribute_absent(self) -> None:
         """
         ``encode_cursor`` must raise ``NotImplementedError`` (not silently encode ``None``)
         when a column-form ``to_replace`` key has no corresponding attribute on the row object.
@@ -121,14 +121,14 @@ class TestCursorPagination:
         with pytest.raises(NotImplementedError, match="data_interval_start"):
             encode_cursor(row, sp)
 
-    def test_apply_cursor_filter_wrong_value_count(self):
+    def test_apply_cursor_filter_wrong_value_count(self) -> None:
         sp = self._make_sort_param_with_resolved_columns(["start_date"])
         token = _msgpack_cursor_token(["only-one-value"])
 
         with pytest.raises(HTTPException, match="does not match"):
             apply_cursor_filter(select(TaskInstance), token, sp, "sqlite")
 
-    def test_apply_cursor_filter_ascending(self):
+    def test_apply_cursor_filter_ascending(self) -> None:
         sp = self._make_sort_param_with_resolved_columns(["start_date"])
         values = [
             datetime(2024, 1, 15, 10, 0, 0, tzinfo=UTC),
@@ -140,7 +140,7 @@ class TestCursorPagination:
         sql = str(stmt)
         assert ">" in sql
 
-    def test_apply_cursor_filter_descending(self):
+    def test_apply_cursor_filter_descending(self) -> None:
         sp = self._make_sort_param_with_resolved_columns(["-start_date"])
         values = [
             datetime(2024, 1, 15, 10, 0, 0, tzinfo=UTC),
@@ -152,7 +152,7 @@ class TestCursorPagination:
         sql = str(stmt)
         assert "<" in sql
 
-    def test_sort_param_get_resolved_columns(self):
+    def test_sort_param_get_resolved_columns(self) -> None:
         sp = self._make_sort_param_with_resolved_columns(["start_date"])
         resolved = sp.get_resolved_columns()
 
@@ -162,7 +162,7 @@ class TestCursorPagination:
         assert resolved[1][0] == "id"
         assert resolved[1][2] is False
 
-    def test_sort_param_get_resolved_columns_descending(self):
+    def test_sort_param_get_resolved_columns_descending(self) -> None:
         sp = self._make_sort_param_with_resolved_columns(["-start_date"])
         resolved = sp.get_resolved_columns()
 
@@ -172,14 +172,14 @@ class TestCursorPagination:
         assert resolved[1][0] == "id"
         assert resolved[1][2] is True
 
-    def test_sort_param_pk_not_duplicated_when_sorting_by_id(self):
+    def test_sort_param_pk_not_duplicated_when_sorting_by_id(self) -> None:
         sp = self._make_sort_param_with_resolved_columns(["id"])
         resolved = sp.get_resolved_columns()
 
         assert len(resolved) == 1
         assert resolved[0][0] == "id"
 
-    def test_apply_cursor_filter_null_value_does_not_raise(self):
+    def test_apply_cursor_filter_null_value_does_not_raise(self) -> None:
         """Cursor tokens with None values (nullable sort columns) must not crash.
 
         When order_by=rendered_map_index and no map_index_template is set,
@@ -250,7 +250,7 @@ class TestKeysetPaginationNullableColumn:
             pytest.param(["-val"], [6, 5, 4, 3, 2, 1], id="descending-nulls-last"),
         ],
     )
-    def test_forward_pagination_returns_all_rows(self, order_by, expected_order):
+    def test_forward_pagination_returns_all_rows(self, order_by, expected_order) -> None:
         model, session = self._seed_session([(1, None), (2, None), (3, None), (4, "a"), (5, "b"), (6, "c")])
         try:
             sort = SortParam(["val"], model)
@@ -263,7 +263,7 @@ class TestKeysetPaginationNullableColumn:
         assert len(collected) == len(set(collected)), f"rows duplicated: {collected}"
         assert collected == expected_order
 
-    def test_multiple_nullable_columns_no_rows_dropped(self):
+    def test_multiple_nullable_columns_no_rows_dropped(self) -> None:
         """Two nullable sort columns: every NULL/non-NULL combination paged exactly once."""
         from sqlalchemy import Integer, create_engine
         from sqlalchemy.orm import Session, declarative_base
@@ -296,7 +296,7 @@ class TestKeysetPaginationNullableColumn:
         assert sorted(collected) == [1, 2, 3, 4, 5, 6], f"rows dropped/duplicated: {collected}"
         assert len(collected) == len(set(collected)), f"rows duplicated: {collected}"
 
-    def test_nullable_column_without_nulls_unaffected(self):
+    def test_nullable_column_without_nulls_unaffected(self) -> None:
         """The common case (a nullable column that happens to hold no NULLs) still pages correctly."""
         model, session = self._seed_session([(1, "a"), (2, "b"), (3, "c"), (4, "d"), (5, "e")])
         try:
@@ -342,7 +342,7 @@ class TestKeysetPaginationNullableColumn:
             ),
         ],
     )
-    def test_backward_pagination_mirrors_forward(self, rows, order_by, page_size):
+    def test_backward_pagination_mirrors_forward(self, rows, order_by, page_size) -> None:
         """Paging backward yields the same rows as paging forward, only reversed.
 
         The backward path must exclude only the boundary row (the last sort key uses a strict

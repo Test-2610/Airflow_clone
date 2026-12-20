@@ -41,7 +41,7 @@ def get_supported_schema_keys() -> set[str]:
     return {key for key, spec in schema["properties"].items() if "deprecated" not in spec}
 
 
-def test_provider_info_response_declares_every_schema_key():
+def test_provider_info_response_declares_every_schema_key() -> None:
     """
     Keys ``ProviderInfoResponse`` does not declare are dropped from the API response without
     raising, so a key added to ``provider_info.schema.json`` has to fail here rather than go

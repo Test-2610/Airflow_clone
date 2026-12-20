@@ -237,7 +237,7 @@ def populated_predecessor(predecessor):
     return connection, config
 
 
-def test_upgrade_emits_mysql_sql_offline_without_live_schema_reads(capsys, monkeypatch):
+def test_upgrade_emits_mysql_sql_offline_without_live_schema_reads(capsys, monkeypatch) -> None:
     monkeypatch.setattr(settings, "SQL_ALCHEMY_CONN", "mysql://")
 
     command.upgrade(_get_alembic_config(), f"{PREDECESSOR}:{REVISION}", sql=True)
@@ -254,7 +254,7 @@ def test_upgrade_emits_mysql_sql_offline_without_live_schema_reads(capsys, monke
     assert "ALGORITHM=COPY" not in emitted
 
 
-def test_offline_sql_refuses_what_it_cannot_verify_or_render(monkeypatch):
+def test_offline_sql_refuses_what_it_cannot_verify_or_render(monkeypatch) -> None:
     monkeypatch.setattr(settings, "SQL_ALCHEMY_CONN", "postgresql://")
     with pytest.raises(RuntimeError, match="Offline downgrade cannot verify retained attempt ownership"):
         command.downgrade(_get_alembic_config(), f"{REVISION}:{PREDECESSOR}", sql=True)
@@ -266,7 +266,7 @@ def test_offline_sql_refuses_what_it_cannot_verify_or_render(monkeypatch):
         command.upgrade(_get_alembic_config(), f"{PREDECESSOR}:{REVISION}", sql=True)
 
 
-def test_upgrade_retains_history_and_legacy_owner(populated_predecessor):
+def test_upgrade_retains_history_and_legacy_owner(populated_predecessor) -> None:
     connection, config = populated_predecessor
     foreign_key_checks = (
         connection.scalar(sa.text("SELECT @@SESSION.foreign_key_checks"))
@@ -391,7 +391,7 @@ def archive_attempt_at_live_try(connection) -> UUID:
     return archived_id
 
 
-def test_upgrade_discards_only_history_conflicting_with_live_try(populated_predecessor):
+def test_upgrade_discards_only_history_conflicting_with_live_try(populated_predecessor) -> None:
     connection, config = populated_predecessor
     conflicting_id = archive_attempt_at_live_try(connection)
 
@@ -447,7 +447,7 @@ def test_upgrade_keeps_history_archived_at_the_try_of_a_live_row_that_never_ran_
     }
 
 
-def test_upgrade_does_not_suppress_unrelated_history_identity_conflict(populated_predecessor):
+def test_upgrade_does_not_suppress_unrelated_history_identity_conflict(populated_predecessor) -> None:
     connection, config = populated_predecessor
     history = table(connection, "task_instance_history", "task_instance_id")
     connection.execute(history.update().values(task_instance_id=CURRENT_ID))
@@ -540,7 +540,7 @@ def test_empty_downgrade_restores_predecessor_constraints(predecessor):
     assert constraints() == before
 
 
-def test_postgresql_upgrade_preserves_legacy_heap_and_index_files(populated_predecessor):
+def test_postgresql_upgrade_preserves_legacy_heap_and_index_files(populated_predecessor) -> None:
     connection, config = populated_predecessor
     if connection.dialect.name != "postgresql":
         pytest.skip("PostgreSQL physical storage invariant")
@@ -568,7 +568,7 @@ def test_postgresql_upgrade_preserves_legacy_heap_and_index_files(populated_pred
     assert constraints == [(False, "legacy_task_data_owner"), (False, "legacy_task_data_owner")]
 
 
-def test_upgrade_enforces_current_and_public_try_uniqueness(populated_predecessor):
+def test_upgrade_enforces_current_and_public_try_uniqueness(populated_predecessor) -> None:
     connection, config = populated_predecessor
     command.upgrade(config, REVISION)
     ti = table(connection, "task_instance", "id")
@@ -591,7 +591,7 @@ def test_upgrade_enforces_current_and_public_try_uniqueness(populated_predecesso
     connection.execute(ti.insert().values(**(row | {"try_number": 4}), id=uuid4(), working_set=None))
 
 
-def test_upgrade_preserves_uuid_children_and_legacy_cascades(populated_predecessor):
+def test_upgrade_preserves_uuid_children_and_legacy_cascades(populated_predecessor) -> None:
     connection, config = populated_predecessor
     command.upgrade(config, REVISION)
     if connection.dialect.name == "sqlite":
@@ -730,7 +730,7 @@ def assert_upgraded_schema_untouched(connection):
 
 
 @pytest.mark.parametrize("legacy_store", ["xcom", "rendered_task_instance_fields"])
-def test_downgrade_rejects_owner_that_changed_coordinates(populated_predecessor, legacy_store):
+def test_downgrade_rejects_owner_that_changed_coordinates(populated_predecessor, legacy_store) -> None:
     connection, config = populated_predecessor
     other_store = {"xcom", "rendered_task_instance_fields"} - {legacy_store}
     for name in ("hitl_detail_history", "task_instance_history", *other_store):
@@ -745,7 +745,7 @@ def test_downgrade_rejects_owner_that_changed_coordinates(populated_predecessor,
     assert_upgraded_schema_untouched(connection)
 
 
-def test_downgrade_deletes_stale_owner_of_an_attempt_retried_after_promotion(populated_predecessor):
+def test_downgrade_deletes_stale_owner_of_an_attempt_retried_after_promotion(populated_predecessor) -> None:
     connection, config = populated_predecessor
     for name in ("xcom", "rendered_task_instance_fields", "hitl_detail_history", "task_instance_history"):
         connection.execute(table(connection, name).delete())
@@ -764,7 +764,7 @@ def test_downgrade_deletes_stale_owner_of_an_attempt_retried_after_promotion(pop
     }
 
 
-def test_downgrade_ignores_owner_that_changed_coordinates_without_legacy_rows(populated_predecessor):
+def test_downgrade_ignores_owner_that_changed_coordinates_without_legacy_rows(populated_predecessor) -> None:
     connection, config = populated_predecessor
     for name in ("xcom", "rendered_task_instance_fields", "hitl_detail_history", "task_instance_history"):
         connection.execute(table(connection, name).delete())
@@ -800,7 +800,7 @@ def test_downgrade_rejects_attempts_sharing_coordinates(populated_predecessor, d
     assert_upgraded_schema_untouched(connection)
 
 
-def test_downgrade_rejects_archived_attempts_without_a_current_attempt(populated_predecessor):
+def test_downgrade_rejects_archived_attempts_without_a_current_attempt(populated_predecessor) -> None:
     connection, config = populated_predecessor
     insert_neighbour_dag_runs(connection)
     connection.commit()
@@ -838,7 +838,7 @@ def test_downgrade_keeps_only_the_latest_attempt_of_a_task_first_run_after_upgra
     } == {("ownership", "manual", "neighbour", -1): {"f": "second"}}
 
 
-def test_downgrade_replaces_legacy_xcom_key_by_key(populated_predecessor):
+def test_downgrade_replaces_legacy_xcom_key_by_key(populated_predecessor) -> None:
     connection, config = populated_predecessor
     dag_runs = insert_neighbour_dag_runs(connection)
     legacy_xcom = table(connection, "xcom")
@@ -894,7 +894,7 @@ def test_downgrade_replaces_legacy_xcom_key_by_key(populated_predecessor):
     }
 
 
-def test_downgrade_carries_payload_columns_back(populated_predecessor):
+def test_downgrade_carries_payload_columns_back(populated_predecessor) -> None:
     connection, config = populated_predecessor
     command.upgrade(config, REVISION)
     created_id = insert_attempt(connection, task_id="created_after_upgrade")
@@ -919,7 +919,7 @@ def test_downgrade_carries_payload_columns_back(populated_predecessor):
     }
 
 
-def test_downgrade_copies_attempts_that_wrote_only_one_store(populated_predecessor):
+def test_downgrade_copies_attempts_that_wrote_only_one_store(populated_predecessor) -> None:
     connection, config = populated_predecessor
     command.upgrade(config, REVISION)
     insert_xcom_v2(connection, insert_attempt(connection, task_id="only_xcom"), "k", "v")
@@ -934,7 +934,7 @@ def test_downgrade_copies_attempts_that_wrote_only_one_store(populated_predecess
     }
 
 
-def test_downgrade_copies_attempts_created_next_to_an_owned_coordinate(populated_predecessor):
+def test_downgrade_copies_attempts_created_next_to_an_owned_coordinate(populated_predecessor) -> None:
     connection, config = populated_predecessor
     insert_neighbour_dag_runs(connection)
     connection.commit()
@@ -952,7 +952,7 @@ def test_downgrade_copies_attempts_created_next_to_an_owned_coordinate(populated
     )
 
 
-def test_downgrade_keeps_legacy_data_of_neighbouring_coordinates(populated_predecessor):
+def test_downgrade_keeps_legacy_data_of_neighbouring_coordinates(populated_predecessor) -> None:
     connection, config = populated_predecessor
     dag_runs = insert_neighbour_dag_runs(connection)
     for overrides in NEIGHBOURS.values():
@@ -988,7 +988,7 @@ def test_downgrade_keeps_legacy_data_of_neighbouring_coordinates(populated_prede
     assert sorted(tuple(getattr(row, name) for name in COORDINATE_KEY) for row in rendered_fields) == expected
 
 
-def test_downgrade_keeps_dags_sharing_a_run_id_apart(populated_predecessor):
+def test_downgrade_keeps_dags_sharing_a_run_id_apart(populated_predecessor) -> None:
     connection, config = populated_predecessor
     insert_neighbour_dag_runs(connection)
     insert_dag_run(connection, FOURTH_DAG_RUN_ID, "third", "manual")
@@ -1054,7 +1054,7 @@ def test_downgrade_replaces_legacy_data_of_a_retried_attempt_with_its_successors
     }
 
 
-def test_downgrade_restores_archived_attempts_to_history(populated_predecessor):
+def test_downgrade_restores_archived_attempts_to_history(populated_predecessor) -> None:
     connection, config = populated_predecessor
     history = table(connection, "task_instance_history", "task_instance_id", "dag_version_id")
     hitl_history = table(connection, "hitl_detail_history", "ti_history_id")
@@ -1130,7 +1130,7 @@ def test_downgrade_to_the_previous_release_holds_a_pending_attempt_at_its_last_a
 
 
 @pytest.mark.parametrize("source_problem", ["unvalidated", "reanchored"])
-def test_postgresql_rejects_unsupported_source_before_ddl(populated_predecessor, source_problem):
+def test_postgresql_rejects_unsupported_source_before_ddl(populated_predecessor, source_problem) -> None:
     connection, config = populated_predecessor
     if connection.dialect.name != "postgresql":
         pytest.skip("PostgreSQL source constraint validation")

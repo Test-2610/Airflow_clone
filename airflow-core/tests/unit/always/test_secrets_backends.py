@@ -60,11 +60,11 @@ class TestBaseSecretsBackend:
         ],
         ids=["default", "with_sep"],
     )
-    def test_build_path(self, kwargs, output):
+    def test_build_path(self, kwargs, output) -> None:
         build_path = BaseSecretsBackend.build_path
         assert build_path(**kwargs) == output
 
-    def test_connection_env_secrets_backend(self):
+    def test_connection_env_secrets_backend(self) -> None:
         sample_conn_1 = SampleConn("sample_1", "A")
         env_secrets_backend = EnvironmentVariablesBackend()
         env_secrets_backend._set_connection_class(Connection)
@@ -74,7 +74,7 @@ class TestBaseSecretsBackend:
         # we could make this more precise by defining __eq__ method for Connection
         assert sample_conn_1.host.lower() == conn.host
 
-    def test_connection_metastore_secrets_backend(self):
+    def test_connection_metastore_secrets_backend(self) -> None:
         sample_conn_2 = SampleConn("sample_2", "A")
         with create_session() as session:
             session.add(sample_conn_2.conn)
@@ -91,14 +91,14 @@ class TestBaseSecretsBackend:
             "AIRFLOW_VAR_EMPTY_STR": "",
         },
     )
-    def test_variable_env_secrets_backend(self):
+    def test_variable_env_secrets_backend(self) -> None:
         env_secrets_backend = EnvironmentVariablesBackend()
         variable_value = env_secrets_backend.get_variable(key="hello")
         assert variable_value == "World"
         assert env_secrets_backend.get_variable(key="non_existent_key") is None
         assert env_secrets_backend.get_variable(key="empty_str") == ""
 
-    def test_variable_metastore_secrets_backend(self):
+    def test_variable_metastore_secrets_backend(self) -> None:
         Variable.set(key="hello", value="World")
         Variable.set(key="empty_str", value="")
         metastore_backend = MetastoreBackend()

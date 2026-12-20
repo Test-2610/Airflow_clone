@@ -54,14 +54,14 @@ class TestCliGetConnection:
     def setup_method(self):
         clear_db_connections(add_default_connections_back=True)
 
-    def test_cli_connection_get(self, stdout_capture):
+    def test_cli_connection_get(self, stdout_capture) -> None:
         with stdout_capture as capture:
             connection_command.connections_get(
                 self.parser.parse_args(["connections", "get", "google_cloud_default", "--output", "json"])
             )
         assert "google-cloud-platform:///default" in capture.getvalue()
 
-    def test_cli_connection_get_invalid(self):
+    def test_cli_connection_get_invalid(self) -> None:
         with pytest.raises(SystemExit, match=re.escape("Connection not found.")):
             connection_command.connections_get(self.parser.parse_args(["connections", "get", "INVALID"]))
 
@@ -87,7 +87,7 @@ class TestCliListConnections:
     def setup_method(self):
         clear_db_connections(add_default_connections_back=True)
 
-    def test_cli_connections_list_as_json(self):
+    def test_cli_connections_list_as_json(self) -> None:
         args = self.parser.parse_args(["connections", "list", "--output", "json"])
         with redirect_stdout(StringIO()) as stdout_io:
             connection_command.connections_list(args)
@@ -97,7 +97,7 @@ class TestCliListConnections:
             assert conn_type in stdout
             assert conn_id in stdout
 
-    def test_cli_connections_list_default_hides_sensitive_values(self):
+    def test_cli_connections_list_default_hides_sensitive_values(self) -> None:
         """By default list shows only conn_id and conn_type, not passwords or URI."""
         args = self.parser.parse_args(["connections", "list", "--output", "json"])
         with redirect_stdout(StringIO()) as stdout_io:
@@ -109,7 +109,7 @@ class TestCliListConnections:
         assert "conn_id" in stdout
         assert "conn_type" in stdout
 
-    def test_cli_connections_list_show_values_shows_full_details(self):
+    def test_cli_connections_list_show_values_shows_full_details(self) -> None:
         """With --show-values, list includes connection details."""
         args = self.parser.parse_args(["connections", "list", "--output", "json", "--show-values"])
         with redirect_stdout(StringIO()) as stdout_io:
@@ -118,7 +118,7 @@ class TestCliListConnections:
         assert "get_uri" in stdout
         assert "conn_id" in stdout
 
-    def test_cli_connections_list_show_values_hide_sensitive_masks_values(self):
+    def test_cli_connections_list_show_values_hide_sensitive_masks_values(self) -> None:
         """With --show-values --hide-sensitive, sensitive fields are masked."""
         args = self.parser.parse_args(
             [
@@ -142,13 +142,13 @@ class TestCliListConnections:
             # If there are masked credentials, they should be in ***:*** format in get_uri
             assert '"get_uri":' in stdout
 
-    def test_cli_connections_list_hide_sensitive_without_show_values_fails(self):
+    def test_cli_connections_list_hide_sensitive_without_show_values_fails(self) -> None:
         """--hide-sensitive without --show-values should fail."""
         args = self.parser.parse_args(["connections", "list", "--hide-sensitive"])
         with pytest.raises(SystemExit, match="--hide-sensitive can only be used with --show-values"):
             connection_command.connections_list(args)
 
-    def test_cli_connections_list_warns_about_env_var_connections(self, monkeypatch):
+    def test_cli_connections_list_warns_about_env_var_connections(self, monkeypatch) -> None:
         """An `AIRFLOW_CONN_*` environment variable should trigger a stderr warning."""
         # The module-level database cleanup fixture may seed default `AIRFLOW_CONN_*`
         # variables, so remove that ambient state before testing this specific entry.
@@ -163,7 +163,7 @@ class TestCliListConnections:
         assert "AIRFLOW_CONN_" in stderr
         assert "metadata database" in stderr
 
-    def test_cli_connections_list_does_not_warn_by_default(self, monkeypatch):
+    def test_cli_connections_list_does_not_warn_by_default(self, monkeypatch) -> None:
         """With no env-var connections or secrets backend configured, no warning is printed."""
         for key in list(os.environ):
             if key.startswith("AIRFLOW_CONN_"):
@@ -197,7 +197,7 @@ class TestUriMasking:
             ("invalid-uri", "***"),  # Falls back to full masking on parse error
         ],
     )
-    def test_mask_uri_credentials(self, uri, expected):
+    def test_mask_uri_credentials(self, uri, expected) -> None:
         result = _mask_uri_credentials(uri)
         assert result == expected
 
@@ -225,7 +225,7 @@ class TestConnectionDisplayMapper:
             pytest.param(False, True, id="extra-only-encrypted"),
         ],
     )
-    def test_maps_encryption_flags_to_correct_keys(self, mapper_fn, is_encrypted, is_extra_encrypted):
+    def test_maps_encryption_flags_to_correct_keys(self, mapper_fn, is_encrypted, is_extra_encrypted) -> None:
         conn = Connection(conn_id="test_mapper", conn_type="http")
         conn.is_encrypted = is_encrypted
         conn.is_extra_encrypted = is_extra_encrypted
@@ -263,15 +263,15 @@ class TestCliExportConnections:
             ),
         )
 
-    def test_cli_connections_export_should_return_error_for_invalid_command(self):
+    def test_cli_connections_export_should_return_error_for_invalid_command(self) -> None:
         with pytest.raises(SystemExit):
             self.parser.parse_args(["connections", "export"])
 
-    def test_cli_connections_export_should_return_error_for_invalid_format(self):
+    def test_cli_connections_export_should_return_error_for_invalid_format(self) -> None:
         with pytest.raises(SystemExit):
             self.parser.parse_args(["connections", "export", "--format", "invalid", "/path/to/file"])
 
-    def test_cli_connections_export_should_return_error_for_invalid_export_format(self, tmp_path):
+    def test_cli_connections_export_should_return_error_for_invalid_export_format(self, tmp_path) -> None:
         output_filepath = tmp_path / "connections.invalid"
         args = self.parser.parse_args(["connections", "export", output_filepath.as_posix()])
         with pytest.raises(SystemExit, match=r"Unsupported file format"):
@@ -300,7 +300,7 @@ class TestCliExportConnections:
         connection_command.connections_export(args)
         assert output_filepath.read_text() == "{}"
 
-    def test_cli_connections_export_should_export_as_json(self, tmp_path):
+    def test_cli_connections_export_should_export_as_json(self, tmp_path) -> None:
         output_filepath = tmp_path / "connections.json"
         args = self.parser.parse_args(["connections", "export", output_filepath.as_posix()])
         connection_command.connections_export(args)
@@ -328,7 +328,7 @@ class TestCliExportConnections:
         }
         assert json.loads(output_filepath.read_text()) == expected_connections
 
-    def test_cli_connections_export_should_export_as_yaml(self, tmp_path):
+    def test_cli_connections_export_should_export_as_yaml(self, tmp_path) -> None:
         output_filepath = tmp_path / "connections.yaml"
         args = self.parser.parse_args(["connections", "export", output_filepath.as_posix()])
         connection_command.connections_export(args)
@@ -400,7 +400,7 @@ class TestCliExportConnections:
         connection_command.connections_export(args)
         assert output_filepath.read_text().splitlines() == expected
 
-    def test_cli_connections_export_should_export_as_env_for_uppercase_file_extension(self, tmp_path):
+    def test_cli_connections_export_should_export_as_env_for_uppercase_file_extension(self, tmp_path) -> None:
         output_filepath = tmp_path / "connections.ENV"
         args = self.parser.parse_args(["connections", "export", output_filepath.as_posix()])
         connection_command.connections_export(args)
@@ -411,7 +411,7 @@ class TestCliExportConnections:
 
         assert output_filepath.read_text().splitlines() == expected_connections
 
-    def test_cli_connections_export_should_force_export_as_specified_format(self, tmp_path):
+    def test_cli_connections_export_should_force_export_as_specified_format(self, tmp_path) -> None:
         output_filepath = tmp_path / "connections.yaml"
         args = self.parser.parse_args(
             [
@@ -711,7 +711,7 @@ class TestCliAddConnections:
         ],
     )
     @pytest.mark.execution_timeout(120)
-    def test_cli_connection_add(self, cmd, expected_output, expected_conn, session, stdout_capture):
+    def test_cli_connection_add(self, cmd, expected_output, expected_conn, session, stdout_capture) -> None:
         if "invalid-uri-test" in cmd:
             with pytest.raises(SystemExit) as exc_info:
                 connection_command.connections_add(self.parser.parse_args(cmd))
@@ -740,7 +740,7 @@ class TestCliAddConnections:
         current_conn = session.scalar(select(Connection).where(Connection.conn_id == conn_id))
         assert expected_conn == {attr: getattr(current_conn, attr) for attr in comparable_attrs}
 
-    def test_cli_connections_add_duplicate(self):
+    def test_cli_connections_add_duplicate(self) -> None:
         conn_id = "to_be_duplicated"
         connection_command.connections_add(
             self.parser.parse_args(["connections", "add", conn_id, f"--conn-uri={TEST_URL}"])
@@ -751,7 +751,7 @@ class TestCliAddConnections:
                 self.parser.parse_args(["connections", "add", conn_id, f"--conn-uri={TEST_URL}"])
             )
 
-    def test_cli_connections_add_delete_with_missing_parameters(self):
+    def test_cli_connections_add_delete_with_missing_parameters(self) -> None:
         # Attempt to add without providing conn_uri
         with pytest.raises(
             SystemExit,
@@ -759,7 +759,7 @@ class TestCliAddConnections:
         ):
             connection_command.connections_add(self.parser.parse_args(["connections", "add", "new1"]))
 
-    def test_cli_connections_add_json_invalid_args(self):
+    def test_cli_connections_add_json_invalid_args(self) -> None:
         """Can't supply extra and json"""
         with pytest.raises(
             SystemExit,
@@ -771,7 +771,7 @@ class TestCliAddConnections:
                 )
             )
 
-    def test_cli_connections_add_json_and_uri(self):
+    def test_cli_connections_add_json_and_uri(self) -> None:
         """Can't supply both uri and json"""
         with pytest.raises(
             SystemExit,
@@ -790,7 +790,7 @@ class TestCliAddConnections:
             pytest.param("://password:type@host:42/schema", id="missing-conn-type"),
         ],
     )
-    def test_cli_connections_add_invalid_uri(self, invalid_uri):
+    def test_cli_connections_add_invalid_uri(self, invalid_uri) -> None:
         # Attempt to add with invalid uri
         with pytest.raises(SystemExit, match=r"The URI provided to --conn-uri is invalid: .*"):
             connection_command.connections_add(
@@ -799,7 +799,7 @@ class TestCliAddConnections:
                 )
             )
 
-    def test_cli_connections_add_invalid_type(self):
+    def test_cli_connections_add_invalid_type(self) -> None:
         with warnings.catch_warnings(record=True):
             connection_command.connections_add(
                 self.parser.parse_args(
@@ -807,7 +807,7 @@ class TestCliAddConnections:
                 )
             )
 
-    def test_cli_connections_add_invalid_conn_id(self):
+    def test_cli_connections_add_invalid_conn_id(self) -> None:
         with pytest.raises(SystemExit) as e:
             connection_command.connections_add(
                 self.parser.parse_args(["connections", "add", "Test$", f"--conn-uri={TEST_URL}"])
@@ -824,7 +824,7 @@ class TestCliDeleteConnections:
     def setup_method(self):
         clear_db_connections(add_default_connections_back=False)
 
-    def test_cli_delete_connections(self, session, stdout_capture):
+    def test_cli_delete_connections(self, session, stdout_capture) -> None:
         merge_conn(
             Connection(
                 conn_id="new1",
@@ -849,7 +849,7 @@ class TestCliDeleteConnections:
 
         assert result is None
 
-    def test_cli_delete_invalid_connection(self):
+    def test_cli_delete_invalid_connection(self) -> None:
         # Attempt to delete a non-existing connection
         with pytest.raises(SystemExit, match=r"Did not find a connection with `conn_id`=fake"):
             connection_command.connections_delete(self.parser.parse_args(["connections", "delete", "fake"]))
@@ -861,7 +861,7 @@ class TestCliImportConnections:
     def setup_method(self):
         clear_db_connections(add_default_connections_back=False)
 
-    def test_cli_connections_import_should_return_error_if_file_does_not_exist(self, mocker):
+    def test_cli_connections_import_should_return_error_if_file_does_not_exist(self, mocker) -> None:
         mocker.patch("os.path.exists", return_value=False)
         filepath = "/does/not/exist.json"
         with pytest.raises(SystemExit, match=r"Missing connections file."):
@@ -879,7 +879,7 @@ class TestCliImportConnections:
         ):
             connection_command.connections_import(self.parser.parse_args(["connections", "import", filepath]))
 
-    def test_cli_connections_import_should_load_connections(self, mocker):
+    def test_cli_connections_import_should_load_connections(self, mocker) -> None:
         # Sample connections to import
         expected_connections = {
             "new0": {
@@ -956,7 +956,7 @@ class TestCliImportConnections:
             }
             assert expected_imported == current_conns_as_dicts
 
-    def test_cli_connections_import_should_not_overwrite_existing_connections(self, session, mocker):
+    def test_cli_connections_import_should_not_overwrite_existing_connections(self, session, mocker) -> None:
         mocker.patch("os.path.exists", return_value=True)
         # Add a pre-existing connection "new3"
         merge_conn(
@@ -1028,7 +1028,7 @@ class TestCliImportConnections:
         # The existing connection's description should not have changed
         assert current_conns_as_dicts["new3"]["description"] == "original description"
 
-    def test_cli_connections_import_should_overwrite_existing_connections(self, mocker, session):
+    def test_cli_connections_import_should_overwrite_existing_connections(self, mocker, session) -> None:
         mocker.patch("os.path.exists", return_value=True)
         mocker.patch(
             "airflow.secrets.local_filesystem._parse_secret_file",
@@ -1123,7 +1123,7 @@ class TestCliTestConnections:
     def setup_class(self):
         clear_db_connections()
 
-    def test_cli_connections_test_success(self, mocker, stdout_capture):
+    def test_cli_connections_test_success(self, mocker, stdout_capture) -> None:
         mocker.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
         mock_test_conn = mocker.patch("airflow.providers.http.hooks.http.HttpHook.test_connection")
         conn_id = "http_default"
@@ -1132,7 +1132,7 @@ class TestCliTestConnections:
             connection_command.connections_test(self.parser.parse_args(["connections", "test", conn_id]))
             assert "Connection success!" in stdout.getvalue()
 
-    def test_cli_connections_test_fail(self, mocker, stdout_capture):
+    def test_cli_connections_test_fail(self, mocker, stdout_capture) -> None:
         mocker.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
         mock_test_conn = mocker.patch("airflow.providers.http.hooks.http.HttpHook.test_connection")
         conn_id = "http_default"
@@ -1142,13 +1142,13 @@ class TestCliTestConnections:
         assert exc_info.value.code == 1
         assert "Connection failed!\nFailed.\n\n" in stdout.getvalue()
 
-    def test_cli_connections_test_missing_conn(self, mocker, stdout_capture):
+    def test_cli_connections_test_missing_conn(self, mocker, stdout_capture) -> None:
         mocker.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
         with stdout_capture as stdout, pytest.raises(SystemExit):
             connection_command.connections_test(self.parser.parse_args(["connections", "test", "missing"]))
         assert "Connection not found.\n\n" in stdout.getvalue()
 
-    def test_cli_connections_test_disabled_by_default(self, stdout_capture):
+    def test_cli_connections_test_disabled_by_default(self, stdout_capture) -> None:
         with stdout_capture as stdout, pytest.raises(SystemExit):
             connection_command.connections_test(self.parser.parse_args(["connections", "test", "missing"]))
         assert (
@@ -1158,7 +1158,7 @@ class TestCliTestConnections:
 
 
 class TestCliCreateDefaultConnection:
-    def test_cli_create_default_connections(self, mocker):
+    def test_cli_create_default_connections(self, mocker) -> None:
         mock_db_create_default_connections = mocker.patch(
             "airflow.cli.commands.connection_command.db_create_default_connections"
         )

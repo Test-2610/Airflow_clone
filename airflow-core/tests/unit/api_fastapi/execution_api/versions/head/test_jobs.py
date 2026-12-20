@@ -138,7 +138,7 @@ def _decode(token: str) -> dict:
 
 @pytest.mark.usefixtures("as_session")
 class TestRegisterJob:
-    def test_registers_a_running_job_for_every_granted_bundle(self, client, session):
+    def test_registers_a_running_job_for_every_granted_bundle(self, client, session) -> None:
         response = _register(client, unixname="airflow")
 
         assert response.status_code == 201, response.json()
@@ -150,7 +150,7 @@ class TestRegisterJob:
         assert job.bundle_names == ["bundle_a", "bundle_b"]
         assert (job.session_id, job.registration_id) == (SESSION_ID, REGISTRATION_ID)
 
-    def test_returns_a_token_bound_to_the_job_and_its_session(self, client):
+    def test_returns_a_token_bound_to_the_job_and_its_session(self, client) -> None:
         response = _register(client, bundle_names=["bundle_b"])
 
         assert response.status_code == 201, response.json()
@@ -161,7 +161,7 @@ class TestRegisterJob:
         assert claims["dag_bundles"] == ["bundle_b"]
         assert response.json()["expires_in"] == claims["exp"] - claims["iat"]
 
-    def test_the_job_token_never_outlives_the_session_token(self, client, authenticate):
+    def test_the_job_token_never_outlives_the_session_token(self, client, authenticate) -> None:
         authenticate(
             scope="dag_processor_session",
             dag_bundles=frozenset({"bundle_a", "bundle_b"}),
@@ -174,7 +174,7 @@ class TestRegisterJob:
         assert _decode(response.json()["token"])["exp"] == NOW.timestamp() + 60
         assert response.json()["expires_in"] == 60
 
-    def test_rejects_an_empty_bundle_selection(self, client, session):
+    def test_rejects_an_empty_bundle_selection(self, client, session) -> None:
         response = _register(client, bundle_names=[])
 
         assert response.status_code == 422
@@ -201,7 +201,7 @@ class TestRegisterJob:
         }
         assert session.scalars(select(Job.id)).all() == expected_job_ids
 
-    def test_rejects_an_ungranted_bundle(self, client, session):
+    def test_rejects_an_ungranted_bundle(self, client, session) -> None:
         response = _register(client, bundle_names=["bundle_a", "bundle_c"])
 
         assert response.status_code == 403
@@ -219,7 +219,7 @@ class TestRegisterJob:
             ),
         }
     )
-    def test_records_the_teams_of_its_bundles_from_config(self, client, session):
+    def test_records_the_teams_of_its_bundles_from_config(self, client, session) -> None:
         session.add(Team(name="team_a"))
         session.commit()
 
@@ -236,7 +236,7 @@ class TestRegisterJob:
             ),
         }
     )
-    def test_a_failed_team_assignment_leaves_no_job_behind(self, client, session, monkeypatch):
+    def test_a_failed_team_assignment_leaves_no_job_behind(self, client, session, monkeypatch) -> None:
         monkeypatch.setattr(client._transport, "raise_server_exceptions", False)
 
         response = _register(client)
@@ -245,7 +245,7 @@ class TestRegisterJob:
         assert session.scalars(select(Job)).all() == []
 
     @conf_vars({("core", "multi_team"): "True", ("dag_processor", "dag_bundle_config_list"): "not json"})
-    def test_unreadable_bundle_config_leaves_no_job_behind(self, client, session, monkeypatch):
+    def test_unreadable_bundle_config_leaves_no_job_behind(self, client, session, monkeypatch) -> None:
         monkeypatch.setattr(client._transport, "raise_server_exceptions", False)
 
         response = _register(client)
@@ -253,7 +253,7 @@ class TestRegisterJob:
         assert response.status_code == 500
         assert session.scalars(select(Job)).all() == []
 
-    def test_same_registration_returns_the_same_job_with_a_fresh_token(self, client, session):
+    def test_same_registration_returns_the_same_job_with_a_fresh_token(self, client, session) -> None:
         job = _create_job(session)
 
         response = _register(client)
@@ -270,7 +270,7 @@ class TestRegisterJob:
             pytest.param({"session_id": None, "latest_heartbeat": NOW - timedelta(days=1)}, id="replaced"),
         ],
     )
-    def test_refuses_a_retired_registration(self, client, session, retired_job):
+    def test_refuses_a_retired_registration(self, client, session, retired_job) -> None:
         retired = _create_job(session, **retired_job)
 
         response = _register(client)
@@ -279,7 +279,7 @@ class TestRegisterJob:
         assert response.json()["detail"]["reason"] == "registration_retired"
         assert session.scalars(select(Job.id)).all() == [retired.id]
 
-    def test_a_retry_that_loses_the_race_resumes_the_original_registration(self, client, session):
+    def test_a_retry_that_loses_the_race_resumes_the_original_registration(self, client, session) -> None:
         engine = session.get_bind()
         originals = []
 
@@ -311,7 +311,7 @@ class TestRegisterJob:
         assert originals
         assert session.scalars(select(Job.id)).all() == [response.json()["job_id"]]
 
-    def test_refuses_a_conflicting_retry(self, client, session):
+    def test_refuses_a_conflicting_retry(self, client, session) -> None:
         _create_job(session)
 
         response = _register(client, hostname="processor-2")
@@ -319,7 +319,7 @@ class TestRegisterJob:
         assert response.status_code == 409
         assert response.json()["detail"]["reason"] == "registration_conflict"
 
-    def test_refuses_another_registration_while_the_job_is_alive(self, client, session):
+    def test_refuses_another_registration_while_the_job_is_alive(self, client, session) -> None:
         running = _create_job(session)
 
         response = _register(client, registration_id=OTHER_REGISTRATION_ID)
@@ -374,7 +374,7 @@ class TestRegisterJob:
             ),
         ],
     )
-    def test_replaces_a_stopped_job(self, client, session, previous_job, outcome):
+    def test_replaces_a_stopped_job(self, client, session, previous_job, outcome) -> None:
         previous = _create_job(session, **previous_job)
         _add_receipt(session, previous)
         other = _create_job(session, session_id=uuid7(), registration_id=uuid7())
@@ -391,7 +391,7 @@ class TestRegisterJob:
 
 
 class TestHeartbeatJob:
-    def test_records_a_heartbeat(self, client, session, authenticate, time_machine):
+    def test_records_a_heartbeat(self, client, session, authenticate, time_machine) -> None:
         job = _create_job(session)
         authenticate(scope="dag_processor", dag_bundles=frozenset({"bundle_a"}), job_id=job.id)
         time_machine.move_to(NOW + timedelta(seconds=10), tick=False)
@@ -403,7 +403,7 @@ class TestHeartbeatJob:
         session.refresh(job)
         assert job.latest_heartbeat == NOW + timedelta(seconds=10)
 
-    def test_returns_a_stop_request(self, client, session, authenticate):
+    def test_returns_a_stop_request(self, client, session, authenticate) -> None:
         job = _create_job(session, state=JobState.RESTARTING)
         authenticate(scope="dag_processor", dag_bundles=frozenset({"bundle_a"}), job_id=job.id)
 
@@ -412,7 +412,7 @@ class TestHeartbeatJob:
         assert response.status_code == 200, response.json()
         assert response.json() == {"state": "restarting"}
 
-    def test_refuses_a_token_issued_for_another_job(self, client, session, authenticate):
+    def test_refuses_a_token_issued_for_another_job(self, client, session, authenticate) -> None:
         job = _create_job(session)
         authenticate(scope="dag_processor", dag_bundles=frozenset({"bundle_a"}), job_id=job.id + 1)
 
@@ -452,7 +452,7 @@ class TestParseTokenExchange:
 
 
 class TestCompleteJob:
-    def test_records_the_final_state(self, client, session, authenticate, time_machine):
+    def test_records_the_final_state(self, client, session, authenticate, time_machine) -> None:
         job = _create_job(session)
         _add_receipt(session, job)
         other = _create_job(session, session_id=uuid7(), registration_id=uuid7())
@@ -467,7 +467,7 @@ class TestCompleteJob:
         assert (job.state, job.end_date) == (JobState.SUCCESS, NOW + timedelta(minutes=5))
         assert session.scalars(select(DagProcessorPublicationReceipt.job_id)).all() == [other.id]
 
-    def test_replay_keeps_the_first_outcome(self, client, session, authenticate):
+    def test_replay_keeps_the_first_outcome(self, client, session, authenticate) -> None:
         job = _create_job(session, state=JobState.SUCCESS, end_date=NOW)
         authenticate(scope="dag_processor", dag_bundles=frozenset({"bundle_a"}), job_id=job.id)
 
@@ -477,7 +477,7 @@ class TestCompleteJob:
         session.refresh(job)
         assert (job.state, job.end_date) == (JobState.SUCCESS, NOW)
 
-    def test_a_completion_accepted_meanwhile_is_not_overwritten(self, client, session, authenticate):
+    def test_a_completion_accepted_meanwhile_is_not_overwritten(self, client, session, authenticate) -> None:
         job = _create_job(session)
         authenticate(scope="dag_processor", dag_bundles=frozenset({"bundle_a"}), job_id=job.id)
         engine = session.get_bind()

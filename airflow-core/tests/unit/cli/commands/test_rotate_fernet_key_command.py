@@ -58,7 +58,7 @@ class TestRotateFernetKeyCommand:
         clear_db_triggers()
 
     @provide_session
-    def test_should_rotate_variable(self, *, session: Session):
+    def test_should_rotate_variable(self, *, session: Session) -> None:
         fernet_key1 = Fernet.generate_key()
         fernet_key2 = Fernet.generate_key()
         var1_key = f"{__file__}_var1"
@@ -148,7 +148,7 @@ class TestRotateFernetKeyCommand:
             assert BaseHook.get_connection(var2_key).password == "pass"
 
     @provide_session
-    def test_should_rotate_trigger_and_encrypt_plaintext_trigger(self, *, session: Session):
+    def test_should_rotate_trigger_and_encrypt_plaintext_trigger(self, *, session: Session) -> None:
         fernet_key1 = Fernet.generate_key()
         fernet_key2 = Fernet.generate_key()
         classpath = "airflow.triggers.testing.SuccessTrigger"

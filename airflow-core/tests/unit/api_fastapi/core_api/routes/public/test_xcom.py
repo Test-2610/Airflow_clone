@@ -186,7 +186,7 @@ class TestXComEndpoint:
 
 class TestGetXComEntry(TestXComEndpoint):
     @pytest.mark.parametrize("mapped", [False, True])
-    def test_regional_xcom_projects_public_map_index(self, test_client, dag_maker, session, mapped):
+    def test_regional_xcom_projects_public_map_index(self, test_client, dag_maker, session, mapped) -> None:
         region = DynamicRegion.get_or_create(
             dag_id=TEST_DAG_ID, run_id=run_id, node_id=TEST_TASK_ID if mapped else "loop", session=session
         )
@@ -320,7 +320,7 @@ class TestGetXComEntry(TestXComEndpoint):
         remaining = session.scalars(select(XComModel).where(XComModel.key == TEST_XCOM_KEY)).all()
         assert [(row.region_id, row.map_index) for row in remaining] == [(sibling, 2)]
 
-    def test_should_respond_200_native(self, test_client):
+    def test_should_respond_200_native(self, test_client) -> None:
         self._create_xcom(TEST_XCOM_KEY, TEST_XCOM_VALUE)
         response = test_client.get(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY}"
@@ -344,7 +344,7 @@ class TestGetXComEntry(TestXComEndpoint):
         }
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_respond_200_with_team_name(self, test_client):
+    def test_should_respond_200_with_team_name(self, test_client) -> None:
         self._create_xcom(TEST_XCOM_KEY, TEST_XCOM_VALUE)
         _attach_dag_to_team(TEST_DAG_ID, "team-xcom-entry")
 
@@ -354,33 +354,33 @@ class TestGetXComEntry(TestXComEndpoint):
         assert response.status_code == 200
         assert response.json()["team_name"] == "team-xcom-entry"
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY}"
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY}"
         )
         assert response.status_code == 403
 
-    def test_should_raise_404_for_non_existent_xcom(self, test_client):
+    def test_should_raise_404_for_non_existent_xcom(self, test_client) -> None:
         response = test_client.get(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY_2}"
         )
         assert response.status_code == 404
         assert response.json()["detail"] == f"XCom entry with key: `{TEST_XCOM_KEY_2}` not found"
 
-    def test_map_index_below_minus_one_returns_422(self, test_client):
+    def test_map_index_below_minus_one_returns_422(self, test_client) -> None:
         response = test_client.get(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY}",
             params={"map_index": -5},
         )
         assert response.status_code == 422
 
-    def test_should_respond_200_native_with_slash_key(self, test_client):
+    def test_should_respond_200_native_with_slash_key(self, test_client) -> None:
         slash_key = "folder/sub/value"
         self._create_xcom(slash_key, TEST_XCOM_VALUE)
         # Use raw slash_key directly - FastAPI with :path converter handles it
@@ -413,7 +413,7 @@ class TestGetXComEntry(TestXComEndpoint):
         ],
     )
     @conf_vars({("core", "xcom_backend"): "unit.api_fastapi.core_api.routes.public.test_xcom.CustomXCom"})
-    def test_custom_xcom_deserialize(self, params: str, expected_value: int | str, test_client):
+    def test_custom_xcom_deserialize(self, params: str, expected_value: int | str, test_client) -> None:
         # Even with a CustomXCom defined, we should not be using it during deserialization because API / UI doesn't integrate their
         # deserialization with custom backends
         XCom = resolve_xcom_backend()
@@ -442,7 +442,7 @@ class TestGetXComEntry(TestXComEndpoint):
             ),
         ],
     )
-    def test_stringify_false(self, test_client, xcom_value, expected_return):
+    def test_stringify_false(self, test_client, xcom_value, expected_return) -> None:
         XComModel.set(TEST_XCOM_KEY, xcom_value, dag_id=TEST_DAG_ID, task_id=TEST_TASK_ID, run_id=run_id)
 
         url = f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY}"
@@ -458,7 +458,7 @@ class TestGetXComEntry(TestXComEndpoint):
             pytest.param(AssetAlias("x"), "AssetAlias(name='x', group='asset')", id="airflow-class"),
         ],
     )
-    def test_stringify_true(self, test_client, xcom_value, expected_return):
+    def test_stringify_true(self, test_client, xcom_value, expected_return) -> None:
         XComModel.set(TEST_XCOM_KEY, xcom_value, dag_id=TEST_DAG_ID, task_id=TEST_TASK_ID, run_id=run_id)
 
         url = f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY}"
@@ -511,7 +511,7 @@ class TestGetXComEntries(TestXComEndpoint):
     def setup(self, dag_maker) -> None:
         self.clear_db()
 
-    def test_should_respond_200(self, test_client):
+    def test_should_respond_200(self, test_client) -> None:
         self._create_xcom_entries(TEST_DAG_ID, run_id, logical_date_parsed, TEST_TASK_ID)
         with assert_queries_count(4):
             response = test_client.get(
@@ -631,7 +631,7 @@ class TestGetXComEntries(TestXComEndpoint):
         ],
         ids=["included-by-default", "excluded"],
     )
-    def test_exclude_internal_keys(self, test_client, exclude_internal_keys, expected_keys):
+    def test_exclude_internal_keys(self, test_client, exclude_internal_keys, expected_keys) -> None:
         self._create_xcom_entries(TEST_DAG_ID, run_id, logical_date_parsed, TEST_TASK_ID)
         for key in ("_airflow_loop_decision_reason", EXTERNAL_CLEAR_TARGET_XCOM_KEY, "xairflowxloopx"):
             XComModel.set(
@@ -647,7 +647,7 @@ class TestGetXComEntries(TestXComEndpoint):
         assert response.json()["total_entries"] == len(expected_keys)
         assert sorted(entry["key"] for entry in response.json()["xcom_entries"]) == sorted(expected_keys)
 
-    def test_should_respond_200_with_tilde(self, test_client):
+    def test_should_respond_200_with_tilde(self, test_client) -> None:
         self._create_xcom_entries(TEST_DAG_ID, run_id, logical_date_parsed, TEST_TASK_ID)
         self._create_xcom_entries(TEST_DAG_ID_2, run_id, logical_date_parsed, TEST_TASK_ID_2)
 
@@ -718,7 +718,7 @@ class TestGetXComEntries(TestXComEndpoint):
         assert response_data == expected_response
 
     @pytest.mark.parametrize("map_index", (0, 1, None))
-    def test_should_respond_200_with_map_index(self, map_index, test_client):
+    def test_should_respond_200_with_map_index(self, map_index, test_client) -> None:
         self._create_xcom_entries(TEST_DAG_ID, run_id, logical_date_parsed, TEST_TASK_ID, mapped_ti=True)
 
         with assert_queries_count(4):
@@ -806,7 +806,7 @@ class TestGetXComEntries(TestXComEndpoint):
             (f"{TEST_XCOM_KEY}-0", []),
         ],
     )
-    def test_should_respond_200_with_xcom_key(self, key, expected_entries, test_client):
+    def test_should_respond_200_with_xcom_key(self, key, expected_entries, test_client) -> None:
         self._create_xcom_entries(TEST_DAG_ID, run_id, logical_date_parsed, TEST_TASK_ID, mapped_ti=True)
         with assert_queries_count(4):
             response = test_client.get(
@@ -824,7 +824,7 @@ class TestGetXComEntries(TestXComEndpoint):
         }
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_respond_200_with_team_name(self, test_client):
+    def test_should_respond_200_with_team_name(self, test_client) -> None:
         self._create_xcom_entries(TEST_DAG_ID, run_id, logical_date_parsed, TEST_TASK_ID)
         self._create_xcom_entries(TEST_DAG_ID_2, run_id, logical_date_parsed, TEST_TASK_ID_2)
         _attach_dag_to_team(TEST_DAG_ID, "team-xcom")
@@ -838,7 +838,7 @@ class TestGetXComEntries(TestXComEndpoint):
         }
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_respond_200_filtered_by_team(self, test_client):
+    def test_should_respond_200_filtered_by_team(self, test_client) -> None:
         self._create_xcom_entries(TEST_DAG_ID, run_id, logical_date_parsed, TEST_TASK_ID)
         self._create_xcom_entries(TEST_DAG_ID_2, run_id, logical_date_parsed, TEST_TASK_ID_2)
         _attach_dag_to_team(TEST_DAG_ID, "team-xcom")
@@ -909,14 +909,14 @@ class TestGetXComEntries(TestXComEndpoint):
                 map_index=map_index,
             )
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             "/dags/~/dagRuns/~/taskInstances/~/xcomEntries",
             params={},
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             "/dags/~/dagRuns/~/taskInstances/~/xcomEntries",
             params={},
@@ -975,7 +975,7 @@ class TestPaginationGetXComEntries(TestXComEndpoint):
             ),
         ],
     )
-    def test_handle_limit_offset(self, query_params, expected_xcom_ids, test_client):
+    def test_handle_limit_offset(self, query_params, expected_xcom_ids, test_client) -> None:
         for i in range(10):
             self._create_xcom(f"TEST_XCOM_KEY{i}", TEST_XCOM_VALUE)
         response = test_client.get("/dags/~/dagRuns/~/taskInstances/~/xcomEntries", params=query_params)
@@ -1124,7 +1124,7 @@ class TestCreateXComEntry(TestXComEndpoint):
             assert current_data["map_index"] == request_body.map_index
         check_last_log(session, dag_id=TEST_DAG_ID, event="create_xcom_entry", logical_date=None)
 
-    def test_create_xcom_entry_audit_log_masks_value(self, test_client, session):
+    def test_create_xcom_entry_audit_log_masks_value(self, test_client, session) -> None:
         """The audit log records that an XCom was written, not its value, whatever the key name."""
         response = test_client.post(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries",
@@ -1137,7 +1137,7 @@ class TestCreateXComEntry(TestXComEndpoint):
         assert extra["key"] == "report_rows"
         assert "xcom-payload-canary" not in json.dumps(extra)
 
-    def test_create_xcom_entry_duplicate_check_is_bounded(self, test_client):
+    def test_create_xcom_entry_duplicate_check_is_bounded(self, test_client) -> None:
         """Checking for an existing XCom before inserting must ask the database for one row."""
         with capture_orm_selects("xcom_v2") as statements:
             response = test_client.post(
@@ -1151,7 +1151,7 @@ class TestCreateXComEntry(TestXComEndpoint):
             assert re.search(r"\bLIMIT 1\b", sql), f"XCom lookup is not bounded to one row: {sql}"
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_create_xcom_entry_with_team_name(self, test_client):
+    def test_create_xcom_entry_with_team_name(self, test_client) -> None:
         _attach_dag_to_team(TEST_DAG_ID, "team-xcom-create")
 
         response = test_client.post(
@@ -1162,21 +1162,21 @@ class TestCreateXComEntry(TestXComEndpoint):
         assert response.status_code == 201
         assert response.json()["team_name"] == "team-xcom-create"
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post(
             "/dags/dag_id/dagRuns/dag_run_id/taskInstances/task_id/xcomEntries",
             json={},
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post(
             "/dags/dag_id/dagRuns/dag_run_id/taskInstances/task_id/xcomEntries",
             json={},
         )
         assert response.status_code == 403
 
-    def test_create_xcom_entry_with_slash_key(self, test_client):
+    def test_create_xcom_entry_with_slash_key(self, test_client) -> None:
         slash_key = "a/b/c"
         body = XComCreateBody(key=slash_key, value=TEST_XCOM_VALUE)
         response = test_client.post(
@@ -1201,7 +1201,7 @@ class TestCreateXComEntry(TestXComEndpoint):
             ("__data__", {"nested": {"__data__": "malicious"}}),
         ],
     )
-    def test_create_xcom_entry_blocks_forbidden_keys(self, test_client, key, value):
+    def test_create_xcom_entry_blocks_forbidden_keys(self, test_client, key, value) -> None:
         """Test that XCom creation blocks deserialization metadata keys."""
         response = test_client.post(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries",
@@ -1227,7 +1227,7 @@ class TestCreateXComEntry(TestXComEndpoint):
             ),
         ],
     )
-    def test_create_xcom_entry_blocks_forbidden_keys_in_json_string(self, test_client, value):
+    def test_create_xcom_entry_blocks_forbidden_keys_in_json_string(self, test_client, value) -> None:
         """A forbidden payload submitted as a JSON string literal is blocked too.
 
         The reserved-key walk previously descended dict/list/tuple but not
@@ -1250,7 +1250,7 @@ class TestCreateXComEntry(TestXComEndpoint):
             pytest.param('{"not valid json', id="not-json"),
         ],
     )
-    def test_create_xcom_entry_allows_benign_string_values(self, test_client, value):
+    def test_create_xcom_entry_allows_benign_string_values(self, test_client, value) -> None:
         """String values that do not decode to a reserved-key structure stay accepted."""
         response = test_client.post(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries",
@@ -1260,7 +1260,7 @@ class TestCreateXComEntry(TestXComEndpoint):
 
 
 class TestDeleteXComEntry(TestXComEndpoint):
-    def test_delete_xcom_entry(self, test_client, session):
+    def test_delete_xcom_entry(self, test_client, session) -> None:
         self._create_xcom(TEST_XCOM_KEY, TEST_XCOM_VALUE)
 
         response = test_client.delete(
@@ -1276,19 +1276,19 @@ class TestDeleteXComEntry(TestXComEndpoint):
         )
         assert response.status_code == 404
 
-    def test_delete_xcom_entry_not_found(self, test_client):
+    def test_delete_xcom_entry_not_found(self, test_client) -> None:
         response = test_client.delete(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY}"
         )
         assert response.status_code == 404
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY}"
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.delete(
             f"/dags/{TEST_DAG_ID}/dagRuns/{run_id}/taskInstances/{TEST_TASK_ID}/xcomEntries/{TEST_XCOM_KEY}"
         )
@@ -1373,7 +1373,7 @@ class TestPatchXComEntry(TestXComEndpoint):
             assert response.json()["detail"] == expected_detail
         check_last_log(session, dag_id=TEST_DAG_ID, event="update_xcom_entry", logical_date=None)
 
-    def test_patch_xcom_entry_audit_log_masks_value(self, test_client, session):
+    def test_patch_xcom_entry_audit_log_masks_value(self, test_client, session) -> None:
         """An XCom update is audited without its new value."""
         self._create_xcom(TEST_XCOM_KEY, TEST_XCOM_VALUE)
 
@@ -1389,7 +1389,7 @@ class TestPatchXComEntry(TestXComEndpoint):
         assert "xcom-payload-canary" not in json.dumps(extra)
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_patch_xcom_entry_with_team_name(self, test_client):
+    def test_patch_xcom_entry_with_team_name(self, test_client) -> None:
         self._create_xcom(TEST_XCOM_KEY, TEST_XCOM_VALUE)
         _attach_dag_to_team(TEST_DAG_ID, "team-xcom-patch")
 
@@ -1401,21 +1401,21 @@ class TestPatchXComEntry(TestXComEndpoint):
         assert response.status_code == 200
         assert response.json()["team_name"] == "team-xcom-patch"
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(
             f"/dags/{TEST_DAG_ID}/dagRuns/run_id/taskInstances/TEST_TASK_ID/xcomEntries/key",
             json={},
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(
             f"/dags/{TEST_DAG_ID}/dagRuns/run_id/taskInstances/TEST_TASK_ID/xcomEntries/key",
             json={},
         )
         assert response.status_code == 403
 
-    def test_patch_xcom_entry_with_slash_key(self, test_client, session):
+    def test_patch_xcom_entry_with_slash_key(self, test_client, session) -> None:
         slash_key = "x/y"
         self._create_xcom(slash_key, TEST_XCOM_VALUE)
         new_value = {"updated": True}
@@ -1436,7 +1436,7 @@ class TestPatchXComEntry(TestXComEndpoint):
             ("__data__", {"nested": {"__data__": "malicious"}}),
         ],
     )
-    def test_patch_xcom_entry_blocks_forbidden_keys(self, test_client, key, value):
+    def test_patch_xcom_entry_blocks_forbidden_keys(self, test_client, key, value) -> None:
         """Test that XCom update blocks deserialization metadata keys."""
         self._create_xcom(TEST_XCOM_KEY, TEST_XCOM_VALUE)
         response = test_client.patch(
@@ -1448,7 +1448,7 @@ class TestPatchXComEntry(TestXComEndpoint):
         assert "reserved serialization keys" in detail
         assert key in detail
 
-    def test_patch_xcom_entry_blocks_forbidden_keys_in_json_string(self, test_client):
+    def test_patch_xcom_entry_blocks_forbidden_keys_in_json_string(self, test_client) -> None:
         """A forbidden payload submitted as a JSON string literal is blocked on PATCH too."""
         self._create_xcom(TEST_XCOM_KEY, TEST_XCOM_VALUE)
         response = test_client.patch(
@@ -1461,7 +1461,7 @@ class TestPatchXComEntry(TestXComEndpoint):
         assert response.status_code == 422
         assert "reserved serialization keys" in str(response.json()["detail"])
 
-    def test_patch_xcom_preserves_int_type(self, test_client, session):
+    def test_patch_xcom_preserves_int_type(self, test_client, session) -> None:
         """Test scenario described in #59032: if existing XCom value type is int,
         after patching with different value, it should still be int in the API response.
         """
@@ -1479,7 +1479,7 @@ class TestPatchXComEntry(TestXComEndpoint):
         assert isinstance(data["value"], int), f"Expected int type but got {type(data['value'])}"
         check_last_log(session, dag_id=TEST_DAG_ID, event="update_xcom_entry", logical_date=None)
 
-    def test_patch_xcom_preserves_mapped_length(self, test_client, session):
+    def test_patch_xcom_preserves_mapped_length(self, test_client, session) -> None:
         """set() replaces the row, so an edit must not drop the recorded expansion length."""
         key = XCOM_RETURN_KEY
         XComModel.set(

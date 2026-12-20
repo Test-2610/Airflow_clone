@@ -43,7 +43,7 @@ class TestGetVersion(TestVersionEndpoint):
         "airflow.api_fastapi.core_api.routes.public.version.get_airflow_git_version",
         return_value="GIT_COMMIT",
     )
-    def test_airflow_version_info(self, mock_get_airflow_get_commit, client):
+    def test_airflow_version_info(self, mock_get_airflow_get_commit, client) -> None:
         response = client().get("/version")
 
         assert response.status_code == 200

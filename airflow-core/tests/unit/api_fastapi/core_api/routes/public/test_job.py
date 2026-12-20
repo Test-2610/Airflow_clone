@@ -176,7 +176,7 @@ class TestGetJobs(TestJobEndpoint):
             }
             assert resp_job == expected_job
 
-    def test_get_jobs_filters_by_dag_id(self, test_client, session: Session):
+    def test_get_jobs_filters_by_dag_id(self, test_client, session: Session) -> None:
         clear_db_jobs()
         session.add_all(
             [
@@ -224,7 +224,7 @@ class TestGetJobs(TestJobEndpoint):
         assert response_json["jobs"][0]["team_names"] == sorted([testing_team.name, extra_team.name])
         assert response_json["jobs"][0]["bundle_names"] == ["bundle-a", "bundle-b"]
 
-    def test_get_jobs_filters_by_teams(self, test_client, session: Session, testing_team):
+    def test_get_jobs_filters_by_teams(self, test_client, session: Session, testing_team) -> None:
         clear_db_jobs()
         session.add_all(
             [
@@ -292,10 +292,10 @@ class TestGetJobs(TestJobEndpoint):
         not_alive = test_client.get("/jobs", params={"is_alive": False}).json()
         assert {job["id"] for job in not_alive["jobs"]} == {stale.id}
 
-    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client):
+    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/jobs")
         assert response.status_code == 401
 
-    def test_should_raises_403_unauthorized(self, unauthorized_test_client):
+    def test_should_raises_403_unauthorized(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/jobs")
         assert response.status_code == 403

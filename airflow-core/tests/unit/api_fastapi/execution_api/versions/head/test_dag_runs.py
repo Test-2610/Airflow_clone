@@ -49,7 +49,7 @@ class TestDagRunTrigger:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_trigger_dag_run(self, client, session, dag_maker):
+    def test_trigger_dag_run(self, client, session, dag_maker) -> None:
         dag_id = "test_trigger_dag_run"
         run_id = "test_run_id"
         logical_date = timezone.datetime(2025, 2, 20)
@@ -78,7 +78,7 @@ class TestDagRunTrigger:
             ("__type", {"nested": [{"__type": "datetime", "__var": 0.0}]}),
         ],
     )
-    def test_trigger_dag_run_rejects_reserved_conf_keys(self, client, session, dag_maker, key, conf):
+    def test_trigger_dag_run_rejects_reserved_conf_keys(self, client, session, dag_maker, key, conf) -> None:
         dag_id = "test_trigger_dag_run_reserved_conf"
         with dag_maker(dag_id=dag_id, session=session, serialized=True):
             EmptyOperator(task_id="test_task")
@@ -92,7 +92,7 @@ class TestDagRunTrigger:
         assert key in detail
         assert session.scalars(select(DagRun).where(DagRun.dag_id == dag_id)).all() == []
 
-    def test_trigger_dag_run_with_partition_key(self, client, session, dag_maker):
+    def test_trigger_dag_run_with_partition_key(self, client, session, dag_maker) -> None:
         """partition_key accepted when Dag uses a partitioned timetable (happy-path guard)."""
         dag_id = "test_trigger_dag_run_partition_key"
         run_id = "test_run_id"
@@ -125,7 +125,7 @@ class TestDagRunTrigger:
         assert dag_run.logical_date == logical_date
         assert dag_run.partition_key == partition_key
 
-    def test_trigger_dag_run_partition_key_for_non_partitioned_dag(self, client, session, dag_maker):
+    def test_trigger_dag_run_partition_key_for_non_partitioned_dag(self, client, session, dag_maker) -> None:
         """partition_key on a non-partitioned Dag via Execution API must return 400."""
         dag_id = "test_trigger_non_partitioned_partition_key"
         run_id = "test_run_id_np"
@@ -152,7 +152,7 @@ class TestDagRunTrigger:
             }
         }
 
-    def test_trigger_dag_run_invalid_partition_key(self, client, session, dag_maker):
+    def test_trigger_dag_run_invalid_partition_key(self, client, session, dag_maker) -> None:
         """partition_key that the timetable cannot decode must return 400."""
         dag_id = "test_trigger_dag_run_invalid_partition_key"
         run_id = "test_run_id_invalid_pk"
@@ -177,7 +177,7 @@ class TestDagRunTrigger:
         assert detail["reason"] == "invalid_partition_key"
         assert "does not match the timetable's key_format" in detail["message"]
 
-    def test_trigger_dag_run_dag_not_found(self, client):
+    def test_trigger_dag_run_dag_not_found(self, client) -> None:
         """Test that a DAG that does not exist cannot be triggered."""
         dag_id = "dag_not_found"
         logical_date = timezone.datetime(2025, 2, 20)
@@ -188,7 +188,7 @@ class TestDagRunTrigger:
 
         assert response.status_code == 404
 
-    def test_trigger_dag_run_import_error(self, client, session, dag_maker):
+    def test_trigger_dag_run_import_error(self, client, session, dag_maker) -> None:
         """Test that a DAG with import errors cannot be triggered."""
 
         dag_id = "test_trigger_dag_run_import_error"
@@ -218,7 +218,7 @@ class TestDagRunTrigger:
             }
         }
 
-    def test_trigger_dag_run_denied_run_type(self, client, session, dag_maker):
+    def test_trigger_dag_run_denied_run_type(self, client, session, dag_maker) -> None:
         """Test that a Dag with denied operator run type cannot be triggered."""
         dag_id = "test_trigger_dag_run_denied"
         run_id = "test_run_id"
@@ -245,7 +245,7 @@ class TestDagRunTrigger:
             }
         }
 
-    def test_trigger_dag_run_manual_denied_for_operator(self, client, session, dag_maker):
+    def test_trigger_dag_run_manual_denied_for_operator(self, client, session, dag_maker) -> None:
         """Test that MANUAL-only allowed_run_types rejects operator-triggered runs."""
         dag_id = "test_trigger_dag_run_manual_allowed"
         run_id = "test_run_id"
@@ -272,7 +272,7 @@ class TestDagRunTrigger:
             }
         }
 
-    def test_trigger_dag_run_already_exists(self, client, session, dag_maker):
+    def test_trigger_dag_run_already_exists(self, client, session, dag_maker) -> None:
         """Test that error is raised when a DAG Run already exists."""
 
         dag_id = "test_trigger_dag_run_already_exists"
@@ -345,7 +345,7 @@ class TestDagRunTrigger:
         child_run = session.scalars(select(DagRun).where(DagRun.run_id == child_run_id)).one()
         assert child_run.triggering_user_name == parent_triggering_user_name
 
-    def test_trigger_dag_run_value_error(self, client, session, dag_maker):
+    def test_trigger_dag_run_value_error(self, client, session, dag_maker) -> None:
         """Test that error is raised when a DAG Run has ValueError."""
 
         dag_id = "test_trigger_dag_run_value_error"
@@ -378,7 +378,7 @@ class TestDagRunClear:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_dag_run_clear(self, client, session, dag_maker):
+    def test_dag_run_clear(self, client, session, dag_maker) -> None:
         dag_id = "test_trigger_dag_run_clear"
         run_id = "test_run_id"
 
@@ -397,7 +397,7 @@ class TestDagRunClear:
         dag_run = session.scalars(select(DagRun).where(DagRun.run_id == run_id)).one()
         assert dag_run.state == DagRunState.QUEUED
 
-    def test_dag_run_import_error(self, client, session, dag_maker):
+    def test_dag_run_import_error(self, client, session, dag_maker) -> None:
         """Test that a DAG with import errors cannot be cleared."""
 
         dag_id = "test_trigger_dag_run_import_error"
@@ -423,7 +423,7 @@ class TestDagRunClear:
             }
         }
 
-    def test_dag_run_not_found(self, client):
+    def test_dag_run_not_found(self, client) -> None:
         """Test that a DAG that does not exist cannot be cleared."""
         dag_id = "dag_not_found"
         run_id = "test_run_id"
@@ -432,7 +432,7 @@ class TestDagRunClear:
 
         assert response.status_code == 404
 
-    def test_dag_run_clear_invokes_resolver(self, client, session, dag_maker):
+    def test_dag_run_clear_invokes_resolver(self, client, session, dag_maker) -> None:
         """Clearing resolves run_on_latest_version (no explicit override) and forwards it to dag.clear."""
         dag_id = "test_clear_invokes_resolver"
         run_id = "test_run_id"
@@ -468,7 +468,7 @@ class TestDagRunDetail:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_get_state(self, client, session, dag_maker):
+    def test_get_state(self, client, session, dag_maker) -> None:
         dag_id = "test_dag_id"
         # Named deliberately to check if this routes correctly.
         # See v2026_04_06.test_dag_runs::test_get_previous_dag_run_redirect
@@ -511,7 +511,7 @@ class TestDagRunDetail:
             "team_name": None,
         }
 
-    def test_get_dag_run_has_the_note(self, client, session, dag_maker):
+    def test_get_dag_run_has_the_note(self, client, session, dag_maker) -> None:
         with dag_maker(dag_id="note_dag", schedule=None, session=session, serialized=True):
             EmptyOperator(task_id="test_task")
         dr = dag_maker.create_dagrun(run_id="note_run")
@@ -523,7 +523,7 @@ class TestDagRunDetail:
         assert response.status_code == 200
         assert response.json()["note"] == "Check the upstream feed"
 
-    def test_get_dag_run_has_the_consumed_asset_events(self, client, session, dag_maker):
+    def test_get_dag_run_has_the_consumed_asset_events(self, client, session, dag_maker) -> None:
         clear_db_assets()
         with dag_maker(dag_id="asset_dag", schedule=None, session=session, serialized=True):
             EmptyOperator(task_id="test_task")
@@ -544,7 +544,7 @@ class TestDagRunDetail:
         assert event["asset"] == {"name": "upstream", "uri": "s3://bucket/upstream", "extra": {}}
         assert (event["source_run_id"], event["partition_key"]) == ("r1", "p1")
 
-    def test_dag_run_not_found(self, client):
+    def test_dag_run_not_found(self, client) -> None:
         response = client.get("/execution/dag-runs/dag_not_found/test_run_id")
         assert response.status_code == 404
 
@@ -556,7 +556,7 @@ class TestDagRunState:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_get_state(self, client, session, dag_maker):
+    def test_get_state(self, client, session, dag_maker) -> None:
         dag_id = "test_get_state"
         run_id = "test_run_id"
         with dag_maker(dag_id=dag_id, session=session, serialized=True):
@@ -568,7 +568,7 @@ class TestDagRunState:
         assert response.status_code == 200
         assert response.json() == {"state": "success"}
 
-    def test_dag_run_not_found(self, client):
+    def test_dag_run_not_found(self, client) -> None:
         response = client.get("/execution/dag-runs/dag_not_found/test_run_id/state")
         assert response.status_code == 404
 
@@ -580,7 +580,7 @@ class TestGetDagRunCount:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_get_count_basic(self, client, session, dag_maker):
+    def test_get_count_basic(self, client, session, dag_maker) -> None:
         with dag_maker("test_dag"):
             pass
         dag_maker.create_dagrun()
@@ -590,7 +590,7 @@ class TestGetDagRunCount:
         assert response.status_code == 200
         assert response.json() == 1
 
-    def test_get_count_with_states(self, client, session, dag_maker):
+    def test_get_count_with_states(self, client, session, dag_maker) -> None:
         """Test counting DAG runs in specific states."""
         with dag_maker("test_get_count_with_states"):
             pass
@@ -614,7 +614,7 @@ class TestGetDagRunCount:
         assert response.status_code == 200
         assert response.json() == 2
 
-    def test_get_count_with_logical_dates(self, client, session, dag_maker):
+    def test_get_count_with_logical_dates(self, client, session, dag_maker) -> None:
         with dag_maker("test_get_count_with_logical_dates"):
             pass
 
@@ -635,7 +635,7 @@ class TestGetDagRunCount:
         assert response.status_code == 200
         assert response.json() == 2
 
-    def test_get_count_with_run_ids(self, client, session, dag_maker):
+    def test_get_count_with_run_ids(self, client, session, dag_maker) -> None:
         with dag_maker("test_get_count_with_run_ids"):
             pass
 
@@ -650,7 +650,7 @@ class TestGetDagRunCount:
         assert response.status_code == 200
         assert response.json() == 2
 
-    def test_get_count_with_mixed_states(self, client, session, dag_maker):
+    def test_get_count_with_mixed_states(self, client, session, dag_maker) -> None:
         with dag_maker("test_get_count_with_mixed"):
             pass
         dag_maker.create_dagrun(
@@ -676,7 +676,7 @@ class TestGetPreviousDagRun:
     def teardown_method(self):
         clear_db_runs()
 
-    def test_get_previous_dag_run_basic(self, client, session, dag_maker):
+    def test_get_previous_dag_run_basic(self, client, session, dag_maker) -> None:
         """Test getting the previous DAG run without state filtering."""
         dag_id = "test_get_previous_basic"
 
@@ -707,7 +707,7 @@ class TestGetPreviousDagRun:
         assert result["run_id"] == "run2"  # Most recent before 2025-01-10
         assert result["state"] == "failed"
 
-    def test_get_previous_dag_run_with_state_filter(self, client, session, dag_maker):
+    def test_get_previous_dag_run_with_state_filter(self, client, session, dag_maker) -> None:
         """Test getting the previous DAG run with state filtering."""
         dag_id = "test_get_previous_with_state"
 
@@ -742,7 +742,7 @@ class TestGetPreviousDagRun:
         assert result["run_id"] == "run3"  # Most recent successful run before 2025-01-10
         assert result["state"] == "success"
 
-    def test_get_previous_dag_run_no_previous_found(self, client, session, dag_maker):
+    def test_get_previous_dag_run_no_previous_found(self, client, session, dag_maker) -> None:
         """Test getting previous DAG run when none exists returns null."""
         dag_id = "test_get_previous_none"
 
@@ -761,7 +761,7 @@ class TestGetPreviousDagRun:
         assert response.status_code == 200
         assert response.json() is None  # Should return null
 
-    def test_get_previous_dag_run_no_matching_state(self, client, session, dag_maker):
+    def test_get_previous_dag_run_no_matching_state(self, client, session, dag_maker) -> None:
         """Test getting previous DAG run with state filter that matches nothing returns null."""
         dag_id = "test_get_previous_no_match"
 
@@ -785,7 +785,7 @@ class TestGetPreviousDagRun:
         assert response.status_code == 200
         assert response.json() is None
 
-    def test_get_previous_dag_run_dag_not_found(self, client, session):
+    def test_get_previous_dag_run_dag_not_found(self, client, session) -> None:
         """Test getting previous DAG run for non-existent DAG returns 404."""
         response = client.get(
             "/execution/dag-runs/previous?dag_id=nonexistent_dag&logical_date=2025-01-01T00:00:00Z"
@@ -794,7 +794,7 @@ class TestGetPreviousDagRun:
         assert response.status_code == 200
         assert response.json() is None
 
-    def test_get_previous_dag_run_invalid_state_parameter(self, client, session, dag_maker):
+    def test_get_previous_dag_run_invalid_state_parameter(self, client, session, dag_maker) -> None:
         """Test that invalid state parameter returns 422 validation error."""
         dag_id = "test_get_previous_invalid_state"
 

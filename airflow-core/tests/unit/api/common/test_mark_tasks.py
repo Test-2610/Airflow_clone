@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 pytestmark = [pytest.mark.db_test, pytest.mark.need_serialized_dag]
 
 
-def test_set_dag_run_state_to_failed_ignores_removed_task_tis(dag_maker: DagMaker[SerializedDAG]):
+def test_set_dag_run_state_to_failed_ignores_removed_task_tis(dag_maker: DagMaker[SerializedDAG]) -> None:
     with dag_maker("TEST_DAG_REMOVED_TASK"):
         EmptyOperator(task_id="pending")
         EmptyOperator(task_id="removed_task")
@@ -58,7 +58,7 @@ def test_set_dag_run_state_to_failed_ignores_removed_task_tis(dag_maker: DagMake
     assert updated_tis[0].state == TaskInstanceState.SKIPPED
 
 
-def test_set_dag_run_state_to_failed(dag_maker: DagMaker[SerializedDAG]):
+def test_set_dag_run_state_to_failed(dag_maker: DagMaker[SerializedDAG]) -> None:
     with dag_maker("TEST_DAG_1") as dag:
         with EmptyOperator(task_id="teardown").as_teardown():
             EmptyOperator(task_id="running")
@@ -144,7 +144,7 @@ def test_set_dag_run_state_to_success_keeps_finished_task_states(
     assert states == {"finished": finished_state, "teardown": TaskInstanceState.SUCCESS}
 
 
-def test_find_task_relatives_downstream_skips_teardowns(dag_maker: DagMaker[SerializedDAG]):
+def test_find_task_relatives_downstream_skips_teardowns(dag_maker: DagMaker[SerializedDAG]) -> None:
     with dag_maker("test_find_task_relatives_downstream_skips_teardowns") as dag:
         setup_t = EmptyOperator(task_id="setup_t").as_setup()
         normal_t = EmptyOperator(task_id="normal_t")
@@ -159,7 +159,7 @@ def test_find_task_relatives_downstream_skips_teardowns(dag_maker: DagMaker[Seri
     assert "teardown_t" not in relatives
 
 
-def test_find_task_relatives_upstream_still_includes_setups(dag_maker: DagMaker[SerializedDAG]):
+def test_find_task_relatives_upstream_still_includes_setups(dag_maker: DagMaker[SerializedDAG]) -> None:
     with dag_maker("test_find_task_relatives_upstream_still_includes_setups") as dag:
         setup_t = EmptyOperator(task_id="setup_t").as_setup()
         normal_t = EmptyOperator(task_id="normal_t")

@@ -46,12 +46,12 @@ TEAM_EXECUTORS_CONFIG = {
 
 @pytest.mark.usefixtures("clean_executor_loader")
 class TestExecutorLoader:
-    def test_no_executor_configured(self):
+    def test_no_executor_configured(self) -> None:
         with conf_vars({("core", "executor"): None}):
             with pytest.raises(AirflowConfigException, match=r".*not found in config$"):
                 executor_loader.ExecutorLoader.get_default_executor()
 
-    def test_empty_executor_configured(self):
+    def test_empty_executor_configured(self) -> None:
         with conf_vars({("core", "executor"): ""}):
             with pytest.raises(
                 AirflowConfigException,
@@ -67,7 +67,7 @@ class TestExecutorLoader:
             "LocalExecutor",
         ],
     )
-    def test_should_support_executor_from_core(self, executor_name):
+    def test_should_support_executor_from_core(self, executor_name) -> None:
         with conf_vars({("core", "executor"): executor_name}):
             executor = executor_loader.ExecutorLoader.get_default_executor()
             assert executor is not None
@@ -78,7 +78,7 @@ class TestExecutorLoader:
             )
             assert executor.name.connector_source == ConnectorSource.CORE
 
-    def test_should_support_custom_path(self):
+    def test_should_support_custom_path(self) -> None:
         with conf_vars({("core", "executor"): "unit.executors.test_executor_loader.FakeExecutor"}):
             executor = executor_loader.ExecutorLoader.get_default_executor()
             assert executor is not None
@@ -315,7 +315,7 @@ class TestExecutorLoader:
             ),
         ],
     )
-    def test_get_hybrid_executors_from_configs(self, executor_config, expected_executors_list):
+    def test_get_hybrid_executors_from_configs(self, executor_config, expected_executors_list) -> None:
         with (
             mock.patch.object(executor_loader.ExecutorLoader, "_validate_teams_exist_in_database"),
         ):
@@ -323,7 +323,7 @@ class TestExecutorLoader:
                 executors = executor_loader.ExecutorLoader._get_executor_names()
                 assert executors == expected_executors_list
 
-    def test_init_executors(self):
+    def test_init_executors(self) -> None:
         from airflow.providers.celery.executors.celery_executor import CeleryExecutor
 
         with conf_vars({("core", "executor"): "CeleryExecutor"}):
@@ -344,7 +344,7 @@ class TestExecutorLoader:
             "CeleryExecutor, my_alias:my.module.path, other_alias:my.module.path",
         ],
     )
-    def test_get_hybrid_executors_from_config_duplicates_should_fail(self, executor_config):
+    def test_get_hybrid_executors_from_config_duplicates_should_fail(self, executor_config) -> None:
         with conf_vars({("core", "executor"): executor_config}):
             with pytest.raises(
                 AirflowConfigException, match=r".+Duplicate executors are not yet supported.+"
@@ -362,7 +362,7 @@ class TestExecutorLoader:
             "LocalExecutor, my_cool_alias:not_a_core_or_module",
         ],
     )
-    def test_get_hybrid_executors_from_config_core_executors_bad_config_format(self, executor_config):
+    def test_get_hybrid_executors_from_config_core_executors_bad_config_format(self, executor_config) -> None:
         with conf_vars({("core", "executor"): executor_config}):
             with pytest.raises(AirflowConfigException):
                 executor_loader.ExecutorLoader._get_executor_names()
@@ -377,7 +377,7 @@ class TestExecutorLoader:
             ("LocalExecutor, CeleryExecutor", "LocalExecutor"),
         ],
     )
-    def test_should_support_import_executor_from_core(self, executor_config, expected_value):
+    def test_should_support_import_executor_from_core(self, executor_config, expected_value) -> None:
         with conf_vars({("core", "executor"): executor_config}):
             executor, import_source = executor_loader.ExecutorLoader.import_default_executor_cls()
             assert expected_value == executor.__name__
@@ -391,13 +391,13 @@ class TestExecutorLoader:
             ("my_cool_alias:unit.executors.test_executor_loader.FakeExecutor, CeleryExecutor"),
         ],
     )
-    def test_should_support_import_custom_path(self, executor_config):
+    def test_should_support_import_custom_path(self, executor_config) -> None:
         with conf_vars({("core", "executor"): executor_config}):
             executor, import_source = executor_loader.ExecutorLoader.import_default_executor_cls()
             assert executor.__name__ == "FakeExecutor"
             assert import_source == ConnectorSource.CUSTOM_PATH
 
-    def test_load_executor(self):
+    def test_load_executor(self) -> None:
         with conf_vars({("core", "executor"): "LocalExecutor"}):
             executor_loader.ExecutorLoader.init_executors()
             assert isinstance(executor_loader.ExecutorLoader.load_executor("LocalExecutor"), LocalExecutor)
@@ -407,7 +407,7 @@ class TestExecutorLoader:
             )
             assert isinstance(executor_loader.ExecutorLoader.load_executor(None), LocalExecutor)
 
-    def test_load_executor_alias(self):
+    def test_load_executor_alias(self) -> None:
         with conf_vars({("core", "executor"): "local_exec:airflow.executors.local_executor.LocalExecutor"}):
             executor_loader.ExecutorLoader.init_executors()
             assert isinstance(executor_loader.ExecutorLoader.load_executor("local_exec"), LocalExecutor)
@@ -422,7 +422,7 @@ class TestExecutorLoader:
                 LocalExecutor,
             )
 
-    def test_load_executor_aliased_core_executor(self):
+    def test_load_executor_aliased_core_executor(self) -> None:
         """Test that a core executor can be aliased and loaded by its custom alias."""
         with conf_vars({("core", "executor"): "my_local:LocalExecutor"}):
             executor_loader.ExecutorLoader.init_executors()
@@ -453,7 +453,7 @@ class TestExecutorLoader:
             "alias1:CeleryExecutor, alias2:CeleryExecutor",
         ],
     )
-    def test_aliased_core_executor_duplicate_in_same_team_fails(self, executor_config):
+    def test_aliased_core_executor_duplicate_in_same_team_fails(self, executor_config) -> None:
         """Test that two executors of the same type within the same team always fails (duplicate)."""
         with conf_vars({("core", "executor"): executor_config}):
             with pytest.raises(
@@ -465,12 +465,12 @@ class TestExecutorLoader:
         "airflow.executors.executor_loader.ExecutorLoader._get_executor_names",
         wraps=executor_loader.ExecutorLoader._get_executor_names,
     )
-    def test_call_load_executor_method_without_init_executors(self, mock_get_executor_names):
+    def test_call_load_executor_method_without_init_executors(self, mock_get_executor_names) -> None:
         with conf_vars({("core", "executor"): "LocalExecutor"}):
             executor_loader.ExecutorLoader.load_executor("LocalExecutor")
             mock_get_executor_names.assert_called_once()
 
-    def test_load_custom_executor_with_classname(self):
+    def test_load_custom_executor_with_classname(self) -> None:
         from airflow.providers.amazon.aws.executors.ecs.ecs_executor import AwsEcsExecutor
 
         with patch("airflow.providers.amazon.aws.executors.ecs.ecs_executor.AwsEcsExecutor", autospec=True):
@@ -498,7 +498,7 @@ class TestExecutorLoader:
                     AwsEcsExecutor,
                 )
 
-    def test_get_executor_names_set_module_variables(self):
+    def test_get_executor_names_set_module_variables(self) -> None:
         with conf_vars(
             {
                 ("core", "multi_team"): "True",
@@ -593,7 +593,7 @@ class TestExecutorLoader:
             "CeleryExecutor;team_a=LocalExecutor;team_b=KubernetesExecutor;team_a=CeleryExecutor",
         ],
     )
-    def test_duplicate_team_names_should_fail(self, executor_config):
+    def test_duplicate_team_names_should_fail(self, executor_config) -> None:
         """Test that duplicate team names in executor configuration raise an exception."""
         with conf_vars({("core", "executor"): executor_config, ("core", "multi_team"): "True"}):
             with pytest.raises(
@@ -611,7 +611,7 @@ class TestExecutorLoader:
             "CeleryExecutor;=LocalExecutor",  # Global team followed by explicit global team
         ],
     )
-    def test_multiple_global_team_specifications_should_fail(self, executor_config):
+    def test_multiple_global_team_specifications_should_fail(self, executor_config) -> None:
         """Test that multiple global team specifications raise an exception.
 
         Only one global team specification should be allowed (comma-delimited executors),
@@ -623,7 +623,7 @@ class TestExecutorLoader:
             ):
                 executor_loader.ExecutorLoader._get_team_executor_configs()
 
-    def test_valid_team_configurations_order_preservation(self):
+    def test_valid_team_configurations_order_preservation(self) -> None:
         """Test that valid team configurations preserve order and work correctly."""
         executor_config = "LocalExecutor;team1=CeleryExecutor,KubernetesExecutor;team2=LocalExecutor"
         expected_configs = [
@@ -652,7 +652,7 @@ class TestExecutorLoader:
             ("=CeleryExecutor,LocalExecutor", [(None, ["CeleryExecutor", "LocalExecutor"])]),
         ],
     )
-    def test_single_global_team_configurations_work(self, executor_config, expected_configs):
+    def test_single_global_team_configurations_work(self, executor_config, expected_configs) -> None:
         """Test that single global team configurations work correctly.
 
         A single global team can have multiple executors specified as comma-delimited list.
@@ -670,7 +670,7 @@ class TestExecutorLoader:
             "team_a=CeleryExecutor,LocalExecutor;team_b=KubernetesExecutor",
         ],
     )
-    def test_team_only_configurations_should_fail(self, executor_config):
+    def test_team_only_configurations_should_fail(self, executor_config) -> None:
         """Test that configurations with only team-based executors fail validation."""
         with conf_vars({("core", "executor"): executor_config}):
             with pytest.raises(
@@ -678,7 +678,7 @@ class TestExecutorLoader:
             ):
                 executor_loader.ExecutorLoader._get_team_executor_configs()
 
-    def test_team_validation_with_valid_teams_in_config(self):
+    def test_team_validation_with_valid_teams_in_config(self) -> None:
         """Test that executor config with valid teams loads successfully."""
         mock_team_names = {"team_a", "team_b"}
 
@@ -696,7 +696,7 @@ class TestExecutorLoader:
                 assert configs[1] == ("team_a", ["CeleryExecutor"])
                 assert configs[2] == ("team_b", ["LocalExecutor"])
 
-    def test_team_validation_with_invalid_teams_in_config(self):
+    def test_team_validation_with_invalid_teams_in_config(self) -> None:
         """Test that executor config with invalid teams fails with clear error."""
         mock_team_names = {"team_a"}  # team_b and team_c are missing
 
@@ -713,7 +713,7 @@ class TestExecutorLoader:
                 with pytest.raises(AirflowConfigException):
                     executor_loader.ExecutorLoader._get_team_executor_configs()
 
-    def test_team_validation_skips_global_teams(self):
+    def test_team_validation_skips_global_teams(self) -> None:
         """Test that team validation does not validate global teams."""
         with patch.object(executor_loader.Team, "get_all_team_names") as mock_get_team_names:
             with conf_vars({("core", "executor"): "CeleryExecutor,LocalExecutor"}):
@@ -725,7 +725,7 @@ class TestExecutorLoader:
                 # No team validation should occur since only global teams are configured
                 mock_get_team_names.assert_not_called()
 
-    def test_get_executor_names_skip_team_validation(self):
+    def test_get_executor_names_skip_team_validation(self) -> None:
         """Test that get_executor_names can skip team validation."""
         with patch.object(executor_loader.Team, "get_all_team_names") as mock_get_team_names:
             with conf_vars(
@@ -735,7 +735,7 @@ class TestExecutorLoader:
                 executor_loader.ExecutorLoader.get_executor_names(validate_teams=False)
                 mock_get_team_names.assert_not_called()
 
-    def test_lookup_executor_name_by_str_skips_db_when_validate_teams_false(self):
+    def test_lookup_executor_name_by_str_skips_db_when_validate_teams_false(self) -> None:
         """Regression test: lookup_executor_name_by_str with validate_teams=False must not access the DB.
 
         During DAG parsing in Airflow 3, database access is blocked. The lookup_executor_name_by_str
@@ -779,7 +779,7 @@ class TestExecutorLoader:
     # A dotted path, not patch.object: other tests reload executor_loader, and a decorator binds the
     # class object at import time, so the patch would land on a class the test no longer calls.
     @patch("airflow.executors.executor_loader.ExecutorLoader._validate_teams_exist_in_database")
-    def test_resolve_executor_name(self, _, executor, team_name, expected):
+    def test_resolve_executor_name(self, _, executor, team_name, expected) -> None:
         name = executor_loader.ExecutorLoader.resolve_executor_name(executor, team_name)
         assert (name.alias or name.module_path, name.team_name) == expected
 
@@ -793,11 +793,11 @@ class TestExecutorLoader:
     )
     @conf_vars(TEAM_EXECUTORS_CONFIG)
     @patch("airflow.executors.executor_loader.ExecutorLoader._validate_teams_exist_in_database")
-    def test_resolve_executor_name_no_match(self, _, executor, team_name):
+    def test_resolve_executor_name_no_match(self, _, executor, team_name) -> None:
         with pytest.raises(UnknownExecutorException):
             executor_loader.ExecutorLoader.resolve_executor_name(executor, team_name)
 
-    def test_get_executor_names_default_validates_teams(self):
+    def test_get_executor_names_default_validates_teams(self) -> None:
         """Test that get_executor_names validates teams by default."""
         with patch.object(executor_loader.Team, "get_all_team_names") as mock_get_team_names:
             with conf_vars(
@@ -818,7 +818,7 @@ class TestExecutorLoader:
             "CeleryExecutor,team_a=CeleryExecutor;=LocalExecutor",
         ],
     )
-    def test_team_executors_before_global_executors_should_fail(self, executor_config):
+    def test_team_executors_before_global_executors_should_fail(self, executor_config) -> None:
         """Test that configurations with team executors before global executors fail validation.
 
         Global executors must always be specified before any team-based executors.
@@ -832,7 +832,7 @@ class TestExecutorLoader:
                 ):
                     executor_loader.ExecutorLoader._get_team_executor_configs()
 
-    def test_team_executor_with_multi_team_support_loads_successfully(self):
+    def test_team_executor_with_multi_team_support_loads_successfully(self) -> None:
         """Test that executors with supports_multi_team=True load successfully for teams."""
         with conf_vars({("core", "executor"): "LocalExecutor"}):
             executor = executor_loader.ExecutorLoader.load_executor(
@@ -845,7 +845,7 @@ class TestExecutorLoader:
             assert executor.team_name == "team_a"
             assert executor.supports_multi_team is True
 
-    def test_team_executor_without_multi_team_support_fails(self):
+    def test_team_executor_without_multi_team_support_fails(self) -> None:
         """Test that executors without supports_multi_team fail when configured for teams."""
         # Mock the executor class to have supports_multi_team = False
         with (
@@ -868,7 +868,7 @@ class TestExecutorLoader:
                     )
                 )
 
-    def test_global_executor_works_regardless_of_multi_team_support(self):
+    def test_global_executor_works_regardless_of_multi_team_support(self) -> None:
         """Test that global executors work regardless of supports_multi_team value."""
         # Test with an executor that supports multi-team (LocalExecutor)
         with conf_vars({("core", "executor"): "LocalExecutor"}):

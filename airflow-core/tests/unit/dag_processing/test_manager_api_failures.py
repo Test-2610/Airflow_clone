@@ -180,7 +180,7 @@ def test_failed_parse_publishes_an_error_and_ages_out_prior_dags(
 @pytest.mark.parametrize("outcome", ["callback", "refreshed"])
 @mock.patch("airflow.settings.Session", autospec=True, side_effect=AssertionError("Unexpected DB session"))
 @mock.patch("airflow.dag_processing.manager.time", autospec=True)
-def test_timeout_does_not_publish_for_callbacks_or_obsolete_sources(clock, session_factory, outcome):
+def test_timeout_does_not_publish_for_callbacks_or_obsolete_sources(clock, session_factory, outcome) -> None:
     clock.monotonic.return_value = 100.0
     client = mock.create_autospec(DagProcessorAPIClient, instance=True)
     client.get_bundles.return_value = []
@@ -255,7 +255,7 @@ def test_failed_parse_with_unrepresentable_diagnostic_does_not_stop_other_files(
         processor.close.assert_called_once_with()
 
 
-def test_startup_catalog_read_waits_out_an_unavailable_api():
+def test_startup_catalog_read_waits_out_an_unavailable_api() -> None:
     client = mock.create_autospec(DagProcessorAPIClient, instance=True)
     client.get_bundles.return_value = [
         DagBundleStateResponse(name="a", version=None, last_refreshed=None, revision=None, team_name=None)
@@ -333,7 +333,7 @@ def test_failed_parse_is_reported_at_once_as_an_unavailable_result(
     assert body.result_unavailable
 
 
-def test_retired_registration_stops_publication():
+def test_retired_registration_stops_publication() -> None:
     client = mock.create_autospec(DagProcessorAPIClient, instance=True)
     client.publish_parse_result.side_effect = DagProcessorRegistrationRetired("Restart required")
     manager = create_manager(max_runs=1, api_client=client)

@@ -36,7 +36,7 @@ TEST_UUID = UUID(TEST_UUID_32)
     ],
     ids=["TaskInstanceResponse", "DagVersionResponse"],
 )
-def test_uuid_field_serializes_as_dashed_string(model_cls):
+def test_uuid_field_serializes_as_dashed_string(model_cls) -> None:
     """Ensure UUID fields serialize to dashed string format in JSON responses.
 
     This guards against regressions that could break airflow-client-python

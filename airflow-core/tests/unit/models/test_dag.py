@@ -180,7 +180,7 @@ def test_dags_bundle(configure_testing_dag_bundle):
         yield
 
 
-def test_infer_automated_data_interval_uses_asset_triggered_behavior():
+def test_infer_automated_data_interval_uses_asset_triggered_behavior() -> None:
     class CustomAssetTriggeredTimetable(Timetable):
         asset_triggered = True
 
@@ -4307,7 +4307,7 @@ def test_dag_teardowns_property_lists_all_teardown_tasks():
     ],
     ids=["in-dag-restriction", "out-of-dag-restriction"],
 )
-def test_iter_dagrun_infos_between(start_date, expected_infos):
+def test_iter_dagrun_infos_between(start_date, expected_infos) -> None:
     dag = DAG(dag_id="test_get_dates", start_date=DEFAULT_DATE, schedule="@hourly")
     EmptyOperator(task_id="dummy", dag=dag)
 
@@ -4318,7 +4318,7 @@ def test_iter_dagrun_infos_between(start_date, expected_infos):
     assert expected_infos == list(iterator)
 
 
-def test_iter_dagrun_infos_between_partitioned_timetable():
+def test_iter_dagrun_infos_between_partitioned_timetable() -> None:
     """iter_dagrun_infos_between dispatches to iter_partition_dagrun_infos for partitioned timetables.
 
     Verifies:
@@ -4361,7 +4361,7 @@ def test_iter_dagrun_infos_between_partitioned_timetable():
     assert not any(info.run_after == after_to_date_partition for info in result)
 
 
-def test_iter_dagrun_infos_between_partitioned_subday_window_not_widened():
+def test_iter_dagrun_infos_between_partitioned_subday_window_not_widened() -> None:
     """Guard: a sub-day window through the full iter_dagrun_infos_between chain must
     not widen to the whole calendar day.
 
@@ -4514,7 +4514,7 @@ def test_get_next_data_interval(
         ],
     ],
 )
-def test__time_restriction(dag_maker, dag_date, tasks_date, catchup, restrict):
+def test__time_restriction(dag_maker, dag_date, tasks_date, catchup, restrict) -> None:
     """
     Test that _time_restriction correctly reflects the DAG's time constraints with different catchup settings.
 
@@ -5072,7 +5072,7 @@ class TestTaskClearingSetupTeardownBehavior:
         (False, "some-version", "some-version"),
     ],
 )
-def test_disable_bundle_versioning(disable, bundle_version, expected, dag_maker, session, clear_dags):
+def test_disable_bundle_versioning(disable, bundle_version, expected, dag_maker, session, clear_dags) -> None:
     """When bundle versioning is disabled for a dag, the dag run should not have a bundle version."""
 
     def hello():

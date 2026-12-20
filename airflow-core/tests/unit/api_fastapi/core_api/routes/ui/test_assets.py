@@ -78,7 +78,7 @@ def cleanup():
 
 
 class TestNextRunAssets:
-    def test_should_response_200(self, test_client, dag_maker):
+    def test_should_response_200(self, test_client, dag_maker) -> None:
         with dag_maker(
             dag_id="upstream",
             schedule=[Asset(uri="s3://bucket/next-run-asset/1", name="asset1")],
@@ -275,11 +275,11 @@ class TestNextRunAssets:
         assert events[0]["required_keys"] == ["2024-01-01"]
         assert response.json()["scheduling_asset_count"] == 2
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/next_run_assets/upstream")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/next_run_assets/upstream")
         assert response.status_code == 403
 
@@ -374,7 +374,7 @@ class TestNextRunAssets:
             "pending_partition_count": None,
         }
 
-    def test_last_update_respects_latest_run_filter(self, test_client, dag_maker, session):
+    def test_last_update_respects_latest_run_filter(self, test_client, dag_maker, session) -> None:
         with dag_maker(
             dag_id="filter_run",
             schedule=[Asset(uri="s3://bucket/F", name="F")],
@@ -455,7 +455,7 @@ class TestNextRunAssets:
         ev = resp.json()["events"][0]
         assert (ev["last_update"] is not None) == expect_last_update
 
-    def test_pending_apdr_uses_fifo_order(self, test_client, dag_maker, session):
+    def test_pending_apdr_uses_fifo_order(self, test_client, dag_maker, session) -> None:
         """
         The next-run view must surface the pending APDR that has waited longest.
 
@@ -617,7 +617,7 @@ class TestNextRunAssets:
         assert len(events) == 1
         assert events[0]["asset_inactive"] is True
 
-    def test_asset_inactive_false_for_active_asset(self, test_client, dag_maker, session):
+    def test_asset_inactive_false_for_active_asset(self, test_client, dag_maker, session) -> None:
         """``asset_inactive`` must be False when the upstream asset is still active."""
         asset = Asset(uri="s3://bucket/count_active2", name="count_active2")
         with dag_maker(
@@ -671,15 +671,15 @@ class TestGetAssetsUi:
 
         clear_db_assets()
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/assets")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/assets")
         assert response.status_code == 403
 
-    def test_should_respond_200(self, test_client, session):
+    def test_should_respond_200(self, test_client, session) -> None:
         asset = AssetModel(name="ui_asset", uri="s3://bucket/ui_asset", group="asset")
         session.add(asset)
         session.add(AssetActive.for_asset(asset))
@@ -781,7 +781,7 @@ class TestGetAssetsUi:
         assert [asset["name"] for asset in body["assets"]] == expected_names
         assert body["total_entries"] == len(expected_names)
 
-    def test_sort_by_last_asset_event_timestamp(self, test_client, session):
+    def test_sort_by_last_asset_event_timestamp(self, test_client, session) -> None:
         older = AssetModel(name="older", uri="s3://bucket/older", group="asset")
         newer = AssetModel(name="newer", uri="s3://bucket/newer", group="asset")
         session.add_all([older, newer])
@@ -802,7 +802,7 @@ class TestGetAssetsUi:
         assert response.status_code == 200
         assert [a["name"] for a in response.json()["assets"]] == ["newer", "older"]
 
-    def test_default_sort_is_last_asset_event_timestamp_desc(self, test_client, session):
+    def test_default_sort_is_last_asset_event_timestamp_desc(self, test_client, session) -> None:
         older = AssetModel(name="older", uri="s3://bucket/older_default", group="asset")
         newer = AssetModel(name="newer", uri="s3://bucket/newer_default", group="asset")
         session.add_all([older, newer])
@@ -819,7 +819,7 @@ class TestGetAssetsUi:
         assert response.status_code == 200
         assert [a["name"] for a in response.json()["assets"]] == ["newer", "older"]
 
-    def test_last_asset_event_uses_latest_timestamp_not_highest_id(self, test_client, session):
+    def test_last_asset_event_uses_latest_timestamp_not_highest_id(self, test_client, session) -> None:
         asset = AssetModel(name="out_of_order", uri="s3://bucket/out_of_order", group="asset")
         session.add(asset)
         session.add(AssetActive.for_asset(asset))
@@ -842,7 +842,7 @@ class TestGetAssetsUi:
         assert last_asset_event["id"] == latest_event_id
         assert last_asset_event["timestamp"] == "2024-01-02T00:00:00Z"
 
-    def test_last_asset_event_breaks_timestamp_tie_by_highest_id(self, test_client, session):
+    def test_last_asset_event_breaks_timestamp_tie_by_highest_id(self, test_client, session) -> None:
         asset = AssetModel(name="tied_timestamp", uri="s3://bucket/tied_timestamp", group="asset")
         session.add(asset)
         session.add(AssetActive.for_asset(asset))
@@ -863,7 +863,7 @@ class TestGetAssetsUi:
         last_asset_event = response.json()["assets"][0]["last_asset_event"]
         assert last_asset_event["id"] == higher_id_event_id
 
-    def test_sort_by_group(self, test_client, session):
+    def test_sort_by_group(self, test_client, session) -> None:
         billing = AssetModel(name="billing_asset", uri="s3://bucket/billing_sort", group="billing")
         marketing = AssetModel(name="marketing_asset", uri="s3://bucket/marketing_sort", group="marketing")
         session.add_all([billing, marketing])
@@ -879,7 +879,7 @@ class TestGetAssetsUi:
         assert response.status_code == 200
         assert [a["name"] for a in response.json()["assets"]] == ["marketing_asset", "billing_asset"]
 
-    def test_filter_by_group_pattern(self, test_client, session):
+    def test_filter_by_group_pattern(self, test_client, session) -> None:
         billing = AssetModel(name="billing_asset", uri="s3://bucket/billing", group="billing")
         marketing = AssetModel(name="marketing_asset", uri="s3://bucket/marketing", group="marketing")
         session.add_all([billing, marketing])
@@ -891,7 +891,7 @@ class TestGetAssetsUi:
         assert response.status_code == 200
         assert [a["name"] for a in response.json()["assets"]] == ["billing_asset"]
 
-    def test_filter_by_group_prefix_pattern(self, test_client, session):
+    def test_filter_by_group_prefix_pattern(self, test_client, session) -> None:
         billing = AssetModel(name="billing_asset", uri="s3://bucket/billing_prefix", group="billing")
         rebilling = AssetModel(name="rebilling_asset", uri="s3://bucket/rebilling", group="rebilling")
         session.add_all([billing, rebilling])
@@ -904,7 +904,7 @@ class TestGetAssetsUi:
         assert response.status_code == 200
         assert [a["name"] for a in response.json()["assets"]] == ["billing_asset"]
 
-    def test_filter_by_last_asset_event_timestamp_range(self, test_client, session):
+    def test_filter_by_last_asset_event_timestamp_range(self, test_client, session) -> None:
         older = AssetModel(name="older", uri="s3://bucket/older_range", group="asset")
         newer = AssetModel(name="newer", uri="s3://bucket/newer_range", group="asset")
         session.add_all([older, newer])
@@ -931,7 +931,7 @@ class TestGetAssetsUi:
             pytest.param(False, ["never"], id="no-events"),
         ],
     )
-    def test_filter_by_has_events(self, test_client, session, has_events, expected_names):
+    def test_filter_by_has_events(self, test_client, session, has_events, expected_names) -> None:
         evented = AssetModel(name="evented", uri="s3://bucket/evented", group="asset")
         never = AssetModel(name="never", uri="s3://bucket/never", group="asset")
         session.add_all([evented, never])
@@ -946,7 +946,7 @@ class TestGetAssetsUi:
         assert response.status_code == 200
         assert sorted(asset["name"] for asset in response.json()["assets"]) == expected_names
 
-    def test_aliases_present_for_asset_via_alias(self, test_client, session):
+    def test_aliases_present_for_asset_via_alias(self, test_client, session) -> None:
         """
         Regression test for https://github.com/apache/airflow/issues/58058:
         aliases must be visible via the Assets endpoints, not just fetchable
@@ -966,7 +966,7 @@ class TestGetAssetsUi:
         assert len(body["assets"]) == 1
         assert body["assets"][0]["aliases"] == [{"id": alias.id, "name": "my-alias", "group": ""}]
 
-    def test_total_entries_counts_assets_not_events(self, test_client, session):
+    def test_total_entries_counts_assets_not_events(self, test_client, session) -> None:
         """The outer join to AssetEvent must not inflate total_entries for assets with many events."""
         multi = AssetModel(name="multi", uri="s3://bucket/multi", group="reporting")
         solo = AssetModel(name="solo", uri="s3://bucket/solo", group="reporting")
@@ -994,7 +994,7 @@ class TestGetAssetsUi:
         assert body["total_entries"] == 2
         assert sorted(a["name"] for a in body["assets"]) == ["multi", "solo"]
 
-    def test_pagination_covers_all_assets(self, test_client, session):
+    def test_pagination_covers_all_assets(self, test_client, session) -> None:
         """Paging returns every asset exactly once with a stable total, mixing evented and never-evented."""
         evented_new = AssetModel(name="evented_new", uri="s3://bucket/en", group="asset")
         evented_old = AssetModel(name="evented_old", uri="s3://bucket/eo", group="asset")
@@ -1020,7 +1020,7 @@ class TestGetAssetsUi:
         names = [a["name"] for a in page_one.json()["assets"] + page_two.json()["assets"]]
         assert sorted(names) == ["evented_new", "evented_old", "never_a", "never_b"]
 
-    def test_timestamp_range_filter_excludes_never_evented_assets(self, test_client, session):
+    def test_timestamp_range_filter_excludes_never_evented_assets(self, test_client, session) -> None:
         """A timestamp range filter excludes assets with no event (NULL fails the range predicate)."""
         evented = AssetModel(name="evented", uri="s3://bucket/re", group="asset")
         never = AssetModel(name="never", uri="s3://bucket/rn", group="asset")
@@ -1039,7 +1039,7 @@ class TestGetAssetsUi:
         assert response.status_code == 200
         assert [a["name"] for a in response.json()["assets"]] == ["evented"]
 
-    def test_filter_by_only_active(self, test_client, session):
+    def test_filter_by_only_active(self, test_client, session) -> None:
         active = AssetModel(name="active", uri="s3://bucket/active", group="asset")
         inactive = AssetModel(name="inactive", uri="s3://bucket/inactive", group="asset")
         session.add_all([active, inactive])
@@ -1054,7 +1054,7 @@ class TestGetAssetsUi:
         assert response.status_code == 200
         assert sorted(a["name"] for a in response.json()["assets"]) == ["active", "inactive"]
 
-    def test_filter_by_uri_pattern(self, test_client, session):
+    def test_filter_by_uri_pattern(self, test_client, session) -> None:
         s3 = AssetModel(name="s3_asset", uri="s3://bucket/key", group="asset")
         gcs = AssetModel(name="gcs_asset", uri="gcs://bucket/key", group="asset")
         session.add_all([s3, gcs])
@@ -1067,7 +1067,7 @@ class TestGetAssetsUi:
         assert [a["name"] for a in response.json()["assets"]] == ["s3_asset"]
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_filter_by_dag_ids(self, test_client, session):
+    def test_filter_by_dag_ids(self, test_client, session) -> None:
         referenced = AssetModel(name="referenced", uri="s3://bucket/referenced", group="asset")
         unreferenced = AssetModel(name="unreferenced", uri="s3://bucket/unreferenced", group="asset")
         session.add_all([referenced, unreferenced])
@@ -1081,7 +1081,7 @@ class TestGetAssetsUi:
         assert response.status_code == 200
         assert [a["name"] for a in response.json()["assets"]] == ["referenced"]
 
-    def test_query_count(self, test_client, session):
+    def test_query_count(self, test_client, session) -> None:
         """The asset relationships are eager-loaded, so the query count stays fixed regardless of
         how many assets are returned (a lazy-loading regression would issue queries per asset).
 
@@ -1107,7 +1107,7 @@ class TestGetAssetsUi:
             assert test_client.get("/assets").status_code == 200
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_query_count_with_multi_team(self, test_client, session):
+    def test_query_count_with_multi_team(self, test_client, session) -> None:
         """Resolving reference ``team_name`` must not add a query per referencing Dag.
 
         A missing loader option does not raise: :attr:`DagModel.team_name` falls back to the
@@ -1201,15 +1201,15 @@ class TestGetAssetPartitions:
         session.flush()
         return event
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/assets/1/partitions")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/assets/1/partitions")
         assert response.status_code == 403
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         response = test_client.get("/assets/9999/partitions")
         assert response.status_code == 404
 
@@ -1252,7 +1252,7 @@ class TestGetAssetPartitions:
         statuses = [partition["status"] for partition in response.json()["partitions"]]
         assert statuses == ([expected_status] if expected_status else [])
 
-    def test_newest_run_across_producers_decides(self, test_client, session, asset):
+    def test_newest_run_across_producers_decides(self, test_client, session, asset) -> None:
         self._add_producer(session, asset, "producer_a")
         self._add_producer(session, asset, "producer_b")
         self._add_run(session, "2026-01-01", DagRunState.FAILED, dag_id="producer_a")
@@ -1278,7 +1278,7 @@ class TestGetAssetPartitions:
             }
         ]
 
-    def test_cleared_older_run_is_the_newest_attempt(self, test_client, session, asset):
+    def test_cleared_older_run_is_the_newest_attempt(self, test_client, session, asset) -> None:
         self._add_producer(session, asset)
         cleared = self._add_run(session, "2026-01-01", DagRunState.QUEUED, None, queued_at=AFTER_RUN_START)
         newer_row = self._add_run(session, "2026-01-01", DagRunState.SUCCESS, queued_at=BEFORE_RUN_START)
@@ -1334,7 +1334,7 @@ class TestGetAssetPartitions:
         [partition] = response.json()["partitions"]
         assert partition["status"] == "in_progress"
 
-    def test_ignores_runs_of_dags_that_do_not_produce_the_asset(self, test_client, session, asset):
+    def test_ignores_runs_of_dags_that_do_not_produce_the_asset(self, test_client, session, asset) -> None:
         session.add(DagModel(dag_id="unrelated", bundle_name="testing"))
         self._add_run(session, "2026-01-01", DagRunState.FAILED, dag_id="unrelated")
         self._add_producer(session, asset)
@@ -1350,7 +1350,7 @@ class TestGetAssetPartitions:
             "status_counts": {"materialized": 0, "in_progress": 0, "failed": 0},
         }
 
-    def test_latest_event_is_the_one_with_the_latest_timestamp(self, test_client, session, asset):
+    def test_latest_event_is_the_one_with_the_latest_timestamp(self, test_client, session, asset) -> None:
         self._add_producer(session, asset)
         self._add_run(session, "2026-01-01", DagRunState.FAILED)
         latest = self._add_event(session, asset, "2026-01-01", AFTER_RUN_START)
@@ -1449,7 +1449,7 @@ class TestGetAssetPartitions:
         assert body["status_counts"] == expected_counts
 
     @pytest.mark.usefixtures("three_statuses")
-    def test_should_respond_422_for_unknown_status(self, test_client, asset):
+    def test_should_respond_422_for_unknown_status(self, test_client, asset) -> None:
         response = test_client.get(f"/assets/{asset.id}/partitions", params={"status": "missing"})
         assert response.status_code == 422
 
@@ -1490,7 +1490,7 @@ class TestGetAssetPartitions:
         session.commit()
 
     @pytest.mark.usefixtures("consumed_events")
-    def test_consumer_runs_are_those_of_the_latest_event(self, test_client, asset):
+    def test_consumer_runs_are_those_of_the_latest_event(self, test_client, asset) -> None:
         response = test_client.get(f"/assets/{asset.id}/partitions")
 
         [partition] = response.json()["partitions"]
@@ -1554,7 +1554,7 @@ class TestGetAssetPartitions:
         ],
     )
     @pytest.mark.usefixtures("sortable_keys")
-    def test_order_by(self, test_client, asset, order_by, expected_keys):
+    def test_order_by(self, test_client, asset, order_by, expected_keys) -> None:
         response = test_client.get(f"/assets/{asset.id}/partitions", params={"order_by": order_by})
 
         assert response.status_code == 200
@@ -1580,7 +1580,7 @@ class TestGetAssetPartitions:
 
     @pytest.mark.parametrize("order_by", ["missing", "-missing", "consumer_runs", ""])
     @pytest.mark.usefixtures("sortable_keys")
-    def test_should_respond_400_for_unknown_order_by(self, test_client, asset, order_by):
+    def test_should_respond_400_for_unknown_order_by(self, test_client, asset, order_by) -> None:
         response = test_client.get(f"/assets/{asset.id}/partitions", params={"order_by": order_by})
 
         assert response.status_code == 400

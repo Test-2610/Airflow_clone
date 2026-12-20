@@ -32,7 +32,7 @@ class TestShouldUseTaskSdkApiPath:
     """Whether models.Variable/Connection take the Execution API path, per thread."""
 
     @pytest.mark.parametrize(("comms", "expected"), [("comms", True), (None, False)])
-    def test_follows_the_task_runners_answer_for_this_thread(self, monkeypatch, comms, expected):
+    def test_follows_the_task_runners_answer_for_this_thread(self, monkeypatch, comms, expected) -> None:
         monkeypatch.setitem(sys.modules, TASK_RUNNER, SimpleNamespace(get_supervisor_comms=lambda: comms))
         assert should_use_task_sdk_api_path() is expected
 
@@ -44,13 +44,13 @@ class TestShouldUseTaskSdkApiPath:
         assert should_use_task_sdk_api_path() is expected
 
     @pytest.mark.parametrize("name", ["get_supervisor_comms", "hide_supervisor_comms"])
-    def test_the_task_sdk_has_the_names_looked_up_with_getattr(self, name):
+    def test_the_task_sdk_has_the_names_looked_up_with_getattr(self, name) -> None:
         """airflow-core falls back silently when a name is missing, so a rename must fail here."""
         from airflow.sdk.execution_time import task_runner
 
         assert callable(getattr(task_runner, name))
 
-    def test_the_thread_serving_an_in_process_request_is_the_server_side(self):
+    def test_the_thread_serving_an_in_process_request_is_the_server_side(self) -> None:
         from airflow.sdk.execution_time import task_runner
 
         with patch.object(task_runner, "SUPERVISOR_COMMS", "comms", create=True):

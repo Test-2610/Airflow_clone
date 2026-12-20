@@ -55,7 +55,7 @@ def restore_local_settings():
 
 
 @pytest.mark.parametrize(("remote_base", "remote_io_path"), REMOTE_IO_PROVIDERS, ids=REMOTE_IO_IDS)
-def test_io_kwargs_forwarded_to_remote_log_io(remote_base, remote_io_path, restore_local_settings):
+def test_io_kwargs_forwarded_to_remote_log_io(remote_base, remote_io_path, restore_local_settings) -> None:
     """IO-level kwargs reach the RemoteLogIO constructor and don't leak into the handler config."""
     pytest.importorskip(remote_io_path.rsplit(".", 1)[0])
     io_kwargs = {"remote_base": "ignored", "custom_key": "v"}
@@ -79,7 +79,7 @@ def test_io_kwargs_forwarded_to_remote_log_io(remote_base, remote_io_path, resto
 
 
 @pytest.mark.parametrize(("remote_base", "remote_io_path"), REMOTE_IO_PROVIDERS, ids=REMOTE_IO_IDS)
-def test_handler_kwargs_reach_file_task_handler(remote_base, remote_io_path, restore_local_settings):
+def test_handler_kwargs_reach_file_task_handler(remote_base, remote_io_path, restore_local_settings) -> None:
     """Handler-level kwargs (max_bytes, backup_count, delay) reach the FileTaskHandler config."""
     pytest.importorskip(remote_io_path.rsplit(".", 1)[0])
     handler_kwargs = {"max_bytes": 5_000_000, "backup_count": 5}
@@ -105,7 +105,7 @@ def test_handler_kwargs_reach_file_task_handler(remote_base, remote_io_path, res
 
 
 @pytest.mark.parametrize(("remote_base", "remote_io_path"), REMOTE_IO_PROVIDERS, ids=REMOTE_IO_IDS)
-def test_mixed_kwargs_split_correctly(remote_base, remote_io_path, restore_local_settings):
+def test_mixed_kwargs_split_correctly(remote_base, remote_io_path, restore_local_settings) -> None:
     """When both handler and IO kwargs are present, each goes to the right place."""
     pytest.importorskip(remote_io_path.rsplit(".", 1)[0])
     mixed_kwargs = {"max_bytes": 5_000_000, "backup_count": 5, "custom_io_key": "val"}
@@ -138,7 +138,7 @@ def test_mixed_kwargs_split_correctly(remote_base, remote_io_path, restore_local
         pytest.param("9201", 9201, id="explicit-port-is-an-int"),
     ],
 )
-def test_opensearch_port_resolution(configured_port, expected_port, restore_local_settings):
+def test_opensearch_port_resolution(configured_port, expected_port, restore_local_settings) -> None:
     """``[opensearch] port`` defaults to an empty string, which must not blow up module import."""
     remote_io_path = "airflow.providers.opensearch.log.os_task_handler.OpensearchRemoteLogIO"
     pytest.importorskip(remote_io_path.rsplit(".", 1)[0])
@@ -159,7 +159,7 @@ def test_opensearch_port_resolution(configured_port, expected_port, restore_loca
         assert mock_remote_io.call_args.kwargs["port"] == expected_port
 
 
-def test_file_handler_params_introspected_correctly():
+def test_file_handler_params_introspected_correctly() -> None:
     """The introspected FileTaskHandler params include the expected kwargs."""
     init_params = set(inspect.signature(FileTaskHandler.__init__).parameters) - {"self", "base_log_folder"}
     assert {"max_bytes", "backup_count", "delay"} <= init_params

@@ -107,7 +107,7 @@ def _get_tis(run_id: str) -> list[TaskInstance]:
 
 @pytest.mark.usefixtures("setup_partitioned_runs")
 class TestPartitionsClear:
-    def test_clear_single_run_id(self, parser, capsys):
+    def test_clear_single_run_id(self, parser, capsys) -> None:
         partition_command.clear(
             parser.parse_args(["partitions", "clear", "--dag-id", DAG_ID, "--run-id", "part_run_2"])
         )
@@ -126,7 +126,7 @@ class TestPartitionsClear:
         assert run_1.partition_key == "2026-01-01T00:00:00"
         assert run_1.partition_date == datetime(2026, 1, 1, tzinfo=pendulum.UTC)
 
-    def test_clear_with_date_range(self, parser, capsys):
+    def test_clear_with_date_range(self, parser, capsys) -> None:
         partition_command.clear(
             parser.parse_args(
                 [
@@ -159,7 +159,7 @@ class TestPartitionsClear:
             assert run.partition_key is None
             assert run.partition_date is None
 
-    def test_dry_run_does_not_modify(self, parser, capsys):
+    def test_dry_run_does_not_modify(self, parser, capsys) -> None:
         partition_command.clear(
             parser.parse_args(
                 [
@@ -194,14 +194,14 @@ class TestPartitionsClear:
             assert run.partition_key == expected_key
             assert run.partition_date == expected_date
 
-    def test_no_match_prints_message(self, parser, capsys):
+    def test_no_match_prints_message(self, parser, capsys) -> None:
         partition_command.clear(
             parser.parse_args(["partitions", "clear", "--dag-id", DAG_ID, "--run-id", "does_not_exist"])
         )
         captured = capsys.readouterr()
         assert captured.out == f"No matching DagRuns found for dag_id={DAG_ID}.\n"
 
-    def test_already_cleared_run_is_skipped(self, parser, capsys):
+    def test_already_cleared_run_is_skipped(self, parser, capsys) -> None:
         with create_session() as session:
             run = session.scalar(select(DagRun).where(DagRun.run_id == "part_run_1"))
             run.partition_key = None
@@ -216,7 +216,7 @@ class TestPartitionsClear:
             "DagRun part_run_1: already cleared, skipping.\nCleared partition fields on 0 DagRun(s).\n"
         )
 
-    def test_requires_run_id_or_range(self, parser):
+    def test_requires_run_id_or_range(self, parser) -> None:
         with pytest.raises(SystemExit) as excinfo:
             partition_command.clear(parser.parse_args(["partitions", "clear", "--dag-id", DAG_ID]))
         assert excinfo.value.code == (
@@ -224,7 +224,7 @@ class TestPartitionsClear:
             "(--start-date/--end-date or --date)."
         )
 
-    def test_run_id_and_range_mutually_exclusive(self, parser):
+    def test_run_id_and_range_mutually_exclusive(self, parser) -> None:
         with pytest.raises(SystemExit) as excinfo:
             partition_command.clear(
                 parser.parse_args(
@@ -245,7 +245,7 @@ class TestPartitionsClear:
             "(--start-date/--end-date or --date)."
         )
 
-    def test_prints_before_values(self, parser, capsys):
+    def test_prints_before_values(self, parser, capsys) -> None:
         partition_command.clear(
             parser.parse_args(["partitions", "clear", "--dag-id", DAG_ID, "--run-id", "part_run_1"])
         )
@@ -256,7 +256,7 @@ class TestPartitionsClear:
             "Cleared partition fields on 1 DagRun(s).\n"
         )
 
-    def test_clear_task_instances_resets_run_and_tis(self, parser, capsys):
+    def test_clear_task_instances_resets_run_and_tis(self, parser, capsys) -> None:
         _set_tis_state("part_run_2", TaskInstanceState.SUCCESS)
         before_clear_number = _get_run("part_run_2").clear_number
 
@@ -293,7 +293,7 @@ class TestPartitionsClear:
         assert run_1.partition_key == "2026-01-01T00:00:00"
         assert run_1.state == DagRunState.SUCCESS
 
-    def test_clear_task_instances_dry_run_makes_no_changes(self, parser, capsys):
+    def test_clear_task_instances_dry_run_makes_no_changes(self, parser, capsys) -> None:
         _set_tis_state("part_run_2", TaskInstanceState.SUCCESS)
 
         partition_command.clear(
@@ -324,7 +324,7 @@ class TestPartitionsClear:
         assert run_2.state == DagRunState.SUCCESS
         assert all(ti.state == TaskInstanceState.SUCCESS for ti in _get_tis("part_run_2"))
 
-    def test_clear_task_instances_on_already_cleared_run(self, parser, capsys):
+    def test_clear_task_instances_on_already_cleared_run(self, parser, capsys) -> None:
         # Partition fields already None, but the user still wants to re-run the DagRun.
         with create_session() as session:
             run = session.scalar(select(DagRun).where(DagRun.run_id == "part_run_1"))
@@ -356,7 +356,7 @@ class TestPartitionsClear:
         assert run_1.state == DagRunState.QUEUED
         assert all(ti.state is None for ti in _get_tis("part_run_1"))
 
-    def test_clear_streams_runs_without_materialising(self, parser, dag_maker):
+    def test_clear_streams_runs_without_materialising(self, parser, dag_maker) -> None:
         """Clearing 250 partitioned runs clears every one of them (streaming smoke test)."""
         clear_db_runs()
         clear_db_dags()
@@ -408,7 +408,7 @@ class TestPartitionsClear:
         clear_db_runs()
         clear_db_dags()
 
-    def test_clear_task_instances_chunks_at_cap(self, parser, dag_maker):
+    def test_clear_task_instances_chunks_at_cap(self, parser, dag_maker) -> None:
         """2 DRs × 3 TIs/DR = 6 TIs == TI_CHUNK_SIZE → clear_task_instances called once with all 6."""
         ti_cap = 6
         clear_db_runs()
@@ -461,7 +461,7 @@ class TestPartitionsClear:
         clear_db_runs()
         clear_db_dags()
 
-    def test_clear_task_instances_chunks_over_cap(self, parser, dag_maker):
+    def test_clear_task_instances_chunks_over_cap(self, parser, dag_maker) -> None:
         """3 DRs × 3 TIs/DR = 9 TIs > TI_CHUNK_SIZE=6 → two calls: [6, 3]."""
         ti_cap = 6
         clear_db_runs()
@@ -514,7 +514,7 @@ class TestPartitionsClear:
         clear_db_runs()
         clear_db_dags()
 
-    def test_clear_task_instances_chunks_just_under_cap(self, parser, dag_maker):
+    def test_clear_task_instances_chunks_just_under_cap(self, parser, dag_maker) -> None:
         """1 DR × 5 TIs = 5 TIs < TI_CHUNK_SIZE=6 → one tail call with all 5."""
         ti_cap = 6
         clear_db_runs()
@@ -568,7 +568,7 @@ class TestPartitionsClear:
         clear_db_runs()
         clear_db_dags()
 
-    def test_clear_task_instances_chunks_mid_loop_trigger(self, parser, dag_maker):
+    def test_clear_task_instances_chunks_mid_loop_trigger(self, parser, dag_maker) -> None:
         """Pin the mid-loop flush (dagrun.py clear_partition_runs loop body).
 
         Design: TI_CHUNK_SIZE=3, 1 dag with 2 tasks, 3 DRs (6 TIs total).
@@ -642,7 +642,7 @@ class TestPartitionsClear:
     # --partition-key tests
     # ------------------------------------------------------------------
 
-    def test_clear_by_partition_key(self, parser, capsys):
+    def test_clear_by_partition_key(self, parser, capsys) -> None:
         partition_command.clear(
             parser.parse_args(
                 ["partitions", "clear", "--dag-id", DAG_ID, "--partition-key", "2026-01-02T00:00:00"]
@@ -666,7 +666,7 @@ class TestPartitionsClear:
         assert run_3.partition_key == "2026-01-03T00:00:00"
         assert run_3.partition_date == datetime(2026, 1, 3, tzinfo=pendulum.UTC)
 
-    def test_clear_by_partition_key_no_match(self, parser, capsys):
+    def test_clear_by_partition_key_no_match(self, parser, capsys) -> None:
         partition_command.clear(
             parser.parse_args(
                 ["partitions", "clear", "--dag-id", DAG_ID, "--partition-key", "nonexistent-key"]
@@ -684,7 +684,7 @@ class TestPartitionsClear:
             run = _get_run(run_id)
             assert run.partition_key == expected_key
 
-    def test_partition_key_mutually_exclusive_with_run_id(self, parser):
+    def test_partition_key_mutually_exclusive_with_run_id(self, parser) -> None:
         with pytest.raises(SystemExit) as excinfo:
             partition_command.clear(
                 parser.parse_args(
@@ -705,7 +705,7 @@ class TestPartitionsClear:
             "(--start-date/--end-date or --date)."
         )
 
-    def test_partition_key_mutually_exclusive_with_date_range(self, parser):
+    def test_partition_key_mutually_exclusive_with_date_range(self, parser) -> None:
         with pytest.raises(SystemExit) as excinfo:
             partition_command.clear(
                 parser.parse_args(
@@ -737,7 +737,7 @@ class TestPartitionsClear:
             ["--date", "2026-01-02~2026-01-03"],
         ],
     )
-    def test_date_range_syntax_equivalent_to_start_end(self, parser, capsys, cli_args):
+    def test_date_range_syntax_equivalent_to_start_end(self, parser, capsys, cli_args) -> None:
         partition_command.clear(parser.parse_args(["partitions", "clear", "--dag-id", DAG_ID, *cli_args]))
         captured = capsys.readouterr()
         assert captured.out == (
@@ -756,7 +756,7 @@ class TestPartitionsClear:
             "2026-01-01~",  # right side empty
         ],
     )
-    def test_date_range_syntax_invalid_format(self, parser, bad_date):
+    def test_date_range_syntax_invalid_format(self, parser, bad_date) -> None:
         with pytest.raises(SystemExit) as excinfo:
             partition_command.clear(
                 parser.parse_args(["partitions", "clear", "--dag-id", DAG_ID, "--date", bad_date])
@@ -776,12 +776,12 @@ class TestPartitionsClear:
             ),
         ],
     )
-    def test_inverted_date_window_is_rejected(self, parser, cli_args, expected_message):
+    def test_inverted_date_window_is_rejected(self, parser, cli_args, expected_message) -> None:
         with pytest.raises(SystemExit) as excinfo:
             partition_command.clear(parser.parse_args(["partitions", "clear", "--dag-id", DAG_ID, *cli_args]))
         assert excinfo.value.code == expected_message
 
-    def test_equal_start_and_end_date_is_accepted(self, parser, capsys):
+    def test_equal_start_and_end_date_is_accepted(self, parser, capsys) -> None:
         partition_command.clear(
             parser.parse_args(
                 [
@@ -803,7 +803,7 @@ class TestPartitionsClear:
             "Cleared partition fields on 1 DagRun(s).\n"
         )
 
-    def test_offset_aware_window_false_rejection_is_accepted(self, parser, dag_maker):
+    def test_offset_aware_window_false_rejection_is_accepted(self, parser, dag_maker) -> None:
         """Absolute-instant order disagrees with Asia/Taipei-localized wall-clock order.
 
         --start-date 2026-01-01T00:00:00+00:00 (instant Jan1 00:00Z) is *after* the
@@ -856,7 +856,7 @@ class TestPartitionsClear:
         clear_db_runs()
         clear_db_dags()
 
-    def test_offset_aware_window_false_acceptance_is_rejected(self, parser, dag_maker):
+    def test_offset_aware_window_false_acceptance_is_rejected(self, parser, dag_maker) -> None:
         """Absolute-instant order disagrees with Asia/Taipei-localized wall-clock order.
 
         --start-date 2026-01-01T05:00:00+00:00 (instant Jan1 05:00Z) is *before* the
@@ -899,7 +899,7 @@ class TestPartitionsClear:
         clear_db_runs()
         clear_db_dags()
 
-    def test_date_range_syntax_mutually_exclusive_with_start_end(self, parser):
+    def test_date_range_syntax_mutually_exclusive_with_start_end(self, parser) -> None:
         with pytest.raises(SystemExit) as excinfo:
             partition_command.clear(
                 parser.parse_args(
@@ -917,7 +917,7 @@ class TestPartitionsClear:
             )
         assert excinfo.value.code == "--date cannot be combined with --start-date / --end-date."
 
-    def test_date_range_date_only_endpoints_default_to_midnight(self, parser, dag_maker):
+    def test_date_range_date_only_endpoints_default_to_midnight(self, parser, dag_maker) -> None:
         """Date-only --date endpoints default to local midnight; the time component is honoured.
 
         '2026-01-02~2026-01-02' resolves to the inclusive window [Jan 2 00:00Z, Jan 2 00:00Z],
@@ -959,7 +959,7 @@ class TestPartitionsClear:
         run_3 = _get_run("part_run_3")
         assert run_3.partition_key == "2026-01-03T00:00:00"
 
-    def test_clear_end_date_time_component_honoured(self, parser, dag_maker):
+    def test_clear_end_date_time_component_honoured(self, parser, dag_maker) -> None:
         """The time-of-day in --end-date is honoured; runs after it are not cleared.
 
         --end-date 2026-01-02T10:00:00 gives the inclusive upper bound Jan 2 10:00Z.
@@ -1003,7 +1003,7 @@ class TestPartitionsClear:
         run_h15 = _get_run("part_run_h15")
         assert run_h15.partition_key == "2026-01-02T15:00:00"
 
-    def test_clear_datetime_inputs_honour_time_window(self, parser, dag_maker):
+    def test_clear_datetime_inputs_honour_time_window(self, parser, dag_maker) -> None:
         """Datetime --start-date / --end-date define a sub-day window; the time part is honoured.
 
         --start-date 2026-01-02T03:00:00 → lower = Jan 2 03:00Z.
@@ -1056,7 +1056,7 @@ class TestPartitionsClear:
         assert _get_run("part_run_h02").partition_key == "2026-01-02T02:00:00"
         assert _get_run("part_run_h11b").partition_key == "2026-01-02T11:00:00"
 
-    def test_clear_via_date_range_datetime_endpoints_honour_time(self, parser, dag_maker):
+    def test_clear_via_date_range_datetime_endpoints_honour_time(self, parser, dag_maker) -> None:
         """--date with ISO datetime endpoints honours the time part; only the in-window run clears."""
         dag_maker.create_dagrun(
             run_id="part_run_h02b",
@@ -1166,7 +1166,7 @@ class TestPartitionsClear:
         return {r.run_id: r.partition_date for r in runs}
 
     @pytest.mark.usefixtures("seeded_taipei_runs")
-    def test_taipei_lower_bound_selects_correct_partition(self, parser):
+    def test_taipei_lower_bound_selects_correct_partition(self, parser) -> None:
         """--start-date 2026-02-19 must match the run stored at 2026-02-18T16Z.
 
         Without the timezone fix, parsedate("2026-02-19") yields 2026-02-19T00:00:00Z
@@ -1198,7 +1198,7 @@ class TestPartitionsClear:
         assert dates["taipei_2026_02_18"] == datetime(2026, 2, 17, 16, 0, 0, tzinfo=pendulum.UTC)
 
     @pytest.mark.usefixtures("seeded_taipei_runs")
-    def test_taipei_upper_bound_at_cap(self, parser):
+    def test_taipei_upper_bound_at_cap(self, parser) -> None:
         """--end-date 2026-02-19 must include the run stored at 2026-02-18T16Z (at-cap).
 
         The half-open upper bound is 2026-02-20 midnight Taipei = 2026-02-19T16Z, so
@@ -1225,7 +1225,7 @@ class TestPartitionsClear:
         assert dates["taipei_2026_02_20"] == datetime(2026, 2, 19, 16, 0, 0, tzinfo=pendulum.UTC)
 
     @pytest.mark.usefixtures("seeded_taipei_runs")
-    def test_taipei_upper_bound_over_cap(self, parser):
+    def test_taipei_upper_bound_over_cap(self, parser) -> None:
         """--end-date 2026-02-18 must NOT include the run stored at 2026-02-18T16Z (over-cap).
 
         The half-open upper bound is 2026-02-19 midnight Taipei = 2026-02-18T16Z, so
@@ -1251,7 +1251,7 @@ class TestPartitionsClear:
         assert dates["taipei_2026_02_19"] == datetime(2026, 2, 18, 16, 0, 0, tzinfo=pendulum.UTC)
         assert dates["taipei_2026_02_20"] == datetime(2026, 2, 19, 16, 0, 0, tzinfo=pendulum.UTC)
 
-    def test_cross_dag_run_id_collision_does_not_clear_other_dag(self, parser, dag_maker):
+    def test_cross_dag_run_id_collision_does_not_clear_other_dag(self, parser, dag_maker) -> None:
         """Clearing by run_id only affects the target Dag; a second Dag sharing the same run_id is untouched."""
         shared_run_id = "cross_dag_shared_run"
         dag_id_target = "cli_cross_dag_target"
@@ -1352,7 +1352,7 @@ class TestPartitionsClear:
             ["--partition-key", "2026-01-01T00:00:00"],
         ],
     )
-    def test_run_id_and_partition_key_do_not_call_get_db_dag(self, parser, selector_args):
+    def test_run_id_and_partition_key_do_not_call_get_db_dag(self, parser, selector_args) -> None:
         """run_id and partition_key selectors must not load the Dag from the DB.
 
         get_db_dag raises when the Dag has been deleted but DagRuns remain; the

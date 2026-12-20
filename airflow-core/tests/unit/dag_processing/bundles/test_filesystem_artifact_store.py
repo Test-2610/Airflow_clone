@@ -172,13 +172,13 @@ def _acquire_guard_after_contention(store: FilesystemArtifactStore, status: Conn
             status.send("acquired")
 
 
-def test_not_found_error_is_also_a_file_not_found_error():
+def test_not_found_error_is_also_a_file_not_found_error() -> None:
     error = BundleManifestNotFoundError("missing")
     assert isinstance(error, BundleManifestError)
     assert isinstance(error, FileNotFoundError)
 
 
-def test_store_without_backend_type_cannot_be_instantiated():
+def test_store_without_backend_type_cannot_be_instantiated() -> None:
     methods = {
         name: lambda *args, **kwargs: None for name in ArtifactStore.__abstractmethods__ - {"backend_type"}
     }
@@ -189,20 +189,20 @@ def test_store_without_backend_type_cannot_be_instantiated():
 
 
 class TestFilesystemDocuments:
-    def test_read_ref_missing_raises_not_found(self, store):
+    def test_read_ref_missing_raises_not_found(self, store) -> None:
         with pytest.raises(
             BundleManifestNotFoundError, match=f"Bundle '{BUNDLE_NAME}' has no release reference"
         ):
             store.read_ref()
 
-    def test_ref_roundtrip(self, store):
+    def test_ref_roundtrip(self, store) -> None:
         store.prepare_publish_areas()
         store.write_ref({"schema_version": 1, "bundle_name": BUNDLE_NAME})
         payload = store.read_ref()
         assert payload == {"schema_version": 1, "bundle_name": BUNDLE_NAME}
 
     @pytest.mark.parametrize("content", [b"{not json", b"\xff", b"[1, 2]"])
-    def test_read_ref_invalid_document_raises(self, store, content):
+    def test_read_ref_invalid_document_raises(self, store, content) -> None:
         store.prepare_publish_areas()
         _get_ref_path(store).write_bytes(content)
         with pytest.raises(BundleManifestError, match="release reference .* is not a JSON object"):
@@ -210,7 +210,7 @@ class TestFilesystemDocuments:
 
 
 class TestFilesystemSnapshots:
-    def test_publish_then_exists_then_fetch(self, store, tmp_path):
+    def test_publish_then_exists_then_fetch(self, store, tmp_path) -> None:
         source = _write_source(tmp_path / "source")
         script = source / "bin" / "task.sh"
         script.parent.mkdir()
@@ -234,7 +234,7 @@ class TestFilesystemSnapshots:
         embedded = json.loads((destination / MANIFEST_FILE_NAME).read_text())
         assert embedded["version"] == result.version
 
-    def test_fetch_rejects_non_empty_destination(self, store, tmp_path):
+    def test_fetch_rejects_non_empty_destination(self, store, tmp_path) -> None:
         result, _ = _publish(store, _write_source(tmp_path / "source"))
         destination = tmp_path / "dest"
         store.fetch_snapshot(result.version, destination, structural_validator=lambda tree: None)
@@ -245,7 +245,7 @@ class TestFilesystemSnapshots:
 
         structural_validator.assert_not_called()
 
-    def test_fetch_validates_before_copying(self, store, tmp_path):
+    def test_fetch_validates_before_copying(self, store, tmp_path) -> None:
         result, _ = _publish(store, _write_source(tmp_path / "source"))
         destination = tmp_path / "dest"
         structural_validator = mock.create_autospec(
@@ -258,7 +258,7 @@ class TestFilesystemSnapshots:
         structural_validator.assert_called_once_with(_get_snapshots_dir(store) / result.version)
         assert not destination.exists()
 
-    def test_publish_is_idempotent_and_validates_existing(self, store, tmp_path):
+    def test_publish_is_idempotent_and_validates_existing(self, store, tmp_path) -> None:
         source = _write_source(tmp_path / "source")
         result, publication = _publish(store, source)
         assert publication.created is True
@@ -272,7 +272,7 @@ class TestFilesystemSnapshots:
         assert republication == PublishedSnapshot(manifest=result.manifest, created=False)
         assert validated == [_get_snapshots_dir(store) / result.version]
 
-    def test_republish_keeps_the_existing_snapshot_and_returns_its_manifest(self, store, tmp_path):
+    def test_republish_keeps_the_existing_snapshot_and_returns_its_manifest(self, store, tmp_path) -> None:
         source = _write_source(tmp_path / "source")
         first, _ = _publish(store, source)
         # Object version ids are bookkeeping outside the version: same version, different bytes.
@@ -295,7 +295,7 @@ class TestFilesystemSnapshots:
         validate_existing.assert_called_once_with(_get_snapshots_dir(store) / first.version)
         assert manifest_file.read_bytes() == committed_bytes
 
-    def test_fetch_unpublished_version_raises_not_found(self, store, tmp_path):
+    def test_fetch_unpublished_version_raises_not_found(self, store, tmp_path) -> None:
         destination = tmp_path / "dest"
         destination.mkdir()
         with pytest.raises(BundleManifestNotFoundError, match="is not published"):
@@ -305,10 +305,10 @@ class TestFilesystemSnapshots:
                 structural_validator=lambda tree: None,
             )
 
-    def test_snapshot_exists_is_false_before_publication(self, store):
+    def test_snapshot_exists_is_false_before_publication(self, store) -> None:
         assert store.snapshot_exists("sha256-" + "0" * 64) is False
 
-    def test_publication_guard_removes_orphans(self, store):
+    def test_publication_guard_removes_orphans(self, store) -> None:
         store.prepare_publish_areas()
         orphan_snapshot = _get_snapshots_dir(store) / (".sha256-" + "0" * 64 + ".tmp123")
         orphan_snapshot.mkdir(parents=True)
@@ -343,7 +343,7 @@ class TestFilesystemSnapshots:
             "sha256-" + "0" * 64,
         ],
     )
-    def test_publication_guard_keeps_non_temp_directories(self, store, name):
+    def test_publication_guard_keeps_non_temp_directories(self, store, name) -> None:
         store.prepare_publish_areas()
         directory = _get_snapshots_dir(store) / name
         directory.mkdir()
@@ -355,7 +355,7 @@ class TestFilesystemSnapshots:
 
 
 class TestFilesystemCoordination:
-    def test_publication_guard_serializes_processes(self, store):
+    def test_publication_guard_serializes_processes(self, store) -> None:
         context = multiprocessing.get_context("spawn")
         receiver, sender = context.Pipe(duplex=False)
         process = context.Process(target=_acquire_guard_after_contention, args=(store, sender))
@@ -379,7 +379,7 @@ class TestFilesystemCoordination:
                     process.terminate()
                 process.join(30)
 
-    def test_locators_are_opaque_strings_scoped_to_the_bundle(self, store, tmp_path):
+    def test_locators_are_opaque_strings_scoped_to_the_bundle(self, store, tmp_path) -> None:
         version = "sha256-" + "a" * 64
         published_root = tmp_path / "published"
         assert store.published_root == published_root
@@ -419,7 +419,7 @@ class TestFilesystemPublication:
         assert get_mode(snapshot / "bin" / "task.sh") == 0o555
         assert get_mode(snapshot / MANIFEST_FILE_NAME) == 0o444
 
-    def test_prepare_publish_areas_keeps_pre_existing_root_mode(self, store):
+    def test_prepare_publish_areas_keeps_pre_existing_root_mode(self, store) -> None:
         store.published_root.chmod(0o750)
 
         store.prepare_publish_areas()
@@ -428,7 +428,7 @@ class TestFilesystemPublication:
 
     @pytest.mark.parametrize("root_state", ["missing", "file"])
     @pytest.mark.parametrize("operation", ["prepare_publish_areas", "publication_guard", "write_ref"])
-    def test_publication_requires_an_existing_published_root(self, tmp_path, operation, root_state):
+    def test_publication_requires_an_existing_published_root(self, tmp_path, operation, root_state) -> None:
         mount_point = tmp_path / "share"
         mount_point.mkdir()
         published_root = mount_point / "published"
@@ -513,7 +513,7 @@ class TestFilesystemPublication:
         assert stat.S_IMODE(_get_lock_path(store).stat().st_mode) == expected_mode
 
     @mock.patch.object(store_module, "flock", autospec=True)
-    def test_publication_guard_locks_a_writable_descriptor(self, mock_flock, store):
+    def test_publication_guard_locks_a_writable_descriptor(self, mock_flock, store) -> None:
         def check_descriptor(lock_file, operation):
             if operation & LOCK_EX:
                 assert fcntl(lock_file, F_GETFL) & os.O_ACCMODE == os.O_RDWR
@@ -545,7 +545,7 @@ class TestFilesystemPublication:
 
     @mock.patch.object(store_module, "time", autospec=True)
     @mock.patch.object(store_module, "flock", autospec=True)
-    def test_publication_guard_waits_for_a_held_lock(self, mock_flock, mock_time, store):
+    def test_publication_guard_waits_for_a_held_lock(self, mock_flock, mock_time, store) -> None:
         mock_time.monotonic.return_value = 0.0
         mock_flock.side_effect = [BlockingIOError(), BlockingIOError(), None, None]
         entered = []
@@ -590,7 +590,7 @@ class TestFilesystemPublication:
         )
 
     @mock.patch.object(store_module, "flock", autospec=True, side_effect=OSError(errno.ENOLCK, "No locks"))
-    def test_publication_guard_reports_unsupported_locking(self, mock_flock, store):
+    def test_publication_guard_reports_unsupported_locking(self, mock_flock, store) -> None:
         with (
             pytest.raises(BundleManifestError, match="must support flock across hosts") as raised,
             store.publication_guard(),
@@ -600,7 +600,7 @@ class TestFilesystemPublication:
         assert raised.value.__cause__ is mock_flock.side_effect
 
     @pytest.mark.parametrize("artifact", ["snapshot", "reference"])
-    def test_publication_fsyncs_created_hierarchy_before_commit(self, store, tmp_path, artifact):
+    def test_publication_fsyncs_created_hierarchy_before_commit(self, store, tmp_path, artifact) -> None:
         source = _write_source(tmp_path / "source")
         calls: list[tuple[str, Path]] = []
         real_replace = os.replace
@@ -734,7 +734,7 @@ class TestFilesystemPublication:
 
         assert list(_get_snapshots_dir(store).iterdir()) == []
 
-    def test_publish_snapshot_validates_a_version_committed_concurrently(self, store, tmp_path):
+    def test_publish_snapshot_validates_a_version_committed_concurrently(self, store, tmp_path) -> None:
         source = _write_source(tmp_path / "source")
         result = build_bundle_version_manifest(bundle_name=BUNDLE_NAME, root=source, backend_type="local")
         store.prepare_publish_areas()
@@ -787,7 +787,7 @@ class TestFilesystemPublication:
         assert list(_get_snapshots_dir(store).iterdir()) == [_get_snapshots_dir(store) / result.version]
 
     @mock.patch.object(store_module.os, "replace", autospec=True, side_effect=OSError(errno.EIO, "I/O error"))
-    def test_publish_snapshot_reraises_a_failed_commit(self, mock_replace, store, tmp_path):
+    def test_publish_snapshot_reraises_a_failed_commit(self, mock_replace, store, tmp_path) -> None:
         store.prepare_publish_areas()
         validate_existing = mock.create_autospec(_validate_tree)
 
@@ -803,7 +803,7 @@ class TestFilesystemPublication:
         validate_existing.assert_not_called()
         assert list(_get_snapshots_dir(store).iterdir()) == []
 
-    def test_publish_snapshot_syncs_files_after_final_permissions(self, store, tmp_path):
+    def test_publish_snapshot_syncs_files_after_final_permissions(self, store, tmp_path) -> None:
         source = _write_source(tmp_path / "source")
         (source / "dags" / "example.py").chmod(0o600)
         synced_modes: dict[str, int] = {}
@@ -819,7 +819,7 @@ class TestFilesystemPublication:
         assert synced_modes == {"dags/example.py": 0o444, MANIFEST_FILE_NAME: 0o444}
 
     @mock.patch.object(store_module.os, "scandir", autospec=True, side_effect=_scandir_unless_unlistable)
-    def test_snapshot_permissions_fail_on_an_unlistable_directory(self, mock_scandir, tmp_path):
+    def test_snapshot_permissions_fail_on_an_unlistable_directory(self, mock_scandir, tmp_path) -> None:
         (tmp_path / "snapshot" / "unlistable").mkdir(parents=True)
 
         with pytest.raises(PermissionError, match="cannot list directory"):
@@ -1005,7 +1005,7 @@ class TestFilesystemPublication:
         )
 
     @mock.patch.object(store_module, "flock", autospec=True, side_effect=_fail_unlock)
-    def test_publication_guard_reports_a_failed_unlock(self, mock_flock, store):
+    def test_publication_guard_reports_a_failed_unlock(self, mock_flock, store) -> None:
         with (
             pytest.raises(BundleManifestError, match="Cannot release publication lock .*unlock failed"),
             store.publication_guard(),
@@ -1022,7 +1022,7 @@ class TestFilesystemPublication:
     @mock.patch.object(
         store_module, "fsync_directory", autospec=True, side_effect=store_module.fsync_directory
     )
-    def test_existing_publication_directories_are_not_synced_again(self, mock_fsync, store):
+    def test_existing_publication_directories_are_not_synced_again(self, mock_fsync, store) -> None:
         store.prepare_publish_areas()
         mock_fsync.reset_mock()
 
@@ -1033,7 +1033,7 @@ class TestFilesystemPublication:
     @mock.patch.object(
         store_module, "fsync_directory", autospec=True, side_effect=store_module.fsync_directory
     )
-    def test_first_call_syncs_directories_left_by_an_interrupted_publisher(self, mock_fsync, store):
+    def test_first_call_syncs_directories_left_by_an_interrupted_publisher(self, mock_fsync, store) -> None:
         # Created by a publisher that was killed before syncing them into their parents.
         _get_snapshots_dir(store).mkdir(parents=True)
         _get_ref_path(store).parent.mkdir(parents=True)
@@ -1075,7 +1075,7 @@ class TestFilesystemPublication:
         mock_fsync.assert_any_call(interrupted_directory)
         mock_fsync.assert_any_call(store.published_root)
 
-    def test_publish_snapshot_rejects_file_at_version_path(self, store, tmp_path):
+    def test_publish_snapshot_rejects_file_at_version_path(self, store, tmp_path) -> None:
         source = _write_source(tmp_path / "source")
         result = build_bundle_version_manifest(bundle_name=BUNDLE_NAME, root=source, backend_type="local")
         store.prepare_publish_areas()
@@ -1169,7 +1169,7 @@ class TestFilesystemPublication:
     @mock.patch.object(
         store_module, "fsync_directory", autospec=True, side_effect=store_module.fsync_directory
     )
-    def test_write_ref_accepts_a_rename_that_reported_failure(self, mock_fsync, mock_replace, store):
+    def test_write_ref_accepts_a_rename_that_reported_failure(self, mock_fsync, mock_replace, store) -> None:
         store.prepare_publish_areas()
 
         store.write_ref({"version": "v1"})
@@ -1229,7 +1229,7 @@ class TestFilesystemPublication:
         assert raised.value.version == "v1"
         assert raised.value.__cause__ is lstat_error
 
-    def test_publication_guard_removes_read_only_orphan_and_keeps_other_hidden_dirs(self, store):
+    def test_publication_guard_removes_read_only_orphan_and_keeps_other_hidden_dirs(self, store) -> None:
         store.prepare_publish_areas()
         orphan = _get_snapshots_dir(store) / f".sha256-{'1' * 64}.abandoned"
         (orphan / "dags").mkdir(parents=True)
@@ -1250,7 +1250,7 @@ class TestFilesystemPublication:
         autospec=True,
         side_effect=PermissionError("denied"),
     )
-    def test_publication_guard_survives_undeletable_orphan(self, mock_remove, store):
+    def test_publication_guard_survives_undeletable_orphan(self, mock_remove, store) -> None:
         store.prepare_publish_areas()
         orphan = _get_snapshots_dir(store) / f".sha256-{'1' * 64}.abandoned"
         orphan.mkdir()
@@ -1400,7 +1400,7 @@ class TestFilesystemStorageErrors:
         assert raised.value.__cause__ is stat_error
 
     @mock.patch.object(Path, "read_text", autospec=True, side_effect=PermissionError(errno.EACCES, "denied"))
-    def test_read_json_file_reports_unreadable_document(self, mock_read_text, tmp_path):
+    def test_read_json_file_reports_unreadable_document(self, mock_read_text, tmp_path) -> None:
         with pytest.raises(BundleManifestError, match="Cannot read") as raised:
             read_json_file(tmp_path / "doc.json", missing_message="missing", invalid_message="invalid")
 

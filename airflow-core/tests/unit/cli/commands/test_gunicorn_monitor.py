@@ -38,7 +38,7 @@ class TestAirflowArbiter:
         app.cfg.settings = {}
         return app
 
-    def test_init_with_refresh_enabled(self, mock_app):
+    def test_init_with_refresh_enabled(self, mock_app) -> None:
         """Test AirflowArbiter initialization with worker refresh enabled."""
 
         def mock_arbiter_init(self, app):
@@ -64,7 +64,7 @@ class TestAirflowArbiter:
                 assert arbiter._refresh_in_progress is False
                 assert arbiter._workers_to_replace == set()
 
-    def test_init_batch_size_capped_to_workers(self, mock_app, caplog):
+    def test_init_batch_size_capped_to_workers(self, mock_app, caplog) -> None:
         """Test that batch size is reduced when greater than worker count."""
 
         def mock_arbiter_init(self, app):
@@ -87,7 +87,7 @@ class TestAirflowArbiter:
                 assert arbiter.worker_refresh_batch_size == 4  # Capped to num_workers
                 assert "reducing batch size" in caplog.text
 
-    def test_init_with_refresh_disabled(self, mock_app):
+    def test_init_with_refresh_disabled(self, mock_app) -> None:
         """Test AirflowArbiter initialization with worker refresh disabled."""
 
         def mock_arbiter_init(self, app):
@@ -109,7 +109,7 @@ class TestAirflowArbiter:
 
                 assert arbiter.worker_refresh_interval == 0
 
-    def test_manage_workers_calls_parent(self, mock_app):
+    def test_manage_workers_calls_parent(self, mock_app) -> None:
         """Test that manage_workers calls parent implementation."""
 
         def mock_arbiter_init(self, app):
@@ -133,7 +133,7 @@ class TestAirflowArbiter:
 
                     mock_parent.assert_called_once()
 
-    def test_manage_workers_triggers_refresh_when_due(self, mock_app):
+    def test_manage_workers_triggers_refresh_when_due(self, mock_app) -> None:
         """Test that manage_workers starts refresh when interval elapsed."""
 
         def mock_arbiter_init(self, app):
@@ -164,7 +164,7 @@ class TestAirflowArbiter:
                     assert arbiter._refresh_in_progress is True
                     assert arbiter._workers_to_replace == {100, 101}
 
-    def test_start_refresh_cycle(self, mock_app):
+    def test_start_refresh_cycle(self, mock_app) -> None:
         """Test starting a refresh cycle marks workers for replacement."""
 
         def mock_arbiter_init(self, app):
@@ -195,7 +195,7 @@ class TestAirflowArbiter:
                 assert arbiter._refresh_in_progress is True
                 assert arbiter._workers_to_replace == {100, 101, 102}
 
-    def test_continue_refresh_cycle_spawns_workers(self, mock_app):
+    def test_continue_refresh_cycle_spawns_workers(self, mock_app) -> None:
         """Test that continue_refresh_cycle spawns new workers."""
 
         def mock_arbiter_init(self, app):
@@ -225,7 +225,7 @@ class TestAirflowArbiter:
                 # Should spawn 1 worker (batch_size)
                 arbiter.spawn_worker.assert_called_once()
 
-    def test_continue_refresh_cycle_kills_old_workers(self, mock_app):
+    def test_continue_refresh_cycle_kills_old_workers(self, mock_app) -> None:
         """Test that continue_refresh_cycle kills old workers when over capacity."""
 
         def mock_arbiter_init(self, app):
@@ -264,7 +264,7 @@ class TestAirflowArbiter:
                 # Worker 100 should be removed from tracking
                 assert 100 not in arbiter._workers_to_replace
 
-    def test_refresh_cycle_completes(self, mock_app):
+    def test_refresh_cycle_completes(self, mock_app) -> None:
         """Test that refresh cycle completes when all workers replaced."""
 
         def mock_arbiter_init(self, app):
@@ -302,7 +302,7 @@ class TestAirflowArbiter:
 class TestAirflowGunicornApp:
     """Tests for the AirflowGunicornApp class."""
 
-    def test_load_config(self, monkeypatch):
+    def test_load_config(self, monkeypatch) -> None:
         """Test that options are loaded into gunicorn config."""
         from airflow.api_fastapi.gunicorn_app import AirflowGunicornApp
 
@@ -321,7 +321,7 @@ class TestAirflowGunicornApp:
             assert app.cfg.workers == 4
             assert app.cfg.bind == ["0.0.0.0:8080"]
 
-    def test_load_config_respects_gunicorn_cmd_args(self, monkeypatch):
+    def test_load_config_respects_gunicorn_cmd_args(self, monkeypatch) -> None:
         """Test that GUNICORN_CMD_ARGS env var values are applied to config."""
         from airflow.api_fastapi.gunicorn_app import AirflowGunicornApp
 
@@ -341,7 +341,7 @@ class TestAirflowGunicornApp:
             assert app.cfg.max_requests == 1000
             assert app.cfg.workers == 4
 
-    def test_load_config_gunicorn_cmd_args_overrides_options(self, monkeypatch):
+    def test_load_config_gunicorn_cmd_args_overrides_options(self, monkeypatch) -> None:
         """Test that GUNICORN_CMD_ARGS takes precedence over programmatic options."""
         monkeypatch.setenv("GUNICORN_CMD_ARGS", "--workers 8")
         from airflow.api_fastapi.gunicorn_app import AirflowGunicornApp
@@ -358,7 +358,7 @@ class TestAirflowGunicornApp:
 
             assert app.cfg.workers == 8
 
-    def test_load_returns_airflow_app(self):
+    def test_load_returns_airflow_app(self) -> None:
         """Test that load() returns the Airflow FastAPI app."""
         from airflow.api_fastapi.gunicorn_app import AirflowGunicornApp
 
@@ -375,7 +375,7 @@ class TestAirflowGunicornApp:
             assert result == "mock_fastapi_app"
             assert app.application == "mock_fastapi_app"
 
-    def test_run_uses_airflow_arbiter(self):
+    def test_run_uses_airflow_arbiter(self) -> None:
         """Test that run() uses AirflowArbiter."""
         from airflow.api_fastapi.gunicorn_app import AirflowGunicornApp
 
@@ -398,7 +398,7 @@ class TestAirflowGunicornApp:
 class TestCreateGunicornApp:
     """Tests for the create_gunicorn_app factory function."""
 
-    def test_create_basic_app(self):
+    def test_create_basic_app(self) -> None:
         """Test creating an app with basic settings."""
         from airflow.api_fastapi.gunicorn_app import create_gunicorn_app
 
@@ -420,7 +420,7 @@ class TestCreateGunicornApp:
             assert options["preload_app"] is True
             assert "accesslog" not in options
 
-    def test_create_app_with_ssl(self):
+    def test_create_app_with_ssl(self) -> None:
         """Test creating an app with SSL settings."""
         from airflow.api_fastapi.gunicorn_app import create_gunicorn_app
 
@@ -452,7 +452,7 @@ class TestCreateGunicornApp:
             pytest.param(None, None, id="unset keeps python default"),
         ],
     )
-    def test_create_app_with_ssl_ciphers(self, ssl_ciphers, expected):
+    def test_create_app_with_ssl_ciphers(self, ssl_ciphers, expected) -> None:
         from airflow.api_fastapi.gunicorn_app import create_gunicorn_app
 
         with mock.patch("airflow.api_fastapi.gunicorn_app.AirflowGunicornApp") as mock_app_class:
@@ -470,7 +470,7 @@ class TestCreateGunicornApp:
 
             assert options.get("ciphers") == expected
 
-    def test_create_app_with_ssl_ciphers_without_cert_is_ignored(self):
+    def test_create_app_with_ssl_ciphers_without_cert_is_ignored(self) -> None:
         """Ciphers only apply to an SSL listener, so they must not leak into a plain-HTTP config."""
         from airflow.api_fastapi.gunicorn_app import create_gunicorn_app
 
@@ -518,7 +518,7 @@ class TestCreateGunicornApp:
 
             assert options.get("forwarded_allow_ips", NOT_SET) == expected_trusted
 
-    def test_create_app_proxy_headers_without_forwarded_allow_ips_is_deprecated(self, monkeypatch):
+    def test_create_app_proxy_headers_without_forwarded_allow_ips_is_deprecated(self, monkeypatch) -> None:
         """Trusting every client stays the default for now, but is on its way out."""
         from airflow.api_fastapi.gunicorn_app import create_gunicorn_app
         from airflow.exceptions import RemovedInAirflow4Warning
@@ -537,7 +537,7 @@ class TestCreateGunicornApp:
 
             assert mock_app_class.call_args[0][0]["forwarded_allow_ips"] == "*"
 
-    def test_create_app_never_sets_accesslog(self):
+    def test_create_app_never_sets_accesslog(self) -> None:
         """accesslog is never set; HttpAccessLogMiddleware handles HTTP access logging."""
         from airflow.api_fastapi.gunicorn_app import create_gunicorn_app
 
@@ -553,7 +553,7 @@ class TestCreateGunicornApp:
 
             assert "accesslog" not in options
 
-    def test_airflow_uvicorn_worker_config(self):
+    def test_airflow_uvicorn_worker_config(self) -> None:
         """AirflowUvicornWorker disables uvicorn's access log and log_config override."""
         from uvicorn_worker import UvicornWorker
 

@@ -54,7 +54,7 @@ class TestStandaloneCommand:
         "conf_executor_name",
         [LOCAL_EXECUTOR, CELERY_EXECUTOR, KUBERNETES_EXECUTOR],
     )
-    def test_calculate_env(self, conf_executor_name):
+    def test_calculate_env(self, conf_executor_name) -> None:
         """Should always force a local executor compatible with the db."""
         with mock.patch.dict(
             "os.environ",
@@ -70,7 +70,7 @@ class TestStandaloneCommand:
     @mock.patch("airflow.cli.commands.standalone_command.ExecutorLoader.import_default_executor_cls")
     @mock.patch("airflow.cli.commands.standalone_command.conf.get")
     @mock.patch.dict(os.environ, {}, clear=True)
-    def test_calculate_env_force_executor_and_auth(self, mock_conf_get, mock_import):
+    def test_calculate_env_force_executor_and_auth(self, mock_conf_get, mock_import) -> None:
         class FakeExecutor:
             is_local = False
 
@@ -85,7 +85,7 @@ class TestStandaloneCommand:
     @mock.patch("airflow.cli.commands.standalone_command.ExecutorLoader.import_default_executor_cls")
     @mock.patch("airflow.cli.commands.standalone_command.conf.get")
     @mock.patch.dict(os.environ, {}, clear=True)
-    def test_calculate_env_does_not_override_auth_if_already_set(self, mock_conf_get, mock_import):
+    def test_calculate_env_does_not_override_auth_if_already_set(self, mock_conf_get, mock_import) -> None:
         class FakeExecutor:
             is_local = True
 
@@ -98,7 +98,7 @@ class TestStandaloneCommand:
 
         assert "AIRFLOW__CORE__AUTH_MANAGER" not in env
 
-    def test_calculate_env_refreshes_dags_folder_on_every_bundle_check_by_default(self):
+    def test_calculate_env_refreshes_dags_folder_on_every_bundle_check_by_default(self) -> None:
         """The generated airflow.cfg spells out every default, which must not count as a user choice."""
         config = {**default_dag_discovery_config(), ("dag_processor", "bundle_refresh_check_interval"): "5"}
         with conf_vars(config), mock.patch.dict(os.environ):
@@ -131,7 +131,7 @@ class TestStandaloneCommand:
             ),
         ],
     )
-    def test_calculate_env_keeps_user_chosen_dag_discovery(self, config, environ):
+    def test_calculate_env_keeps_user_chosen_dag_discovery(self, config, environ) -> None:
         with conf_vars({**default_dag_discovery_config(), **config}), mock.patch.dict(os.environ, environ):
             env = StandaloneCommand().calculate_env()
 
@@ -212,7 +212,7 @@ class TestStandaloneCommand:
         am.init.assert_not_called()
 
     @mock.patch("airflow.cli.commands.standalone_command.db.initdb")
-    def test_initialize_database(self, mock_initdb, monkeypatch):
+    def test_initialize_database(self, mock_initdb, monkeypatch) -> None:
         cmd = StandaloneCommand()
         monkeypatch.setattr(cmd, "print_output", lambda *a: None)
         cmd.initialize_database()
@@ -220,7 +220,7 @@ class TestStandaloneCommand:
         mock_initdb.assert_called_once()
 
     @mock.patch("builtins.print")
-    def test_print_output(self, mock_print):
+    def test_print_output(self, mock_print) -> None:
         cmd = StandaloneCommand()
         cmd.print_output("scheduler", "hello\nworld")
 
@@ -230,12 +230,12 @@ class TestStandaloneCommand:
         "airflow.cli.commands.standalone_command.most_recent_job",
         return_value=None,
     )
-    def test_job_running_returns_false_if_no_recent_job(self, mock_most_recent_job):
+    def test_job_running_returns_false_if_no_recent_job(self, mock_most_recent_job) -> None:
         result = StandaloneCommand().job_running(mock.Mock(job_type="scheduler"))
         assert result is False
 
     @mock.patch("airflow.cli.commands.standalone_command.most_recent_job")
-    def test_job_running_returns_false_if_job_not_alive(self, mock_most_recent_job):
+    def test_job_running_returns_false_if_job_not_alive(self, mock_most_recent_job) -> None:
         fake_job = mock.Mock()
         fake_job.is_alive.return_value = False
         mock_most_recent_job.return_value = fake_job
@@ -244,7 +244,7 @@ class TestStandaloneCommand:
         assert result is False
 
     @mock.patch("airflow.cli.commands.standalone_command.most_recent_job")
-    def test_job_running_returns_true_if_alive(self, mock_most_recent_job):
+    def test_job_running_returns_true_if_alive(self, mock_most_recent_job) -> None:
         fake_job = mock.Mock()
         fake_job.is_alive.return_value = True
         mock_most_recent_job.return_value = fake_job
@@ -260,7 +260,7 @@ class TestStandaloneCommand:
             pytest.param(False, [], False, id="api-server-port-closed"),
         ],
     )
-    def test_is_ready(self, monkeypatch, api_server_listening, jobs_running, expected):
+    def test_is_ready(self, monkeypatch, api_server_listening, jobs_running, expected) -> None:
         cmd = StandaloneCommand()
         cmd.api_server_port = 9999
         port_open = mock.Mock(return_value=api_server_listening)
@@ -277,7 +277,7 @@ class TestStandaloneCommand:
     @mock.patch.object(StandaloneCommand, "find_user_info")
     @mock.patch.object(StandaloneCommand, "calculate_env", return_value={})
     @mock.patch.object(StandaloneCommand, "print_output")
-    def test_run_resolves_the_api_server_port_from_config(self, *_):
+    def test_run_resolves_the_api_server_port_from_config(self, *_) -> None:
         cmd = StandaloneCommand()
         with mock.patch.object(cmd, "update_output", side_effect=KeyboardInterrupt):
             cmd.run()
@@ -285,7 +285,7 @@ class TestStandaloneCommand:
         assert cmd.api_server_port == 9999
 
     @pytest.mark.parametrize("exc", [OSError, ValueError])
-    def test_port_open_returns_false_on_errors(self, monkeypatch, exc):
+    def test_port_open_returns_false_on_errors(self, monkeypatch, exc) -> None:
         cmd = StandaloneCommand()
 
         class FakeSocket:
@@ -304,7 +304,7 @@ class TestStandaloneCommand:
         )
         assert cmd.port_open(1234) is False
 
-    def test_port_open_returns_true_when_connect_succeeds(self, monkeypatch):
+    def test_port_open_returns_true_when_connect_succeeds(self, monkeypatch) -> None:
         cmd = StandaloneCommand()
 
         class FakeSocket:
@@ -324,7 +324,7 @@ class TestStandaloneCommand:
 
         assert cmd.port_open(1234) is True
 
-    def test_update_output_drains_queue_and_prints(self, monkeypatch):
+    def test_update_output_drains_queue_and_prints(self, monkeypatch) -> None:
         cmd = StandaloneCommand()
         printed = deque()
         monkeypatch.setattr(cmd, "print_output", lambda name, msg: printed.append((name, msg)))
@@ -340,7 +340,7 @@ class TestStandaloneCommand:
         )
         assert len(cmd.output_queue) == 0
 
-    def test_print_error_calls_print_output(self, monkeypatch):
+    def test_print_error_calls_print_output(self, monkeypatch) -> None:
         cmd = StandaloneCommand()
         called = []
         monkeypatch.setattr(cmd, "print_output", lambda name, msg: called.append((name, msg)))
@@ -357,7 +357,7 @@ class TestStandaloneCommand:
         )
         return calls
 
-    def test_subcommand_run_appends_output(self, monkeypatch):
+    def test_subcommand_run_appends_output(self, monkeypatch) -> None:
         self._record_killpg(monkeypatch)
         parent = mock.Mock(spec=StandaloneCommand)
         parent.output_queue = deque()
@@ -386,7 +386,7 @@ class TestStandaloneCommand:
         return process
 
     @mock.patch("airflow.cli.commands.standalone_command.time", autospec=True)
-    def test_subcommand_run_restarts_exited_process_with_backoff(self, mock_time, monkeypatch):
+    def test_subcommand_run_restarts_exited_process_with_backoff(self, mock_time, monkeypatch) -> None:
         killpg = self._record_killpg(monkeypatch)
         parent = mock.Mock(spec=StandaloneCommand)
         parent.output_queue = deque()
@@ -417,7 +417,7 @@ class TestStandaloneCommand:
         assert killpg == [(1, signal.SIGKILL), (2, signal.SIGKILL), (3, signal.SIGTERM), (3, signal.SIGKILL)]
 
     @mock.patch("airflow.cli.commands.standalone_command.time", autospec=True)
-    def test_subcommand_run_resets_backoff_after_a_stable_run(self, mock_time, monkeypatch):
+    def test_subcommand_run_resets_backoff_after_a_stable_run(self, mock_time, monkeypatch) -> None:
         self._record_killpg(monkeypatch)
         parent = mock.Mock(spec=StandaloneCommand)
         parent.output_queue = deque()
@@ -458,7 +458,7 @@ class TestStandaloneCommand:
 
         popen.assert_called_once()
 
-    def test_subcommand_run_does_not_spawn_after_stop(self, monkeypatch):
+    def test_subcommand_run_does_not_spawn_after_stop(self, monkeypatch) -> None:
         popen = mock.Mock(spec=subprocess.Popen)
         monkeypatch.setattr("airflow.cli.commands.standalone_command.subprocess.Popen", popen)
         cmd = SubCommand(mock.Mock(spec=StandaloneCommand), "scheduler", ["scheduler"], {})
@@ -559,10 +559,10 @@ class TestStandaloneCommand:
             (-200, "Killed by signal 200"),
         ],
     )
-    def test_subcommand_describe_exit(self, returncode: int, expected: str):
+    def test_subcommand_describe_exit(self, returncode: int, expected: str) -> None:
         assert SubCommand._describe_exit(returncode) == expected
 
-    def test_subcommand_stop_terminates_the_process_group(self, monkeypatch):
+    def test_subcommand_stop_terminates_the_process_group(self, monkeypatch) -> None:
         killpg = self._record_killpg(monkeypatch)
         cmd = SubCommand(mock.Mock(spec=StandaloneCommand), "scheduler", ["scheduler"], {})
         cmd.process = mock.Mock(spec=subprocess.Popen, pid=1234)
@@ -570,7 +570,7 @@ class TestStandaloneCommand:
 
         assert killpg == [(1234, signal.SIGTERM)]
 
-    def test_subcommand_stop_does_not_block_siblings_when_a_process_never_started(self, monkeypatch):
+    def test_subcommand_stop_does_not_block_siblings_when_a_process_never_started(self, monkeypatch) -> None:
         """Shutdown stops each component in turn, so one that never spawned must not abort the loop."""
         killpg = self._record_killpg(monkeypatch)
         never_started = SubCommand(mock.Mock(spec=StandaloneCommand), "scheduler", ["scheduler"], {})

@@ -50,12 +50,12 @@ from tests_common.test_utils.config import conf_vars
         ),
     ],
 )
-def test_collation(dsn, expected, extra):
+def test_collation(dsn, expected, extra) -> None:
     with conf_vars({("database", "sql_alchemy_conn"): dsn, **extra}):
         assert expected == get_id_collation_args()
 
 
-def test_models_configure_in_process_that_skips_orm_setup():
+def test_models_configure_in_process_that_skips_orm_setup() -> None:
     # Models name each other in string relationships, which resolve only once every model is imported.
     # This process never calls configure_orm(), so building the first model must import the rest.
     code = "from airflow.models.connection import Connection; Connection(conn_id='test', conn_type='http')"
@@ -71,7 +71,7 @@ def test_models_configure_in_process_that_skips_orm_setup():
     assert result.returncode == 0, result.stderr
 
 
-def test_local_settings_can_build_models_while_airflow_is_imported(tmp_path):
+def test_local_settings_can_build_models_while_airflow_is_imported(tmp_path) -> None:
     # airflow_local_settings is imported before configure_orm() runs.
     (tmp_path / "airflow_local_settings.py").write_text(
         "from sqlalchemy.orm import configure_mappers\n"

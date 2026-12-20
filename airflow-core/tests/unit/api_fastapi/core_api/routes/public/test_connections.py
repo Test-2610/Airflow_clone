@@ -133,7 +133,7 @@ class TestConnectionEndpoint:
 
 
 class TestDeleteConnection(TestConnectionEndpoint):
-    def test_delete_should_respond_204(self, test_client, session):
+    def test_delete_should_respond_204(self, test_client, session) -> None:
         self.create_connection()
         conns = session.scalars(select(Connection)).all()
         assert len(conns) == 1
@@ -143,15 +143,15 @@ class TestDeleteConnection(TestConnectionEndpoint):
         assert len(connection) == 0
         _check_last_log(session, dag_id=None, event="delete_connection", logical_date=None)
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.delete(f"/connections/{TEST_CONN_ID}")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.delete(f"/connections/{TEST_CONN_ID}")
         assert response.status_code == 403
 
-    def test_delete_should_respond_404(self, test_client):
+    def test_delete_should_respond_404(self, test_client) -> None:
         response = test_client.delete(f"/connections/{TEST_CONN_ID}")
         assert response.status_code == 404
         body = response.json()
@@ -159,7 +159,7 @@ class TestDeleteConnection(TestConnectionEndpoint):
 
 
 class TestGetConnection(TestConnectionEndpoint):
-    def test_get_should_respond_200(self, test_client, testing_team, session):
+    def test_get_should_respond_200(self, test_client, testing_team, session) -> None:
         self.create_connection(team_name=testing_team.name)
         response = test_client.get(f"/connections/{TEST_CONN_ID}")
         assert response.status_code == 200
@@ -168,21 +168,21 @@ class TestGetConnection(TestConnectionEndpoint):
         assert body["conn_type"] == TEST_CONN_TYPE
         assert body["team_name"] == testing_team.name
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(f"/connections/{TEST_CONN_ID}")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(f"/connections/{TEST_CONN_ID}")
         assert response.status_code == 403
 
-    def test_get_should_respond_404(self, test_client):
+    def test_get_should_respond_404(self, test_client) -> None:
         response = test_client.get(f"/connections/{TEST_CONN_ID}")
         assert response.status_code == 404
         body = response.json()
         assert f"The Connection with connection_id: `{TEST_CONN_ID}` was not found" == body["detail"]
 
-    def test_get_should_respond_200_with_extra(self, test_client, session):
+    def test_get_should_respond_200_with_extra(self, test_client, session) -> None:
         self.create_connection()
         connection = session.scalars(select(Connection)).first()
         connection.extra = '{"extra_key": "extra_value"}'
@@ -195,7 +195,7 @@ class TestGetConnection(TestConnectionEndpoint):
         assert body["extra"] == '{"extra_key": "extra_value"}'
 
     @pytest.mark.parametrize("extra_value", [None, ""])
-    def test_get_should_respond_200_with_empty_extra(self, test_client, session, extra_value):
+    def test_get_should_respond_200_with_empty_extra(self, test_client, session, extra_value) -> None:
         """Empty string or NULL extra should not break serialization (regression test for #64950)."""
         self.create_connection()
         connection = session.scalars(select(Connection)).first()
@@ -208,7 +208,7 @@ class TestGetConnection(TestConnectionEndpoint):
         assert body["extra"] == extra_value
 
     @pytest.mark.enable_redact
-    def test_get_should_respond_200_with_extra_redacted(self, test_client, session):
+    def test_get_should_respond_200_with_extra_redacted(self, test_client, session) -> None:
         self.create_connection()
         connection = session.scalars(select(Connection)).first()
         connection.extra = '{"password": "test-password"}'
@@ -221,7 +221,7 @@ class TestGetConnection(TestConnectionEndpoint):
         assert body["extra"] == '{"password": "***"}'
 
     @pytest.mark.enable_redact
-    def test_get_should_not_overmask_short_password_value_in_extra(self, test_client, session):
+    def test_get_should_not_overmask_short_password_value_in_extra(self, test_client, session) -> None:
         connection = Connection(
             conn_id=TEST_CONN_ID, conn_type="generic", login="a", password="a", extra='{"key": "value"}'
         )
@@ -276,11 +276,11 @@ class TestGetConnections(TestConnectionEndpoint):
         assert body["total_entries"] == expected_total_entries
         assert [connection["connection_id"] for connection in body["connections"]] == expected_ids
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/connections", params={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/connections", params={})
         assert response.status_code == 403
 
@@ -319,7 +319,7 @@ class TestPostConnection(TestConnectionEndpoint):
             },
         ],
     )
-    def test_post_should_respond_201(self, test_client, session, body):
+    def test_post_should_respond_201(self, test_client, session, body) -> None:
         response = test_client.post("/connections", json=body)
         assert response.status_code == 201
         connection = session.scalars(select(Connection)).all()
@@ -327,7 +327,7 @@ class TestPostConnection(TestConnectionEndpoint):
         _check_last_log(session, dag_id=None, event="post_connection", logical_date=None)
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_post_should_respond_201_with_team(self, test_client, session, testing_team):
+    def test_post_should_respond_201_with_team(self, test_client, session, testing_team) -> None:
         response = test_client.post(
             "/connections",
             json={
@@ -350,11 +350,11 @@ class TestPostConnection(TestConnectionEndpoint):
             "team_name": testing_team.name,
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/connections", json={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post("/connections", json={})
         assert response.status_code == 403
 
@@ -367,7 +367,7 @@ class TestPostConnection(TestConnectionEndpoint):
             {"connection_id": "iam_not@#$_connection_id", "conn_type": TEST_CONN_TYPE},
         ],
     )
-    def test_post_should_respond_422_for_invalid_conn_id(self, test_client, body):
+    def test_post_should_respond_422_for_invalid_conn_id(self, test_client, body) -> None:
         response = test_client.post("/connections", json=body)
         assert response.status_code == 422
         # This regex is used for validation in ConnectionBody
@@ -392,7 +392,7 @@ class TestPostConnection(TestConnectionEndpoint):
         ],
         ids=["list", "string", "number"],
     )
-    def test_post_should_respond_422_for_non_dict_json_body(self, test_client, session, body):
+    def test_post_should_respond_422_for_non_dict_json_body(self, test_client, session, body) -> None:
         """The audit-log dependency reads the body before validation, so a non-object body still gets a 422."""
         response = test_client.post("/connections", json=body)
         assert response.status_code == 422
@@ -406,7 +406,7 @@ class TestPostConnection(TestConnectionEndpoint):
         )
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_post_rejects_team_name_when_multi_team_disabled(self, test_client):
+    def test_post_rejects_team_name_when_multi_team_disabled(self, test_client) -> None:
         response = test_client.post(
             "/connections",
             json={
@@ -427,7 +427,7 @@ class TestPostConnection(TestConnectionEndpoint):
             {"connection_id": TEST_CONN_ID, "conn_type": TEST_CONN_TYPE},
         ],
     )
-    def test_post_should_respond_already_exist(self, test_client, body):
+    def test_post_should_respond_already_exist(self, test_client, body) -> None:
         response = test_client.post("/connections", json=body)
         assert response.status_code == 201
         # Another request
@@ -686,7 +686,7 @@ class TestPatchConnection(TestConnectionEndpoint):
         assert response.json() == expected_result
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_patch_with_team_should_respond_200(self, test_client, testing_team, session):
+    def test_patch_with_team_should_respond_200(self, test_client, testing_team, session) -> None:
         self.create_connection()
 
         response = test_client.patch(
@@ -709,11 +709,11 @@ class TestPatchConnection(TestConnectionEndpoint):
             "team_name": testing_team.name,
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch(f"/connections/{TEST_CONN_ID}", json={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(f"/connections/{TEST_CONN_ID}", json={})
         assert response.status_code == 403
 
@@ -906,7 +906,7 @@ class TestPatchConnection(TestConnectionEndpoint):
             },
         ],
     )
-    def test_patch_should_respond_400(self, test_client, body):
+    def test_patch_should_respond_400(self, test_client, body) -> None:
         self.create_connection()
         response = test_client.patch(f"/connections/{TEST_CONN_ID}", json=body)
         assert response.status_code == 400
@@ -947,7 +947,7 @@ class TestPatchConnection(TestConnectionEndpoint):
             },
         ],
     )
-    def test_patch_should_respond_404(self, test_client, body):
+    def test_patch_should_respond_404(self, test_client, body) -> None:
         response = test_client.patch(f"/connections/{body['connection_id']}", json=body)
         assert response.status_code == 404
         assert response.json() == {
@@ -1028,7 +1028,7 @@ class TestPatchConnection(TestConnectionEndpoint):
         return_value=frozenset({"config", "extra__apprise__config"}),
     )
     @pytest.mark.parametrize("key", ["config", "extra__apprise__config"])
-    def test_patch_keeps_masked_provider_sensitive_extra(self, _, test_client, session, key):
+    def test_patch_keeps_masked_provider_sensitive_extra(self, _, test_client, session, key) -> None:
         session.add(
             Connection(
                 conn_id=TEST_CONN_ID,
@@ -1109,7 +1109,7 @@ class TestPatchConnection(TestConnectionEndpoint):
         get_response = test_client.get(f"/connections/{TEST_CONN_ID}")
         assert json.loads(get_response.json()["extra"]) == {"config": "***"}
 
-    def test_patch_with_update_mask_validates_extra_as_json(self, test_client):
+    def test_patch_with_update_mask_validates_extra_as_json(self, test_client) -> None:
         """When update_mask includes 'extra', the extra field validator should still reject invalid JSON."""
         self.create_connection()
         response = test_client.patch(
@@ -1123,7 +1123,7 @@ class TestPatchConnection(TestConnectionEndpoint):
         )
         assert response.status_code == 422
 
-    def test_patch_with_update_mask_rejects_extra_fields(self, test_client):
+    def test_patch_with_update_mask_rejects_extra_fields(self, test_client) -> None:
         """Partial model should still forbid unknown fields."""
         self.create_connection()
         response = test_client.patch(
@@ -1138,7 +1138,7 @@ class TestPatchConnection(TestConnectionEndpoint):
         assert response.status_code == 422
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_patch_rejects_team_name_when_multi_team_disabled(self, test_client):
+    def test_patch_rejects_team_name_when_multi_team_disabled(self, test_client) -> None:
         self.create_connection()
         response = test_client.patch(
             f"/connections/{TEST_CONN_ID_2}",
@@ -1170,7 +1170,7 @@ class TestConnection(TestConnectionEndpoint):
             (_build_test_body(conn_type="fs", extra='{"path": "/"}'), "Path / is existing."),
         ],
     )
-    def test_should_respond_200(self, test_client, body, message):
+    def test_should_respond_200(self, test_client, body, message) -> None:
         response = test_client.post("/connections/test", json=body)
         assert response.status_code == 200
         assert response.json() == {
@@ -1178,11 +1178,11 @@ class TestConnection(TestConnectionEndpoint):
             "message": message,
         }
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/connections/test", json=_build_test_body())
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post("/connections/test", json=_build_test_body())
         assert response.status_code == 403
 
@@ -1276,7 +1276,7 @@ class TestConnection(TestConnectionEndpoint):
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
     @conf_vars({("core", "multi_team"): "true"})
-    def test_secrets_only_team_connection_uses_body_team_scope(self, test_client, testing_team):
+    def test_secrets_only_team_connection_uses_body_team_scope(self, test_client, testing_team) -> None:
         """A connection kept only in a team-aware secrets backend has no metadata DB row to
         give its team, so the stored connection is authorized and looked up in the body's team."""
         with (
@@ -1305,7 +1305,7 @@ class TestConnection(TestConnectionEndpoint):
             _build_test_body(conn_type="ftp"),
         ],
     )
-    def test_connection_env_is_cleaned_after_run(self, test_client, body):
+    def test_connection_env_is_cleaned_after_run(self, test_client, body) -> None:
         test_client.post("/connections/test", json=body)
         assert not any([key.startswith(CONN_ENV_PREFIX) for key in os.environ.keys()])
 
@@ -1316,7 +1316,7 @@ class TestConnection(TestConnectionEndpoint):
             _build_test_body(conn_type="ftp"),
         ],
     )
-    def test_should_respond_403_by_default(self, test_client, body):
+    def test_should_respond_403_by_default(self, test_client, body) -> None:
         response = test_client.post("/connections/test", json=body)
         assert response.status_code == 403
         assert response.json() == {
@@ -1340,7 +1340,7 @@ class TestConnection(TestConnectionEndpoint):
         session.commit()
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_should_test_the_stored_connection_when_only_its_id_is_sent(self, test_client, session):
+    def test_should_test_the_stored_connection_when_only_its_id_is_sent(self, test_client, session) -> None:
         self._add_stored_connection(session)
 
         with mock.patch.object(Connection, "test_connection", autospec=True) as mock_test:
@@ -1358,7 +1358,7 @@ class TestConnection(TestConnectionEndpoint):
         assert db_conn.password == "existing_password"
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_should_test_exactly_the_complete_connection_sent(self, test_client, session):
+    def test_should_test_exactly_the_complete_connection_sent(self, test_client, session) -> None:
         self._add_stored_connection(session)
         body = _build_test_body(
             conn_type="fs",
@@ -1413,7 +1413,7 @@ class TestConnection(TestConnectionEndpoint):
             ),
         ],
     )
-    def test_should_reject_a_partial_or_masked_connection(self, test_client, session, body):
+    def test_should_reject_a_partial_or_masked_connection(self, test_client, session, body) -> None:
         self._add_stored_connection(session)
 
         with mock.patch.object(Connection, "test_connection", autospec=True) as mock_test:
@@ -1423,7 +1423,7 @@ class TestConnection(TestConnectionEndpoint):
         mock_test.assert_not_called()
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_should_test_new_connection_without_existing(self, test_client):
+    def test_should_test_new_connection_without_existing(self, test_client) -> None:
         response = test_client.post(
             "/connections/test", json=_build_test_body(connection_id="non_existent_conn")
         )
@@ -1441,7 +1441,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
     }
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_post_should_respond_202(self, test_client, session):
+    def test_post_should_respond_202(self, test_client, session) -> None:
         """POST /connections/enqueue-test returns 202 + token."""
         response = test_client.post("/connections/enqueue-test", json=self.TEST_REQUEST_BODY)
         assert response.status_code == 202
@@ -1451,21 +1451,21 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert body["state"] == "pending"
         assert len(body["token"]) > 0
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/connections/enqueue-test", json=self.TEST_REQUEST_BODY)
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post("/connections/enqueue-test", json=self.TEST_REQUEST_BODY)
         assert response.status_code == 403
 
-    def test_should_respond_403_by_default(self, test_client):
+    def test_should_respond_403_by_default(self, test_client) -> None:
         """Connection testing is disabled by default."""
         response = test_client.post("/connections/enqueue-test", json=self.TEST_REQUEST_BODY)
         assert response.status_code == 403
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_post_creates_connection_test_request_row(self, test_client, session):
+    def test_post_creates_connection_test_request_row(self, test_client, session) -> None:
         """POST creates a ConnectionTestRequest row in PENDING state with connection fields."""
         response = test_client.post("/connections/enqueue-test", json=self.TEST_REQUEST_BODY)
         assert response.status_code == 202
@@ -1479,7 +1479,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert ct.state == "pending"
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_post_passes_queue_parameter(self, test_client, session):
+    def test_post_passes_queue_parameter(self, test_client, session) -> None:
         """POST /connections/enqueue-test passes the queue parameter."""
         body = {**self.TEST_REQUEST_BODY, "queue": "gpu_workers"}
         response = test_client.post("/connections/enqueue-test", json=body)
@@ -1491,7 +1491,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert ct.queue == "gpu_workers"
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_post_stores_commit_on_success(self, test_client, session):
+    def test_post_stores_commit_on_success(self, test_client, session) -> None:
         """POST /connections/enqueue-test stores the commit_on_success flag."""
         body = {**self.TEST_REQUEST_BODY, "commit_on_success": True}
         response = test_client.post("/connections/enqueue-test", json=body)
@@ -1503,7 +1503,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert ct.commit_on_success is True
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_post_commit_on_success_new_connection_is_create_only(self, test_client, session):
+    def test_post_commit_on_success_new_connection_is_create_only(self, test_client, session) -> None:
         """A commit_on_success test for a connection that does not exist yet may only create it."""
         body = {**self.TEST_REQUEST_BODY, "commit_on_success": True}
         response = test_client.post("/connections/enqueue-test", json=body)
@@ -1513,7 +1513,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert ct.commit_allows_update is False
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_post_commit_on_success_existing_connection_allows_update(self, test_client, session):
+    def test_post_commit_on_success_existing_connection_allows_update(self, test_client, session) -> None:
         """A commit_on_success test for an existing connection, authorized for edit, may update it."""
         self.create_connection()
         body = {**self.TEST_REQUEST_BODY, "commit_on_success": True}
@@ -1558,7 +1558,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert session.scalar(select(ConnectionTestRequest)) is None
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_post_returns_409_for_duplicate_active_test(self, test_client, session):
+    def test_post_returns_409_for_duplicate_active_test(self, test_client, session) -> None:
         """POST returns 409 when there's already an active test for the same connection_id."""
         response = test_client.post("/connections/enqueue-test", json=self.TEST_REQUEST_BODY)
         assert response.status_code == 202
@@ -1568,7 +1568,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert "active connection test already exists" in response.json()["detail"].lower()
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_post_rejects_unknown_executor_with_422(self, test_client, session):
+    def test_post_rejects_unknown_executor_with_422(self, test_client, session) -> None:
         """POST returns 422 when the requested executor is not configured."""
         body = {**self.TEST_REQUEST_BODY, "executor": "no_such_executor"}
         response = test_client.post("/connections/enqueue-test", json=body)
@@ -1576,7 +1576,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert "no_such_executor" in response.text
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_post_accepts_configured_executor(self, test_client, session):
+    def test_post_accepts_configured_executor(self, test_client, session) -> None:
         """POST accepts an executor name that matches a configured executor."""
         configured = ExecutorLoader.get_executor_names(validate_teams=False)
         executor_name = configured[0].alias or configured[0].module_path
@@ -1609,7 +1609,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert response.status_code == 202
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_get_status_returns_pending(self, test_client, session):
+    def test_get_status_returns_pending(self, test_client, session) -> None:
         """GET /connections/enqueue-test/{token} returns current status."""
         post_response = test_client.post("/connections/enqueue-test", json=self.TEST_REQUEST_BODY)
         token = post_response.json()["token"]
@@ -1627,7 +1627,7 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert "reverted" not in body
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_get_status_returns_completed_result(self, test_client, session):
+    def test_get_status_returns_completed_result(self, test_client, session) -> None:
         """GET returns result after the worker has updated the test."""
         post_response = test_client.post("/connections/enqueue-test", json=self.TEST_REQUEST_BODY)
         token = post_response.json()["token"]
@@ -1645,14 +1645,14 @@ class TestAsyncConnectionTest(TestConnectionEndpoint):
         assert body["state"] == "success"
         assert body["result_message"] == "Connection successfully tested"
 
-    def test_get_status_returns_404_for_invalid_token(self, test_client):
+    def test_get_status_returns_404_for_invalid_token(self, test_client) -> None:
         """GET with an unknown token returns 404."""
         response = test_client.get(
             "/connections/enqueue-test", headers={"Airflow-Connection-Test-Token": "nonexistent-token"}
         )
         assert response.status_code == 404
 
-    def test_get_status_requires_token_header(self, test_client):
+    def test_get_status_requires_token_header(self, test_client) -> None:
         """GET without the token header is rejected (422), so the token is never in the URL."""
         response = test_client.get("/connections/enqueue-test")
         assert response.status_code == 422
@@ -1680,7 +1680,7 @@ class TestEditDeleteWithActiveAsyncTest(TestConnectionEndpoint):
     """PATCH/DELETE on a connection are not blocked by an in-flight async test."""
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_patch_succeeds_with_active_test(self, test_client, session):
+    def test_patch_succeeds_with_active_test(self, test_client, session) -> None:
         self.create_connection()
         test_client.post(
             "/connections/enqueue-test",
@@ -1702,7 +1702,7 @@ class TestEditDeleteWithActiveAsyncTest(TestConnectionEndpoint):
         assert response.status_code == 200
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CORE__TEST_CONNECTION": "Enabled"})
-    def test_delete_succeeds_with_active_test(self, test_client, session):
+    def test_delete_succeeds_with_active_test(self, test_client, session) -> None:
         self.create_connection()
         test_client.post(
             "/connections/enqueue-test",
@@ -1718,25 +1718,25 @@ class TestEditDeleteWithActiveAsyncTest(TestConnectionEndpoint):
 
 
 class TestCreateDefaultConnections(TestConnectionEndpoint):
-    def test_should_respond_204(self, test_client, session):
+    def test_should_respond_204(self, test_client, session) -> None:
         response = test_client.post("/connections/defaults")
         assert response.status_code == 204
         assert response.content == b""
         _check_last_log(session, dag_id=None, event="create_default_connections", logical_date=None)
 
     @conf_vars({("core", "multi_team"): "True"})
-    def test_should_respond_204_in_multi_team_mode(self, test_client, session):
+    def test_should_respond_204_in_multi_team_mode(self, test_client, session) -> None:
         """The route declares no body model, so the team-scoping dependency's read is the only
         parse of the body: a correct bodyless request must not be rejected as unparsable."""
         response = test_client.post("/connections/defaults")
         assert response.status_code == 204
         assert response.content == b""
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.post("/connections/defaults")
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.post("/connections/defaults")
         assert response.status_code == 403
 
@@ -2087,7 +2087,7 @@ class TestBulkConnections(TestConnectionEndpoint):
             ),
         ],
     )
-    def test_bulk_connections(self, test_client, actions, expected_results, session):
+    def test_bulk_connections(self, test_client, actions, expected_results, session) -> None:
         self.create_connections()
         response = test_client.patch("/connections", json=actions)
         response_data = response.json()
@@ -2095,11 +2095,11 @@ class TestBulkConnections(TestConnectionEndpoint):
             assert response_data[connection_id] == value
         _check_last_log(session, dag_id=None, event="bulk_connections", logical_date=None)
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.patch("/connections", json={})
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.patch(
             "/connections",
             json={
@@ -2115,7 +2115,7 @@ class TestBulkConnections(TestConnectionEndpoint):
         )
         assert response.status_code == 403
 
-    def test_bulk_update_avoids_n_plus_one_queries(self, session):
+    def test_bulk_update_avoids_n_plus_one_queries(self, session) -> None:
         self.create_connections()
         session.expire_all()
 
@@ -2150,7 +2150,7 @@ class TestBulkConnections(TestConnectionEndpoint):
 
         assert sorted(results.success) == [TEST_CONN_ID, TEST_CONN_ID_2]
 
-    def test_bulk_delete_avoids_n_plus_one_queries(self, session):
+    def test_bulk_delete_avoids_n_plus_one_queries(self, session) -> None:
         self.create_connections()
         session.expire_all()
 
@@ -2174,7 +2174,7 @@ class TestBulkConnections(TestConnectionEndpoint):
         assert sorted(results.success) == [TEST_CONN_ID, TEST_CONN_ID_2]
 
     @conf_vars({("core", "multi_team"): "False"})
-    def test_bulk_rejects_team_name_when_multi_team_is_disabled(self, test_client):
+    def test_bulk_rejects_team_name_when_multi_team_is_disabled(self, test_client) -> None:
         actions = {
             "actions": [
                 {
@@ -2260,7 +2260,7 @@ class TestBulkConnections(TestConnectionEndpoint):
 
 
 class TestPostConnectionExtraBackwardCompatibility(TestConnectionEndpoint):
-    def test_post_should_accept_empty_string_as_extra(self, test_client, session):
+    def test_post_should_accept_empty_string_as_extra(self, test_client, session) -> None:
         body = {"connection_id": TEST_CONN_ID, "conn_type": TEST_CONN_TYPE, "extra": ""}
 
         response = test_client.post("/connections", json=body)

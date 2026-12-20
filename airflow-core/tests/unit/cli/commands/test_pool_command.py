@@ -53,21 +53,21 @@ class TestCliPools:
         add_default_pool_if_not_exists()
         session.close()
 
-    def test_pool_list(self, stdout_capture):
+    def test_pool_list(self, stdout_capture) -> None:
         pool_command.pool_set(self.parser.parse_args(["pools", "set", "foo", "1", "test"]))
         with stdout_capture as stdout:
             pool_command.pool_list(self.parser.parse_args(["pools", "list"]))
 
         assert "foo" in stdout.getvalue()
 
-    def test_pool_list_with_args(self):
+    def test_pool_list_with_args(self) -> None:
         pool_command.pool_list(self.parser.parse_args(["pools", "list", "--output", "json"]))
 
-    def test_pool_create(self):
+    def test_pool_create(self) -> None:
         pool_command.pool_set(self.parser.parse_args(["pools", "set", "foo", "1", "test"]))
         assert self.session.scalar(select(func.count()).select_from(Pool)) == 2
 
-    def test_pool_update_deferred(self):
+    def test_pool_update_deferred(self) -> None:
         pool_command.pool_set(self.parser.parse_args(["pools", "set", "foo", "1", "test"]))
         assert self.session.scalar(select(Pool).where(Pool.pool == "foo")).include_deferred is False
 
@@ -79,20 +79,20 @@ class TestCliPools:
         pool_command.pool_set(self.parser.parse_args(["pools", "set", "foo", "1", "test"]))
         assert self.session.scalar(select(Pool).where(Pool.pool == "foo")).include_deferred is False
 
-    def test_pool_get(self):
+    def test_pool_get(self) -> None:
         pool_command.pool_set(self.parser.parse_args(["pools", "set", "foo", "1", "test"]))
         pool_command.pool_get(self.parser.parse_args(["pools", "get", "foo"]))
 
-    def test_pool_delete(self):
+    def test_pool_delete(self) -> None:
         pool_command.pool_set(self.parser.parse_args(["pools", "set", "foo", "1", "test"]))
         pool_command.pool_delete(self.parser.parse_args(["pools", "delete", "foo"]))
         assert self.session.scalar(select(func.count()).select_from(Pool)) == 1
 
-    def test_pool_import_nonexistent(self):
+    def test_pool_import_nonexistent(self) -> None:
         with pytest.raises(SystemExit):
             pool_command.pool_import(self.parser.parse_args(["pools", "import", "nonexistent.json"]))
 
-    def test_pool_import_invalid_json(self, tmp_path):
+    def test_pool_import_invalid_json(self, tmp_path) -> None:
         invalid_pool_import_file_path = tmp_path / "pools_import_invalid.json"
         with open(invalid_pool_import_file_path, mode="w") as file:
             file.write("not valid json")
@@ -102,7 +102,7 @@ class TestCliPools:
                 self.parser.parse_args(["pools", "import", str(invalid_pool_import_file_path)])
             )
 
-    def test_pool_import_invalid_pools(self, tmp_path):
+    def test_pool_import_invalid_pools(self, tmp_path) -> None:
         invalid_pool_import_file_path = tmp_path / "pools_import_invalid.json"
         pool_config_input = {"foo": {"description": "foo_test", "include_deferred": False}}
         with open(invalid_pool_import_file_path, mode="w") as file:
@@ -113,7 +113,7 @@ class TestCliPools:
                 self.parser.parse_args(["pools", "import", str(invalid_pool_import_file_path)])
             )
 
-    def test_pool_import_backwards_compatibility(self, tmp_path):
+    def test_pool_import_backwards_compatibility(self, tmp_path) -> None:
         pool_import_file_path = tmp_path / "pools_import.json"
         pool_config_input = {
             # JSON before version 2.7.0 does not contain `include_deferred`
@@ -126,7 +126,7 @@ class TestCliPools:
 
         assert self.session.scalar(select(Pool).where(Pool.pool == "foo")).include_deferred is False
 
-    def test_pool_import_export(self, tmp_path):
+    def test_pool_import_export(self, tmp_path) -> None:
         pool_import_file_path = tmp_path / "pools_import.json"
         pool_export_file_path = tmp_path / "pools_export.json"
         pool_config_input = {
@@ -151,7 +151,7 @@ class TestCliPools:
             pool_config_output = json.load(file)
             assert pool_config_input == pool_config_output, "Input and output pool files are not same"
 
-    def test_pool_set_with_team_name(self):
+    def test_pool_set_with_team_name(self) -> None:
         """Test that pool_set with --team-name assigns the pool to the team when multi_team is enabled."""
         from airflow.models.team import Team
 
@@ -179,7 +179,7 @@ class TestCliPools:
             self.session.execute(delete(Team).where(Team.name == "test_team"))
             self.session.commit()
 
-    def test_pool_set_team_name_rejected_when_multi_team_disabled(self):
+    def test_pool_set_team_name_rejected_when_multi_team_disabled(self) -> None:
         """Test that pool_set with --team-name raises when multi_team is disabled."""
         from airflow.models.team import Team
 
@@ -204,7 +204,7 @@ class TestCliPools:
             self.session.execute(delete(Team).where(Team.name == "test_team"))
             self.session.commit()
 
-    def test_pool_set_without_team_name(self):
+    def test_pool_set_without_team_name(self) -> None:
         """Test that pool_set without --team-name leaves team_name as None."""
         pool_command.pool_set(self.parser.parse_args(["pools", "set", "no_team_pool", "3", "no team"]))
 
@@ -212,7 +212,7 @@ class TestCliPools:
         assert pool is not None
         assert pool.team_name is None
 
-    def test_pool_import_export_with_team_name(self, tmp_path):
+    def test_pool_import_export_with_team_name(self, tmp_path) -> None:
         """Test that import/export round-trips the team_name field."""
         from airflow.models.team import Team
 
@@ -269,7 +269,7 @@ class TestCliPools:
             self.session.execute(delete(Team).where(Team.name == "import_team"))
             self.session.commit()
 
-    def test_pool_list_shows_team_name(self, stdout_capture):
+    def test_pool_list_shows_team_name(self, stdout_capture) -> None:
         """Test that pool list output includes the team_name column."""
         from airflow.models.team import Team
 

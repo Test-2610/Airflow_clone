@@ -106,7 +106,7 @@ class TestDagProcessorTokenCommand:
             self.parser.parse_args(["dag-processor-token", *args])
         )
 
-    def test_grants_every_configured_bundle_by_default(self, tmp_path):
+    def test_grants_every_configured_bundle_by_default(self, tmp_path) -> None:
         token_file = tmp_path / "token"
 
         self._run("--token-file", str(token_file))
@@ -115,7 +115,7 @@ class TestDagProcessorTokenCommand:
         assert (claims["scope"], claims["dag_bundles"]) == ("dag_processor_session", ["bundle_a", "bundle_b"])
         assert claims["exp"] - claims["iat"] == 600
 
-    def test_grants_the_requested_bundles(self, tmp_path):
+    def test_grants_the_requested_bundles(self, tmp_path) -> None:
         token_file = tmp_path / "token"
 
         self._run("--token-file", str(token_file), "-B", "bundle_b", "--valid-for", "120")
@@ -124,7 +124,7 @@ class TestDagProcessorTokenCommand:
         assert claims["dag_bundles"] == ["bundle_b"]
         assert claims["exp"] - claims["iat"] == 120
 
-    def test_rejects_an_unknown_bundle(self, tmp_path):
+    def test_rejects_an_unknown_bundle(self, tmp_path) -> None:
         token_file = tmp_path / "token"
 
         with pytest.raises(SystemExit, match="Bundles not found: unknown"):
@@ -132,7 +132,7 @@ class TestDagProcessorTokenCommand:
 
         assert not token_file.exists()
 
-    def test_rotation_keeps_the_session(self, clock, tmp_path):
+    def test_rotation_keeps_the_session(self, clock, tmp_path) -> None:
         written_at: list[float] = []
         with (
             _patch_write(clock, written_at, None, _StopRotation()) as mock_write,
@@ -145,7 +145,7 @@ class TestDagProcessorTokenCommand:
         assert first["jti"] != second["jti"]
         assert written_at[1] - written_at[0] == 60
 
-    def test_rotation_renews_right_after_a_suspend(self, clock, tmp_path):
+    def test_rotation_renews_right_after_a_suspend(self, clock, tmp_path) -> None:
         clock.suspend_for = 3600
         written_at: list[float] = []
         with _patch_write(clock, written_at, None, _StopRotation()), pytest.raises(_StopRotation):
@@ -153,7 +153,7 @@ class TestDagProcessorTokenCommand:
 
         assert written_at[1] - written_at[0] == 3600 + dag_processor_token_command.RENEWAL_CHECK_INTERVAL
 
-    def test_rotation_renews_right_after_a_suspend_during_the_write(self, clock, tmp_path):
+    def test_rotation_renews_right_after_a_suspend_during_the_write(self, clock, tmp_path) -> None:
         written_at: list[float] = []
 
         def write(path, token):
@@ -173,7 +173,7 @@ class TestDagProcessorTokenCommand:
 
         assert written_at[1] - written_at[0] == 3600
 
-    def test_restart_keeps_the_session_for_the_same_bundles(self, tmp_path):
+    def test_restart_keeps_the_session_for_the_same_bundles(self, tmp_path) -> None:
         token_file = tmp_path / "token"
         self._run("--token-file", str(token_file))
         first = _decode(token_file.read_text())
@@ -189,7 +189,7 @@ class TestDagProcessorTokenCommand:
             pytest.param("not a token", id="unreadable"),
         ],
     )
-    def test_restart_starts_a_new_session_when_the_file_cannot_be_reused(self, tmp_path, previous):
+    def test_restart_starts_a_new_session_when_the_file_cannot_be_reused(self, tmp_path, previous) -> None:
         token_file = tmp_path / "token"
         self._run("--token-file", str(token_file), "-B", "bundle_a")
         first = _decode(token_file.read_text())
@@ -200,7 +200,7 @@ class TestDagProcessorTokenCommand:
 
         assert _decode(token_file.read_text())["sub"] != first["sub"]
 
-    def test_rotation_retries_a_failed_write_after_the_first_token(self, clock, tmp_path):
+    def test_rotation_retries_a_failed_write_after_the_first_token(self, clock, tmp_path) -> None:
         written_at: list[float] = []
         outcomes = (None, OSError("disk full"), OSError("disk full"), None, _StopRotation())
         with _patch_write(clock, written_at, *outcomes), pytest.raises(_StopRotation):
@@ -208,7 +208,7 @@ class TestDagProcessorTokenCommand:
 
         assert [later - earlier for earlier, later in zip(written_at, written_at[1:])] == [60, 2, 4, 60]
 
-    def test_first_write_failure_is_not_retried(self, clock, tmp_path):
+    def test_first_write_failure_is_not_retried(self, clock, tmp_path) -> None:
         written_at: list[float] = []
         with _patch_write(clock, written_at, OSError("disk full")), pytest.raises(OSError, match="disk full"):
             self._run("--token-file", str(tmp_path / "token"), "--rotate")
@@ -217,7 +217,7 @@ class TestDagProcessorTokenCommand:
 
 
 class TestWriteTokenFile:
-    def test_creates_the_file_readable_only_by_its_owner(self, tmp_path):
+    def test_creates_the_file_readable_only_by_its_owner(self, tmp_path) -> None:
         token_file = tmp_path / "token"
 
         dag_processor_token_command.write_token_file(token_file, "new")
@@ -227,7 +227,7 @@ class TestWriteTokenFile:
         assert stat.S_IMODE(token_file.stat().st_mode) == 0o600
         assert [path.name for path in tmp_path.iterdir()] == ["token"]
 
-    def test_keeps_the_mode_and_group_of_the_replaced_file(self, tmp_path):
+    def test_keeps_the_mode_and_group_of_the_replaced_file(self, tmp_path) -> None:
         token_file = tmp_path / "token"
         token_file.write_text("old")
         token_file.chmod(0o640)
@@ -239,7 +239,7 @@ class TestWriteTokenFile:
         mock_fchown.assert_called_once_with(mock.ANY, -1, os.stat(token_file).st_gid)
 
     @pytest.mark.parametrize("failing", ["fchmod", "fchown"])
-    def test_keeps_the_previous_token_when_its_mode_or_group_cannot_be_kept(self, tmp_path, failing):
+    def test_keeps_the_previous_token_when_its_mode_or_group_cannot_be_kept(self, tmp_path, failing) -> None:
         token_file = tmp_path / "token"
         token_file.write_text("old")
 
@@ -255,7 +255,7 @@ class TestWriteTokenFile:
         assert [path.name for path in tmp_path.iterdir()] == ["token"]
 
     @pytest.mark.skipif(not os.path.isdir("/dev/fd"), reason="open descriptors cannot be listed")
-    def test_failures_do_not_leak_descriptors(self, tmp_path):
+    def test_failures_do_not_leak_descriptors(self, tmp_path) -> None:
         token_file = tmp_path / "token"
         token_file.write_text("old")
         open_before = len(os.listdir("/dev/fd"))
@@ -274,7 +274,7 @@ class TestWriteTokenFile:
         autospec=True,
         side_effect=OSError("disk full"),
     )
-    def test_failure_keeps_the_previous_token(self, _, tmp_path):
+    def test_failure_keeps_the_previous_token(self, _, tmp_path) -> None:
         token_file = tmp_path / "token"
         token_file.write_text("old")
 

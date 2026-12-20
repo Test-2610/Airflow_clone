@@ -266,7 +266,7 @@ class TestGetConfig(TestConfigEndpoint):
             (SECTION_NOT_EXIST, HEADERS_JSON, 404, {"detail": f"Section {SECTION_NOT_EXIST} not found."}),
         ],
     )
-    def test_get_config(self, test_client, section, headers, expected_status_code, expected_response):
+    def test_get_config(self, test_client, section, headers, expected_status_code, expected_response) -> None:
         query_params = {"section": section} if section else None
         if expected_status_code == 403:
             with conf_vars(AIRFLOW_CONFIG_DISABLE_EXPOSE_CONFIG):
@@ -308,11 +308,11 @@ class TestGetConfig(TestConfigEndpoint):
             response = test_client.get("/config", headers=headers)
         self._validate_response(headers, expected_response, expected_status_code, response)
 
-    def test_get_config_should_response_401(self, unauthenticated_test_client):
+    def test_get_config_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/config")
         assert response.status_code == 401
 
-    def test_get_config_should_response_403(self, unauthorized_test_client):
+    def test_get_config_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/config")
         assert response.status_code == 403
 
@@ -484,13 +484,13 @@ class TestGetConfigValue(TestConfigEndpoint):
             response = test_client.get(f"/config/section/{section}/option/{option}", headers=headers)
         self._validate_response(headers, expected_response, expected_status_code, response)
 
-    def test_get_config_value_should_response_401(self, unauthenticated_test_client):
+    def test_get_config_value_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             f"/config/section/{SECTION_DATABASE}/option/{OPTION_KEY_SQL_ALCHEMY_CONN}"
         )
         assert response.status_code == 401
 
-    def test_get_config_value_should_response_403(self, unauthorized_test_client):
+    def test_get_config_value_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             f"/config/section/{SECTION_DATABASE}/option/{OPTION_KEY_SQL_ALCHEMY_CONN}"
         )
@@ -538,7 +538,7 @@ class TestPerKeyBackendKwargMasking(TestConfigEndpoint):
         ):
             yield
 
-    def test_get_config_masks_per_key_secrets_backend_kwargs(self, test_client):
+    def test_get_config_masks_per_key_secrets_backend_kwargs(self, test_client) -> None:
         """``GET /config`` must redact synthetic per-key options under both
         the ``secrets`` and ``workers`` sections when
         ``display_sensitive=False`` (the API-server default)."""
@@ -553,7 +553,7 @@ class TestPerKeyBackendKwargMasking(TestConfigEndpoint):
         # Non-sensitive option in the same response must remain untouched.
         assert sections[SECTION_CORE][OPTION_KEY_PARALLELISM] == OPTION_VALUE_PARALLELISM
 
-    def test_get_config_value_masks_per_key_secrets_backend_kwarg(self, test_client):
+    def test_get_config_value_masks_per_key_secrets_backend_kwarg(self, test_client) -> None:
         """``GET /config/section/{section}/option/{option}`` must redact a
         per-key synthetic option the same way the section-dump does."""
         response = test_client.get(
@@ -609,7 +609,7 @@ class TestTeamScopedOptionMasking(TestConfigEndpoint):
         ):
             yield
 
-    def test_get_config_value_masks_team_scoped_sensitive_option(self, test_client):
+    def test_get_config_value_masks_team_scoped_sensitive_option(self, test_client) -> None:
         response = test_client.get(
             f"/config/section/{SECTION_TEAM_DATABASE}/option/{OPTION_KEY_SQL_ALCHEMY_CONN}",
             headers=HEADERS_JSON,
@@ -617,7 +617,7 @@ class TestTeamScopedOptionMasking(TestConfigEndpoint):
         assert response.status_code == 200
         assert response.json()["sections"][0]["options"][0]["value"] == OPTION_VALUE_SENSITIVE_HIDDEN
 
-    def test_get_config_value_keeps_team_scoped_non_sensitive_option(self, test_client):
+    def test_get_config_value_keeps_team_scoped_non_sensitive_option(self, test_client) -> None:
         response = test_client.get(
             f"/config/section/{SECTION_TEAM_CORE}/option/{OPTION_KEY_PARALLELISM}",
             headers=HEADERS_JSON,
@@ -638,7 +638,7 @@ class TestSensitiveOptionSpellings(TestConfigEndpoint):
             pytest.param("api_auth", "jwt_secret_secret", id="secret-fallback"),
         ],
     )
-    def test_get_config_value_masks_sensitive_option(self, test_client, section, option):
+    def test_get_config_value_masks_sensitive_option(self, test_client, section, option) -> None:
         # The test client's tokens are signed with this secret, so the variable keeps its value.
         jwt_secret = conf.get("api_auth", "jwt_secret")
         with patch.dict(

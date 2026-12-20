@@ -30,7 +30,7 @@ _ALIAS = {"alias": {"name": "my_alias", "group": "asset"}}
 _REF = {"asset_ref": {"name": "by_name"}}
 
 
-def test_none_passes_through():
+def test_none_passes_through() -> None:
     assert redact_asset_expression(None, readable_asset_ids={1}) is None
 
 
@@ -58,11 +58,11 @@ def test_none_passes_through():
         ),
     ],
 )
-def test_redact(expression, expected):
+def test_redact(expression, expected) -> None:
     assert redact_asset_expression(expression, readable_asset_ids={1}) == expected
 
 
-def test_does_not_mutate_input():
+def test_does_not_mutate_input() -> None:
     expression = {"all": [_VISIBLE, _HIDDEN]}
     snapshot = copy.deepcopy(expression)
 

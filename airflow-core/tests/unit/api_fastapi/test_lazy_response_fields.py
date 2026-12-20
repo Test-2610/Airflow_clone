@@ -275,11 +275,11 @@ class _DefinedAfterwards(BaseModel):
         pytest.param(TypeAliasType("EagerAlias", list[str]), False, id="type-alias-list"),
     ],
 )
-def test_is_lazily_validated(annotation, expected):
+def test_is_lazily_validated(annotation, expected) -> None:
     assert _is_lazily_validated(annotation) is expected
 
 
-def test_find_lazy_fields_sees_through_a_forward_reference():
+def test_find_lazy_fields_sees_through_a_forward_reference() -> None:
     # The premise: nothing has rebuilt the model yet, so its annotation is still unparsed.
     assert not _ModelWithForwardReference.__pydantic_complete__
     assert _find_lazy_fields([("forward_reference", _ModelWithForwardReference)]) == {
@@ -287,7 +287,7 @@ def test_find_lazy_fields_sees_through_a_forward_reference():
     }
 
 
-def test_find_lazy_fields_reaches_a_nested_model():
+def test_find_lazy_fields_reaches_a_nested_model() -> None:
     class Outer(BaseModel):
         class Inner(BaseModel):
             items: Iterable[str]
@@ -296,7 +296,7 @@ def test_find_lazy_fields_reaches_a_nested_model():
     assert _find_lazy_fields(nested) == {f"some/datamodels/thing.py::{Outer.Inner.__qualname__}.items"}
 
 
-def test_all_models_resolve_their_annotations():
+def test_all_models_resolve_their_annotations() -> None:
     """Every model must be built, or a lazy field could hide inside a ``ForwardRef``."""
     incomplete = []
     for qualified_name, model in _find_api_fastapi_models():
@@ -310,7 +310,7 @@ def test_all_models_resolve_their_annotations():
     )
 
 
-def test_unlisted_response_fields_are_not_lazy():
+def test_unlisted_response_fields_are_not_lazy() -> None:
     models = _find_api_fastapi_models()
     # Keeps this from passing vacuously if the package moves or the filter above narrows.
     assert len(models) > 100, f"only {len(models)} models discovered under {airflow.api_fastapi.__name__}"
@@ -328,7 +328,7 @@ def test_unlisted_response_fields_are_not_lazy():
         )
 
 
-def test_exempt_fields_are_still_lazy():
+def test_exempt_fields_are_still_lazy() -> None:
     """A field that is no longer lazy has to leave the exempt set, or it silently rots there."""
     stale = sorted(LAZY_FIELDS_WITHOUT_SYNC_QUERY - _find_api_fastapi_lazy_fields())
     assert not stale, (

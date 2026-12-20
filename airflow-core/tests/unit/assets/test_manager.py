@@ -108,7 +108,7 @@ def _clear_partition_db() -> None:
 
 
 class TestAssetManager:
-    def test_register_asset_change_asset_doesnt_exist(self, mock_task_instance):
+    def test_register_asset_change_asset_doesnt_exist(self, mock_task_instance) -> None:
         mock_task_instance = mock.Mock()
         asset = Asset(uri="asset_doesnt_exist", name="not exist")
 
@@ -127,7 +127,7 @@ class TestAssetManager:
         mock_session.merge.assert_not_called()
 
     @pytest.mark.usefixtures("dag_maker", "testing_dag_bundle")
-    def test_register_asset_change(self, session, mock_task_instance):
+    def test_register_asset_change(self, session, mock_task_instance) -> None:
         asset_manager = AssetManager()
 
         asset = Asset(uri="test://asset1", name="test_asset_uri", group="asset")
@@ -302,7 +302,7 @@ class TestAssetManager:
         assert session.scalar(select(func.count()).select_from(AssetEvent)) == 1
         assert session.scalar(select(func.count()).select_from(AssetDagRunQueue)) == 0
 
-    def test_register_asset_change_no_downstreams(self, session, mock_task_instance):
+    def test_register_asset_change_no_downstreams(self, session, mock_task_instance) -> None:
         asset_manager = AssetManager()
 
         asset = Asset(uri="test://asset1", name="never_consumed")
@@ -320,7 +320,7 @@ class TestAssetManager:
         )
         assert session.scalar(select(func.count()).select_from(AssetDagRunQueue)) == 0
 
-    def test_register_asset_change_is_atomic_on_caller_session(self, session, mock_task_instance):
+    def test_register_asset_change_is_atomic_on_caller_session(self, session, mock_task_instance) -> None:
         """The AssetEvent is written on the caller's session: visible before commit, gone after rollback.
 
         Under the old side-session behaviour the event was committed independently and would be
@@ -348,7 +348,7 @@ class TestAssetManager:
         session.rollback()
         assert session.get(AssetEvent, event_id) is None
 
-    def test_queue_dagruns_calls_nonpartitioned_helper(self):
+    def test_queue_dagruns_calls_nonpartitioned_helper(self) -> None:
         """`_queue_dagruns` delegates non-partitioned dags to the single non-partitioned helper."""
         dag = DagModel(dag_id="dag1")
         session = mock.MagicMock(spec=Session)
@@ -369,7 +369,7 @@ class TestAssetManager:
         mock_helper.assert_called_once_with(1, {dag}, event, session)
 
     @pytest.mark.parametrize("dialect_name", ["postgresql", "sqlite"])
-    def test_queue_dagruns_nonpartitioned_insert_or_ignore(self, dialect_name):
+    def test_queue_dagruns_nonpartitioned_insert_or_ignore(self, dialect_name) -> None:
         """On postgres/sqlite the helper emits INSERT ... ON CONFLICT DO NOTHING referencing the event."""
         dag = DagModel(dag_id="dag1")
         session = mock.MagicMock(spec=Session)
@@ -389,7 +389,7 @@ class TestAssetManager:
         # plus the referenced asset_event_id.
         assert values == [{"asset_id": 1, "target_dag_id": "dag1", "asset_event_id": 99}]
 
-    def test_queue_dagruns_nonpartitioned_upsert_noop_on_mysql(self):
+    def test_queue_dagruns_nonpartitioned_upsert_noop_on_mysql(self) -> None:
         """On MySQL the helper upserts with a no-op ON DUPLICATE KEY UPDATE (scoped to duplicate
         keys, unlike INSERT IGNORE) referencing the triggering event."""
         dag = DagModel(dag_id="dag1")
@@ -499,7 +499,7 @@ class TestAssetManager:
         assert len(asset_listener.changed) == 1
         assert asset_listener.changed[0].uri == asset.uri
 
-    def test_create_assets_notifies_asset_listener(self, session, listener_manager):
+    def test_create_assets_notifies_asset_listener(self, session, listener_manager) -> None:
         asset_manager = AssetManager()
         asset_listener.clear()
         listener_manager(asset_listener)
@@ -611,7 +611,7 @@ class TestAssetManager:
         assert session.scalar(select(Log.event).where(Log.id == log_row.id)) == "added before the savepoint"
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_get_or_create_apdr_suppresses_conflicting_partition_date(self, session):
+    def test_get_or_create_apdr_suppresses_conflicting_partition_date(self, session) -> None:
         """Two events resolving the same target key to different dates → suppress to None.
 
         Rather than an order-dependent first-event-wins, conflicting carried dates produce a
@@ -645,7 +645,7 @@ class TestAssetManager:
         assert second.partition_date is None  # conflict suppressed, deterministic
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_get_or_create_apdr_keeps_agreeing_partition_date(self, session):
+    def test_get_or_create_apdr_keeps_agreeing_partition_date(self, session) -> None:
         """A later event carrying the same (or no) date does not trip the conflict suppression."""
         testing_dag = DagModel(dag_id="testing_dag_pd_agree", is_stale=False, bundle_name="testing")
         session.add(testing_dag)
@@ -672,7 +672,7 @@ class TestAssetManager:
         assert with_none.partition_date == source_date
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_get_or_create_apdr_adopts_date_when_existing_is_none(self, session):
+    def test_get_or_create_apdr_adopts_date_when_existing_is_none(self, session) -> None:
         """An APDR created with no date adopts a later event's carried date (not dropped)."""
         testing_dag = DagModel(dag_id="testing_dag_pd_adopt", is_stale=False, bundle_name="testing")
         session.add(testing_dag)
@@ -696,7 +696,7 @@ class TestAssetManager:
         assert adopted.partition_date == source_date
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_get_or_create_apdr_recovers_after_conflict(self, session):
+    def test_get_or_create_apdr_recovers_after_conflict(self, session) -> None:
         """Once a conflict has suppressed the date to None, a later event re-adopts a date."""
         testing_dag = DagModel(dag_id="testing_dag_pd_recover", is_stale=False, bundle_name="testing")
         session.add(testing_dag)
@@ -766,7 +766,7 @@ class TestAssetManager:
 
     @pytest.mark.usefixtures("testing_dag_bundle")
     @pytest.mark.parametrize("allow_reuse", [True, False])
-    def test_get_or_create_apdr_allow_reuse(self, session, allow_reuse):
+    def test_get_or_create_apdr_allow_reuse(self, session, allow_reuse) -> None:
         clear_db_apdr()
         clear_db_pakl()
         dag = DagModel(dag_id="reuse_test_dag", is_stale=False, bundle_name="testing")
@@ -797,7 +797,7 @@ class TestAssetManager:
 
     @pytest.mark.backend("postgres", "mysql")
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_concurrent_events_from_different_assets_share_one_pending_apdr(self, dag_maker, session):
+    def test_concurrent_events_from_different_assets_share_one_pending_apdr(self, dag_maker, session) -> None:
         """Events from two producer assets racing on one partition key accumulate on one APDR.
 
         If the second writer looks the key up before the first writer commits its APDR, it finds
@@ -864,7 +864,7 @@ class TestAssetManager:
 
     @pytest.mark.backend("postgres", "mysql")
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_concurrent_events_updating_one_pending_apdr_both_register(self, dag_maker, session):
+    def test_concurrent_events_updating_one_pending_apdr_both_register(self, dag_maker, session) -> None:
         """Two writers that lock one pending APDR and then both update it must not deadlock.
 
         Shared locks on MySQL would: each writer's update waits for the other's shared lock.
@@ -977,7 +977,7 @@ class TestAssetManager:
         ) == {winner.id: None, apdr.id: "k"}
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_get_or_create_apdr_reraises_when_insert_keeps_conflicting(self, session):
+    def test_get_or_create_apdr_reraises_when_insert_keeps_conflicting(self, session) -> None:
         testing_dag = DagModel(dag_id="testing_dag_no_winner", is_stale=False, bundle_name="testing")
         session.add(testing_dag)
         session.commit()
@@ -1120,7 +1120,7 @@ class TestAssetManager:
             session.rollback()
             _clear_partition_db()
 
-    def test_assigning_created_dag_run_id_clears_pending_partition_key(self):
+    def test_assigning_created_dag_run_id_clears_pending_partition_key(self) -> None:
         apdr = AssetPartitionDagRun(target_dag_id="d", partition_key="k", pending_partition_key="k")
 
         apdr.created_dag_run_id = 123
@@ -1129,7 +1129,7 @@ class TestAssetManager:
 
     @pytest.mark.need_serialized_dag
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_queue_partitioned_dags_stamps_rollup_fingerprint(self, session, dag_maker):
+    def test_queue_partitioned_dags_stamps_rollup_fingerprint(self, session, dag_maker) -> None:
         """APDR created by _queue_partitioned_dags is stamped with the correct rollup fingerprint."""
         from airflow.sdk import Asset, HourWindow, RollupMapper, StartOfHourMapper
         from airflow.sdk.definitions.timetables.assets import PartitionedAssetTimetable
@@ -1202,7 +1202,7 @@ class TestAssetManager:
         )
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_register_asset_change_queues_stale_dag(self, session, mock_task_instance):
+    def test_register_asset_change_queues_stale_dag(self, session, mock_task_instance) -> None:
         asset_manager = AssetManager()
         bundle_name = "testing"
 
@@ -1270,7 +1270,7 @@ class TestAssetManager:
         ],
     )
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_partition_fan_out_cap(self, session, dag_maker, mock_task_instance, cap, expect_trip):
+    def test_partition_fan_out_cap(self, session, dag_maker, mock_task_instance, cap, expect_trip) -> None:
         """The ``[scheduler] partition_mapper_max_downstream_keys`` cap gates fan-out.
 
         A WeekWindow fan-out of 7 daily keys is either queued in full (cap >= 7)
@@ -1567,7 +1567,7 @@ class TestAssetMetricsTeamName:
 
 class TestFilterDagsByTeam:
     @conf_vars({("core", "multi_team"): "false"})
-    def test_multi_team_disabled_returns_all_dags(self):
+    def test_multi_team_disabled_returns_all_dags(self) -> None:
         """When multi_team is disabled, all DAGs are returned unchanged."""
         dags = {_make_dag("dag1"), _make_dag("dag2")}
         asset_model = _make_asset_model()
@@ -1583,7 +1583,7 @@ class TestFilterDagsByTeam:
         assert result == dags
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_empty_dags_returns_empty(self):
+    def test_empty_dags_returns_empty(self) -> None:
         """Empty input returns empty output."""
         result = AssetManager._filter_dags_by_team(
             dags_to_queue=set(),
@@ -1596,7 +1596,7 @@ class TestFilterDagsByTeam:
         assert result == set()
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_same_team_allowed(self):
+    def test_same_team_allowed(self) -> None:
         """Producer Team A -> Consumer Team A: allowed."""
         dag = _make_dag("dag1")
 
@@ -1612,7 +1612,7 @@ class TestFilterDagsByTeam:
         assert dag in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_cross_team_blocked_without_allow(self):
+    def test_cross_team_blocked_without_allow(self) -> None:
         """Producer Team A -> Consumer Team B with empty allow_producer_teams: blocked."""
         dag = _make_dag("dag1")
 
@@ -1628,7 +1628,7 @@ class TestFilterDagsByTeam:
         assert dag not in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_cross_team_allowed_via_allow_producer_teams(self):
+    def test_cross_team_allowed_via_allow_producer_teams(self) -> None:
         """Producer Team A -> Consumer Team B with allow_producer_teams=["team_a"]: allowed."""
         dag = _make_dag("dag1")
 
@@ -1644,7 +1644,7 @@ class TestFilterDagsByTeam:
         assert dag in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_teamless_dag_producer_triggers_all(self):
+    def test_teamless_dag_producer_triggers_all(self) -> None:
         """Teamless DAG producer (not API) triggers all consumers including team-bound."""
         dag_team_b = _make_dag("dag1")
         dag_teamless = _make_dag("dag2")
@@ -1662,7 +1662,7 @@ class TestFilterDagsByTeam:
         assert dag_teamless in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_teamless_consumer_accepts_any_source(self):
+    def test_teamless_consumer_accepts_any_source(self) -> None:
         """Teamless consumer accepts events from any source."""
         dag = _make_dag("dag1")
 
@@ -1678,7 +1678,7 @@ class TestFilterDagsByTeam:
         assert dag in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_teamless_api_user_triggers_only_teamless_consumers(self):
+    def test_teamless_api_user_triggers_only_teamless_consumers(self) -> None:
         """Teamless API user can only trigger teamless consumers."""
         dag_with_team = _make_dag("dag1")
         dag_teamless = _make_dag("dag2")
@@ -1696,7 +1696,7 @@ class TestFilterDagsByTeam:
         assert dag_teamless in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_api_user_same_team_allowed(self):
+    def test_api_user_same_team_allowed(self) -> None:
         """API user Team A -> Consumer Team A: allowed."""
         dag = _make_dag("dag1")
 
@@ -1712,7 +1712,7 @@ class TestFilterDagsByTeam:
         assert dag in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_api_user_cross_team_via_allow_producer_teams(self):
+    def test_api_user_cross_team_via_allow_producer_teams(self) -> None:
         """API user Team A -> Consumer Team B with allow_producer_teams=["team_a"]: allowed."""
         dag = _make_dag("dag1")
 
@@ -1728,7 +1728,7 @@ class TestFilterDagsByTeam:
         assert dag in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_batch_team_resolution_called_once(self):
+    def test_batch_team_resolution_called_once(self) -> None:
         """Batch team resolution is called once for N consumers, not N times."""
         dags = {_make_dag(f"dag{i}") for i in range(5)}
 
@@ -1744,7 +1744,7 @@ class TestFilterDagsByTeam:
         mock_mapping.assert_called_once()
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_both_teamless_allowed(self):
+    def test_both_teamless_allowed(self) -> None:
         """Both producer and consumer teamless: allowed."""
         dag = _make_dag("dag1")
 
@@ -1760,7 +1760,7 @@ class TestFilterDagsByTeam:
         assert dag in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_teamless_dag_producer_blocked_when_allow_global_false(self):
+    def test_teamless_dag_producer_blocked_when_allow_global_false(self) -> None:
         """Teamless DAG producer is blocked when consumer's allow_global_producers=False."""
         dag = _make_dag("dag1")
 
@@ -1776,7 +1776,7 @@ class TestFilterDagsByTeam:
         assert dag not in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_teamless_dag_producer_allowed_when_allow_global_true(self):
+    def test_teamless_dag_producer_allowed_when_allow_global_true(self) -> None:
         """Teamless DAG producer allowed when consumer's allow_global_producers=True (default)."""
         dag = _make_dag("dag1")
 
@@ -1792,7 +1792,7 @@ class TestFilterDagsByTeam:
         assert dag in result
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_teamless_api_user_not_affected_by_allow_global(self):
+    def test_teamless_api_user_not_affected_by_allow_global(self) -> None:
         """Teamless API user behavior unchanged by allow_global — still blocked from team-bound consumers."""
         dag_with_team = _make_dag("dag1")
 

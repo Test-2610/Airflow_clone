@@ -124,7 +124,7 @@ def test_asset_event_created_dagrun(session, test_asset_events):
 @pytest.mark.parametrize("by_alias", [False, True], ids=["asset", "alias"])
 @pytest.mark.parametrize(("ascending", "limit"), [(True, 1), (True, None), (False, 2)])
 @pytest.mark.usefixtures("test_asset_alias", "test_asset_event_created_dagrun")
-def test_get_asset_events_loads_response_relationships(session, by_alias, ascending, limit):
+def test_get_asset_events_loads_response_relationships(session, by_alias, ascending, limit) -> None:
 
     with Session(session.get_bind()) as read_session, assert_queries_count(2, session=read_session):
         response = _get_asset_events_through_sql_clauses(
@@ -219,7 +219,7 @@ class TestGetAssetEventByAsset:
         ],
     )
     @pytest.mark.usefixtures("test_asset", "test_asset_events")
-    def test_get_by_asset(self, uri, name, client):
+    def test_get_by_asset(self, uri, name, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={"name": name, "uri": uri},
@@ -293,7 +293,7 @@ class TestGetAssetEventByAsset:
         ],
     )
     @pytest.mark.usefixtures("test_asset", "test_asset_events")
-    def test_get_by_asset_with_after_filter(self, uri, name, client):
+    def test_get_by_asset_with_after_filter(self, uri, name, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={"name": name, "uri": uri, "after": "2021-01-02T00:00:00Z"},
@@ -349,7 +349,7 @@ class TestGetAssetEventByAsset:
         ],
     )
     @pytest.mark.usefixtures("test_asset", "test_asset_events")
-    def test_get_by_asset_with_before_filter(self, uri, name, client):
+    def test_get_by_asset_with_before_filter(self, uri, name, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={"name": name, "uri": uri, "before": "2021-01-02T00:00:00Z"},
@@ -405,7 +405,7 @@ class TestGetAssetEventByAsset:
         ],
     )
     @pytest.mark.usefixtures("test_asset", "test_asset_events")
-    def test_get_by_asset_with_before_and_after_filters(self, uri, name, client):
+    def test_get_by_asset_with_before_and_after_filters(self, uri, name, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={
@@ -448,7 +448,7 @@ class TestGetAssetEventByAsset:
         ],
     )
     @pytest.mark.usefixtures("test_asset", "test_asset_events")
-    def test_get_by_asset_with_descending_order(self, uri, name, client):
+    def test_get_by_asset_with_descending_order(self, uri, name, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={"name": name, "uri": uri, "ascending": False},
@@ -522,7 +522,7 @@ class TestGetAssetEventByAsset:
         ],
     )
     @pytest.mark.usefixtures("test_asset", "test_asset_events")
-    def test_get_by_asset_get_first(self, uri, name, client):
+    def test_get_by_asset_get_first(self, uri, name, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={"name": name, "uri": uri, "limit": 1},
@@ -560,7 +560,7 @@ class TestGetAssetEventByAsset:
         ],
     )
     @pytest.mark.usefixtures("test_asset", "test_asset_events")
-    def test_get_by_asset_get_last(self, uri, name, client):
+    def test_get_by_asset_get_last(self, uri, name, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={"name": name, "uri": uri, "limit": 1, "ascending": False},
@@ -592,7 +592,7 @@ class TestGetAssetEventByAsset:
 
 class TestGetAssetEventByAssetAlias:
     @pytest.mark.usefixtures("test_asset_alias")
-    def test_get_by_asset(self, client):
+    def test_get_by_asset(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params={"name": "test_alias"},
@@ -703,7 +703,7 @@ class TestGetAssetEventByAssetPartitionKey:
         session.commit()
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_events")
-    def test_get_by_asset_with_exact_partition_key(self, client):
+    def test_get_by_asset_with_exact_partition_key(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={
@@ -718,7 +718,7 @@ class TestGetAssetEventByAssetPartitionKey:
         assert data["asset_events"][0]["partition_key"] == "2024-01-01"
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_events")
-    def test_get_by_asset_with_prefix_partition_key(self, client):
+    def test_get_by_asset_with_prefix_partition_key(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={
@@ -732,7 +732,7 @@ class TestGetAssetEventByAssetPartitionKey:
         assert len(data["asset_events"]) == 2
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_events")
-    def test_get_by_asset_with_composite_partition_key_multiple_regions(self, client):
+    def test_get_by_asset_with_composite_partition_key_multiple_regions(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={
@@ -748,7 +748,7 @@ class TestGetAssetEventByAssetPartitionKey:
         assert keys == {"us|2024-01-01", "eu|2024-01-01"}
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_events")
-    def test_get_by_asset_with_composite_partition_key_date_across_regions(self, client):
+    def test_get_by_asset_with_composite_partition_key_date_across_regions(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={
@@ -764,7 +764,7 @@ class TestGetAssetEventByAssetPartitionKey:
         assert keys == {"us|2024-01-01", "eu|2024-01-01"}
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_events")
-    def test_get_by_asset_with_partition_key_no_match(self, client):
+    def test_get_by_asset_with_partition_key_no_match(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={
@@ -777,7 +777,7 @@ class TestGetAssetEventByAssetPartitionKey:
         assert len(response.json()["asset_events"]) == 0
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_events")
-    def test_get_by_asset_without_partition_key_returns_all(self, client):
+    def test_get_by_asset_without_partition_key_returns_all(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={"name": "test_get_asset_by_name", "uri": None},
@@ -786,7 +786,7 @@ class TestGetAssetEventByAssetPartitionKey:
         assert len(response.json()["asset_events"]) == 6
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_events")
-    def test_get_by_asset_with_partition_key_and_time_range(self, client):
+    def test_get_by_asset_with_partition_key_and_time_range(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={
@@ -802,7 +802,7 @@ class TestGetAssetEventByAssetPartitionKey:
         assert data["asset_events"][0]["partition_key"] == "2024-01-02"
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_events")
-    def test_get_by_asset_with_invalid_regex_returns_400(self, client):
+    def test_get_by_asset_with_invalid_regex_returns_400(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={
@@ -814,7 +814,7 @@ class TestGetAssetEventByAssetPartitionKey:
         assert response.status_code == 400
         assert "Invalid regular expression" in response.json()["detail"]
 
-    def test_get_by_asset_with_pattern_disabled_returns_400(self, client):
+    def test_get_by_asset_with_pattern_disabled_returns_400(self, client) -> None:
         with conf_vars({("api", "regexp_query_timeout"): "0"}):
             response = client.get(
                 "/execution/asset-events/by-asset",
@@ -836,7 +836,7 @@ class TestGetAssetEventByAssetPartitionKey:
             ("nonexistent", []),
         ],
     )
-    def test_get_by_asset_exact_partition_key(self, client, partition_key, expected_keys):
+    def test_get_by_asset_exact_partition_key(self, client, partition_key, expected_keys) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={
@@ -850,7 +850,7 @@ class TestGetAssetEventByAssetPartitionKey:
         assert keys == expected_keys
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_events")
-    def test_get_by_asset_partition_key_and_pattern_combined(self, client):
+    def test_get_by_asset_partition_key_and_pattern_combined(self, client) -> None:
         # Both filters are allowed and combine with AND: a disjoint pair yields no results.
         response = client.get(
             "/execution/asset-events/by-asset",
@@ -913,7 +913,7 @@ class TestGetAssetEventByAssetAliasPartitionKey:
         session.commit()
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_alias_events")
-    def test_get_by_alias_with_partition_key_region(self, client):
+    def test_get_by_alias_with_partition_key_region(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params={"name": "partitioned_alias", "partition_key_regexp_pattern": r"^us\|.*"},
@@ -924,7 +924,7 @@ class TestGetAssetEventByAssetAliasPartitionKey:
         assert data["asset_events"][0]["partition_key"] == "us|2024-01-01"
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_alias_events")
-    def test_get_by_alias_with_partition_key_all_regions(self, client):
+    def test_get_by_alias_with_partition_key_all_regions(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params={"name": "partitioned_alias", "partition_key_regexp_pattern": r".*\|2024-01-01$"},
@@ -933,7 +933,7 @@ class TestGetAssetEventByAssetAliasPartitionKey:
         assert len(response.json()["asset_events"]) == 2
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_alias_events")
-    def test_get_by_alias_without_partition_key_returns_all(self, client):
+    def test_get_by_alias_without_partition_key_returns_all(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params={"name": "partitioned_alias"},
@@ -942,7 +942,7 @@ class TestGetAssetEventByAssetAliasPartitionKey:
         assert len(response.json()["asset_events"]) == 3
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_alias_events")
-    def test_get_by_alias_with_invalid_regex_returns_400(self, client):
+    def test_get_by_alias_with_invalid_regex_returns_400(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params={"name": "partitioned_alias", "partition_key_regexp_pattern": "[invalid(regex"},
@@ -950,7 +950,7 @@ class TestGetAssetEventByAssetAliasPartitionKey:
         assert response.status_code == 400
         assert "Invalid regular expression" in response.json()["detail"]
 
-    def test_get_by_alias_with_pattern_disabled_returns_400(self, client):
+    def test_get_by_alias_with_pattern_disabled_returns_400(self, client) -> None:
         with conf_vars({("api", "regexp_query_timeout"): "0"}):
             response = client.get(
                 "/execution/asset-events/by-asset-alias",
@@ -960,7 +960,7 @@ class TestGetAssetEventByAssetAliasPartitionKey:
         assert "disabled" in response.json()["detail"]
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_alias_events")
-    def test_get_by_alias_with_exact_partition_key_regex(self, client):
+    def test_get_by_alias_with_exact_partition_key_regex(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params={"name": "partitioned_alias", "partition_key_regexp_pattern": r"^us\|2024-01-01$"},
@@ -971,7 +971,7 @@ class TestGetAssetEventByAssetAliasPartitionKey:
         assert data["asset_events"][0]["partition_key"] == "us|2024-01-01"
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_alias_events")
-    def test_get_by_alias_exact_partition_key(self, client):
+    def test_get_by_alias_exact_partition_key(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params={"name": "partitioned_alias", "partition_key": "us|2024-01-01"},
@@ -982,7 +982,7 @@ class TestGetAssetEventByAssetAliasPartitionKey:
         assert data["asset_events"][0]["partition_key"] == "us|2024-01-01"
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_alias_events")
-    def test_get_by_alias_exact_partition_key_no_match(self, client):
+    def test_get_by_alias_exact_partition_key_no_match(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params={"name": "partitioned_alias", "partition_key": "nonexistent"},
@@ -991,7 +991,7 @@ class TestGetAssetEventByAssetAliasPartitionKey:
         assert len(response.json()["asset_events"]) == 0
 
     @pytest.mark.usefixtures("test_asset", "test_partitioned_alias_events")
-    def test_get_by_alias_partition_key_and_pattern_combined(self, client):
+    def test_get_by_alias_partition_key_and_pattern_combined(self, client) -> None:
         # Both filters are allowed and combine with AND.
         response = client.get(
             "/execution/asset-events/by-asset-alias",
@@ -1065,7 +1065,7 @@ class TestGetAssetEventByAssetExtraFilter:
         session.commit()
 
     @pytest.mark.usefixtures("test_events_with_extra")
-    def test_filter_by_extra_key_value(self, client):
+    def test_filter_by_extra_key_value(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params=[("name", "test_asset"), ("uri", "s3://bucket/key"), ("extra", "region=us")],
@@ -1076,7 +1076,7 @@ class TestGetAssetEventByAssetExtraFilter:
         assert all(e["extra"]["region"] == "us" for e in data["asset_events"])
 
     @pytest.mark.usefixtures("test_events_with_extra")
-    def test_filter_by_extra_env(self, client):
+    def test_filter_by_extra_env(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params=[("name", "test_asset"), ("uri", "s3://bucket/key"), ("extra", "env=prod")],
@@ -1086,7 +1086,7 @@ class TestGetAssetEventByAssetExtraFilter:
         assert len(data["asset_events"]) == 2
 
     @pytest.mark.usefixtures("test_events_with_extra")
-    def test_no_extra_filter_returns_all(self, client):
+    def test_no_extra_filter_returns_all(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params={"name": "test_asset", "uri": "s3://bucket/key"},
@@ -1095,7 +1095,7 @@ class TestGetAssetEventByAssetExtraFilter:
         assert len(response.json()["asset_events"]) == 3
 
     @pytest.mark.usefixtures("test_events_with_extra")
-    def test_filter_nonexistent_key(self, client):
+    def test_filter_nonexistent_key(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params=[("name", "test_asset"), ("uri", "s3://bucket/key"), ("extra", "missing=val")],
@@ -1113,7 +1113,7 @@ class TestGetAssetEventByAssetExtraFilter:
             ([("extra", "region=eu"), ("extra", "env=staging")], 0),
         ],
     )
-    def test_filter_multiple_extra_keys(self, client, extra_params, expected_count):
+    def test_filter_multiple_extra_keys(self, client, extra_params, expected_count) -> None:
         response = client.get(
             "/execution/asset-events/by-asset",
             params=[("name", "test_asset"), ("uri", "s3://bucket/key"), *extra_params],
@@ -1177,7 +1177,7 @@ class TestGetAssetEventByAssetAliasExtraFilter:
         session.commit()
 
     @pytest.mark.usefixtures("test_alias_events_with_extra")
-    def test_filter_by_extra_key_value(self, client):
+    def test_filter_by_extra_key_value(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params=[("name", "test_alias"), ("extra", "tier=gold")],
@@ -1188,7 +1188,7 @@ class TestGetAssetEventByAssetAliasExtraFilter:
         assert data["asset_events"][0]["extra"]["tier"] == "gold"
 
     @pytest.mark.usefixtures("test_alias_events_with_extra")
-    def test_no_extra_filter_returns_all(self, client):
+    def test_no_extra_filter_returns_all(self, client) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params={"name": "test_alias"},
@@ -1205,7 +1205,7 @@ class TestGetAssetEventByAssetAliasExtraFilter:
             ([("extra", "tier=silver"), ("extra", "region=eu")], 1),
         ],
     )
-    def test_filter_multiple_extra_keys(self, client, extra_params, expected_count):
+    def test_filter_multiple_extra_keys(self, client, extra_params, expected_count) -> None:
         response = client.get(
             "/execution/asset-events/by-asset-alias",
             params=[("name", "test_alias"), *extra_params],

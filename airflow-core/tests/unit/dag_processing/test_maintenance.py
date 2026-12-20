@@ -133,7 +133,7 @@ def _add_checkpoints(job_id, count, *, session):
         ("dag_processor", "job_heartbeat_timeout"): "120",
     }
 )
-def test_cleanup_retires_only_expired_api_processor_jobs(session, time_machine, caplog):
+def test_cleanup_retires_only_expired_api_processor_jobs(session, time_machine, caplog) -> None:
     time_machine.move_to("2026-10-05T12:00:00Z", tick=False)
     jobs = [Job(job_type="DagProcessorJob", state=JobState.RUNNING) for _ in range(4)]
     for job in jobs[:3]:
@@ -195,13 +195,13 @@ def test_cleanup_expires_api_processor_jobs_in_bounded_batches(session, time_mac
 
 
 @pytest.mark.parametrize("batch_size", [0, -1])
-def test_cleanup_rejects_nonpositive_batches(batch_size):
+def test_cleanup_rejects_nonpositive_batches(batch_size) -> None:
     with pytest.raises(ValueError, match="batch_size must be positive"):
         cleanup_processor_metadata(batch_size=batch_size)
 
 
 @pytest.mark.parametrize("timeout", [29, 30, 31])
-def test_cleanup_rejects_expiry_before_the_health_threshold(timeout, session, time_machine, caplog):
+def test_cleanup_rejects_expiry_before_the_health_threshold(timeout, session, time_machine, caplog) -> None:
     time_machine.move_to("2026-10-05T12:00:00Z", tick=False)
     job = Job(
         job_type="DagProcessorJob",
@@ -367,7 +367,7 @@ def test_cleanup_drains_stale_dag_warnings_in_committed_batches(mock_session, se
 
 @pytest.mark.backend("sqlite")
 @conf_vars({("dag_processor", "job_heartbeat_timeout"): "120"})
-def test_default_cleanup_respects_sqlite_variable_limit_and_retires_jobs(session, time_machine):
+def test_default_cleanup_respects_sqlite_variable_limit_and_retires_jobs(session, time_machine) -> None:
     engine = session.get_bind()
     time_machine.move_to("2026-10-05T12:00:00Z", tick=False)
     session.add(DagBundleModel(name="live"))

@@ -150,7 +150,7 @@ class TestCalendar:
             ),
         ],
     )
-    def test_daily_calendar(self, test_client, query_params, result):
+    def test_daily_calendar(self, test_client, query_params, result) -> None:
         with assert_queries_count(4):
             response = test_client.get(f"/calendar/{self.DAG_NAME}", params=query_params)
         assert response.status_code == 200
@@ -270,7 +270,7 @@ class TestCalendar:
             ),
         ],
     )
-    def test_hourly_calendar(self, setup_dag_runs, test_client, query_params, result):
+    def test_hourly_calendar(self, setup_dag_runs, test_client, query_params, result) -> None:
         with assert_queries_count(4):
             response = test_client.get(f"/calendar/{self.DAG_NAME}", params=query_params)
         assert response.status_code == 200
@@ -311,7 +311,7 @@ class TestCalendarCronNonUTCTimezone:
         clear_db_runs()
         clear_db_dags()
 
-    def test_planned_runs_use_timetable_timezone_not_utc(self, test_client):
+    def test_planned_runs_use_timetable_timezone_not_utc(self, test_client) -> None:
         response = test_client.get(f"/calendar/{self.DAG_NAME}", params={"granularity": "hourly"})
         assert response.status_code == 200
         body = response.json()
@@ -360,7 +360,7 @@ class CalendarEveryHourCronDstBase:
         clear_db_runs()
         clear_db_dags()
 
-    def test_one_planned_run_per_utc_hour(self, test_client):
+    def test_one_planned_run_per_utc_hour(self, test_client) -> None:
         response = test_client.get(f"/calendar/{self.DAG_NAME}", params={"granularity": "hourly"})
         assert response.status_code == 200
 
@@ -517,7 +517,7 @@ class TestPartitionedCalendar:
             ),
         ],
     )
-    def test_daily_calendar_partitioned(self, test_client, query_params, result):
+    def test_daily_calendar_partitioned(self, test_client, query_params, result) -> None:
         with assert_queries_count(4):
             response = test_client.get(f"/calendar/{self.DAG_NAME}", params=query_params)
         assert response.status_code == 200
@@ -576,7 +576,7 @@ class TestPartitionedCalendar:
             ),
         ],
     )
-    def test_hourly_calendar_partitioned(self, test_client, query_params, result):
+    def test_hourly_calendar_partitioned(self, test_client, query_params, result) -> None:
         with assert_queries_count(4):
             response = test_client.get(f"/calendar/{self.DAG_NAME}", params=query_params)
         assert response.status_code == 200
@@ -618,7 +618,7 @@ class TestCalendarPlannedRunsCap:
     # The generic-timetable path plans from "now" when catchup is disabled, so pin the
     # clock to the year the fixture's Dag run lives in.
     @time_machine.travel("2025-06-02T00:00:00+00:00", tick=False)
-    def test_planned_runs_capped_for_high_frequency_schedule(self, test_client):
+    def test_planned_runs_capped_for_high_frequency_schedule(self, test_client) -> None:
         response = test_client.get(f"/calendar/{self.DAG_NAME}")
         assert response.status_code == 200
         body = response.json()
@@ -666,7 +666,7 @@ class TestCalendarBackfill:
         clear_db_runs()
         clear_db_dags()
 
-    def test_backfill_and_scheduled_runs_split_by_is_backfill(self, test_client):
+    def test_backfill_and_scheduled_runs_split_by_is_backfill(self, test_client) -> None:
         response = test_client.get(f"/calendar/{self.DAG_NAME}")
         assert response.status_code == 200
         historical = sorted(
@@ -825,7 +825,7 @@ class TestCalendarDeadlines:
             ),
         ],
     )
-    def test_daily_deadlines(self, test_client, query_params, expected):
+    def test_daily_deadlines(self, test_client, query_params, expected) -> None:
         response = test_client.get(f"/calendar/{self.DAG_NAME}/deadlines", params=query_params)
         assert response.status_code == 200
         assert response.json() == expected
@@ -863,12 +863,12 @@ class TestCalendarDeadlines:
             ),
         ],
     )
-    def test_hourly_deadlines(self, test_client, query_params, expected):
+    def test_hourly_deadlines(self, test_client, query_params, expected) -> None:
         response = test_client.get(f"/calendar/{self.DAG_NAME}/deadlines", params=query_params)
         assert response.status_code == 200
         assert response.json() == expected
 
-    def test_unknown_dag_returns_empty(self, test_client):
+    def test_unknown_dag_returns_empty(self, test_client) -> None:
         response = test_client.get("/calendar/nonexistent_dag/deadlines")
         assert response.status_code == 200
         body = response.json()

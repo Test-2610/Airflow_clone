@@ -105,7 +105,7 @@ def _get_retained_rows(engine):
         )
 
 
-def test_upgrade_and_downgrade_preserve_requests_and_callback_children(migrated_database):
+def test_upgrade_and_downgrade_preserve_requests_and_callback_children(migrated_database) -> None:
     expected = ([CALLBACK_ID], [PRIORITY_ID], [CALLBACK_ID])
     assert _get_retained_rows(migrated_database) == expected
     with migrated_database.begin() as connection:
@@ -140,7 +140,7 @@ def test_upgrade_and_downgrade_preserve_requests_and_callback_children(migrated_
     assert _get_retained_rows(migrated_database) == expected
 
 
-def test_deleting_job_removes_receipts_and_releases_requests(migrated_database):
+def test_deleting_job_removes_receipts_and_releases_requests(migrated_database) -> None:
     requests = [
         sa.Table(table.name, sa.MetaData(), autoload_with=migrated_database) for table in (callback, priority)
     ]

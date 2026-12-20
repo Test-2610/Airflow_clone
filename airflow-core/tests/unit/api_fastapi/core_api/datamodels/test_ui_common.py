@@ -19,7 +19,7 @@ from __future__ import annotations
 from airflow.api_fastapi.core_api.datamodels.ui.common import GridNodeResponse
 
 
-def test_grid_node_response_cleans_doc_md_indentation():
+def test_grid_node_response_cleans_doc_md_indentation() -> None:
     doc_md = """
         # Heading
 

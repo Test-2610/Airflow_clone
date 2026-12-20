@@ -26,7 +26,7 @@ class TestCliVersion:
     def setup_class(cls):
         cls.parser = cli_parser.get_parser()
 
-    def test_cli_version(self, stdout_capture):
+    def test_cli_version(self, stdout_capture) -> None:
         with stdout_capture as stdout:
             airflow.cli.commands.version_command.version(self.parser.parse_args(["version"]))
         assert version in stdout.getvalue()

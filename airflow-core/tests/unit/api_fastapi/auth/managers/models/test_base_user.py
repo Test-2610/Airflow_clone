@@ -29,5 +29,5 @@ class UserWithoutDisplayName(BaseUser):
         return "user-name"
 
 
-def test_get_display_name_defaults_to_get_name():
+def test_get_display_name_defaults_to_get_name() -> None:
     assert UserWithoutDisplayName().get_display_name() == "user-name"

@@ -47,7 +47,7 @@ pytestmark = pytest.mark.db_test
 
 
 @pytest.mark.parametrize("kind", ["sentinel", "root_map", "loop", "nested_map"])
-def test_asset_event_keeps_exact_producer_identity_after_clear(dag_maker, session, kind):
+def test_asset_event_keeps_exact_producer_identity_after_clear(dag_maker, session, kind) -> None:
     asset = Asset(name="producer_identity", uri="test://producer_identity")
     with dag_maker():
         EmptyOperator(task_id="producer", outlets=[asset])
@@ -118,14 +118,14 @@ def clear_assets():
     clear_db_assets()
 
 
-def test_asset_alias_from_serialized():
+def test_asset_alias_from_serialized() -> None:
     asset_alias = SerializedAssetAlias(name="test_alias", group="test_group")
     asset_alias_model = AssetAliasModel.from_serialized(asset_alias)
     assert asset_alias_model.name == "test_alias"
     assert asset_alias_model.group == "test_group"
 
 
-def test_source_task_instance_follows_attributed_task_instance_not_coordinates(dag_maker, session):
+def test_source_task_instance_follows_attributed_task_instance_not_coordinates(dag_maker, session) -> None:
     with dag_maker("asset_attempt_history", session=session):
         EmptyOperator(task_id="task")
     run = dag_maker.create_dagrun()
@@ -193,10 +193,10 @@ class TestAssetAliasModel:
         session.flush()
         return asset_alias_2
 
-    def test_expand_alias_to_assets_empty(self, session, asset_alias_1):
+    def test_expand_alias_to_assets_empty(self, session, asset_alias_1) -> None:
         assert list(expand_alias_to_assets(asset_alias_1.name, session=session)) == []
 
-    def test_expand_alias_to_assets_resolved(self, session, resolved_asset_alias_2, asset_model):
+    def test_expand_alias_to_assets_resolved(self, session, resolved_asset_alias_2, asset_model) -> None:
         assert list(expand_alias_to_assets(resolved_asset_alias_2.name, session=session)) == [asset_model]
 
 

@@ -68,7 +68,7 @@ def _make_app(raise_exc: bool = False) -> Starlette:
     return app
 
 
-def test_logs_request_fields():
+def test_logs_request_fields() -> None:
     with structlog.testing.capture_logs() as logs:
         client = TestClient(_make_app(), raise_server_exceptions=False)
         client.get("/?foo=bar")
@@ -86,7 +86,7 @@ def test_logs_request_fields():
     assert "client_addr" in record
 
 
-def test_health_path_not_logged():
+def test_health_path_not_logged() -> None:
     with structlog.testing.capture_logs() as logs:
         client = TestClient(_make_app(), raise_server_exceptions=False)
         client.get("/api/v2/monitor/health")
@@ -126,7 +126,7 @@ def test_no_request_id_when_header_absent():
     assert "request_id" not in captured_context
 
 
-def test_exception_logs_500_status():
+def test_exception_logs_500_status() -> None:
     with structlog.testing.capture_logs() as logs:
         client = TestClient(_make_app(raise_exc=True), raise_server_exceptions=False)
         client.get("/")
@@ -135,7 +135,7 @@ def test_exception_logs_500_status():
     assert logs[0]["status_code"] == 500
 
 
-def test_non_http_scope_not_logged():
+def test_non_http_scope_not_logged() -> None:
     """Non-HTTP scopes (e.g. lifespan) are passed through without logging."""
 
     async def lifespan_app(scope, receive, send):
@@ -151,30 +151,30 @@ def test_non_http_scope_not_logged():
     assert logs == []
 
 
-def test_health_paths_constant():
+def test_health_paths_constant() -> None:
     assert "/api/v2/monitor/health" in _HEALTH_PATHS
 
 
 @pytest.mark.enable_redact
-def test_redact_query_string_masks_value_by_sensitive_key_name(_password_sensitive_field):
+def test_redact_query_string_masks_value_by_sensitive_key_name(_password_sensitive_field) -> None:
     """A key flagged sensitive by ``secrets_masker`` has its value replaced with ``***``."""
     redacted = _redact_query_string("password=topsecret&safe=value")
     assert "topsecret" not in redacted
     assert "safe=value" in redacted
 
 
-def test_redact_query_string_leaves_safe_pairs_untouched():
+def test_redact_query_string_leaves_safe_pairs_untouched() -> None:
     assert _redact_query_string("page=2&limit=50") == "page=2&limit=50"
 
 
-def test_redact_query_string_handles_empty_and_blank_values():
+def test_redact_query_string_handles_empty_and_blank_values() -> None:
     assert _redact_query_string("") == ""
     # Blank values should be preserved so log readers still see the key was present.
     assert _redact_query_string("flag=&other=x") == "flag=&other=x"
 
 
 @pytest.mark.enable_redact
-def test_logs_redact_sensitive_query_param(_password_sensitive_field):
+def test_logs_redact_sensitive_query_param(_password_sensitive_field) -> None:
     """Integration: a request with `?password=secret` is logged with the value masked."""
     with structlog.testing.capture_logs() as logs:
         client = TestClient(_make_app(), raise_server_exceptions=False)
@@ -225,7 +225,7 @@ def test_logger_failure_does_not_mask_app_exception(monkeypatch):
         asyncio.run(middleware(scope, receive, send))
 
 
-def test_logger_failure_swallowed_on_clean_request(monkeypatch):
+def test_logger_failure_swallowed_on_clean_request(monkeypatch) -> None:
     """No app exception + a broken logger must not break the request."""
     import airflow.api_fastapi.common.http_access_log as mod
 

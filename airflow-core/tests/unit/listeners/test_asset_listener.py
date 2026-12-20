@@ -65,14 +65,14 @@ def ti(create_task_instance_of_operator, asset, session):
 
 
 @pytest.mark.db_test
-def test_asset_listener_on_asset_changed(asset, ti, listener_manager):
+def test_asset_listener_on_asset_changed(asset, ti, listener_manager) -> None:
     listener_manager(asset_listener)
     ti.run()
     assert asset_listener.changed == [ensure_serialized_asset(asset)]
 
 
 @pytest.mark.db_test
-def test_asset_listener_on_asset_event_emitted(asset, ti, listener_manager, session):
+def test_asset_listener_on_asset_event_emitted(asset, ti, listener_manager, session) -> None:
     listener_manager(asset_listener)
     ti.run()
     asset_event = session.scalars(select(AssetEventModel)).one()
@@ -93,7 +93,7 @@ def test_asset_listener_on_asset_event_emitted(asset, ti, listener_manager, sess
     ]
 
 
-def test_asset_event_keeps_existing_field_positions_and_new_fields_keyword_only():
+def test_asset_event_keeps_existing_field_positions_and_new_fields_keyword_only() -> None:
     asset = ensure_serialized_asset(Asset(uri="test://asset/", name="test_asset"))
     timestamp = datetime(2026, 1, 1, tzinfo=UTC)
 

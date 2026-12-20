@@ -64,7 +64,7 @@ class TestCliTeams:
         """Called after each test method."""
         self._cleanup()
 
-    def test_team_create_success(self, stdout_capture):
+    def test_team_create_success(self, stdout_capture) -> None:
         """Test successful team creation."""
         with stdout_capture as stdout:
             team_command.team_create(self.parser.parse_args(["teams", "create", "test-team"]))
@@ -79,7 +79,7 @@ class TestCliTeams:
         assert "Team 'test-team' created successfully" in output
         assert str(team.name) in output
 
-    def test_team_create_creates_default_pool(self, stdout_capture):
+    def test_team_create_creates_default_pool(self, stdout_capture) -> None:
         """Test that creating a team also creates its default pool."""
         with conf_vars(
             {
@@ -98,12 +98,12 @@ class TestCliTeams:
         assert pool.include_deferred is False
         assert pool.description == "Default pool for team 'team-a'"
 
-    def test_team_create_empty_name(self):
+    def test_team_create_empty_name(self) -> None:
         """Test team creation with empty name."""
         with pytest.raises(SystemExit, match="Team name cannot be empty"):
             team_command.team_create(self.parser.parse_args(["teams", "create", ""]))
 
-    def test_team_create_invalid_name(self):
+    def test_team_create_invalid_name(self) -> None:
         with pytest.raises(SystemExit, match="Invalid team name"):
             team_command.team_create(self.parser.parse_args(["teams", "create", "test with space"]))
 
@@ -115,18 +115,18 @@ class TestCliTeams:
             pytest.param("team_a___prod", id="spans-the-separator"),
         ],
     )
-    def test_team_create_rejects_a_name_the_secrets_namespace_cannot_hold(self, bad_name):
+    def test_team_create_rejects_a_name_the_secrets_namespace_cannot_hold(self, bad_name) -> None:
         with pytest.raises(SystemExit, match="Invalid team name"):
             team_command.team_create(self.parser.parse_args(["teams", "create", bad_name]))
 
         assert self.session.scalar(select(Team).where(Team.name == bad_name)) is None
 
-    def test_team_create_allows_a_single_underscore(self):
+    def test_team_create_allows_a_single_underscore(self) -> None:
         team_command.team_create(self.parser.parse_args(["teams", "create", "team_a"]))
 
         assert self.session.scalar(select(Team).where(Team.name == "team_a")) is not None
 
-    def test_team_delete_accepts_a_name_the_current_rule_rejects(self):
+    def test_team_delete_accepts_a_name_the_current_rule_rejects(self) -> None:
         """A team stored before the rule tightened still has to be removable."""
         self.session.add(Team(name="Data-Eng"))
         self.session.commit()
@@ -135,12 +135,12 @@ class TestCliTeams:
 
         assert self.session.scalar(select(Team).where(Team.name == "Data-Eng")) is None
 
-    def test_team_create_whitespace_name(self):
+    def test_team_create_whitespace_name(self) -> None:
         """Test team creation with whitespace-only name."""
         with pytest.raises(SystemExit, match="Team name cannot be empty"):
             team_command.team_create(self.parser.parse_args(["teams", "create", "   "]))
 
-    def test_team_create_duplicate_name(self):
+    def test_team_create_duplicate_name(self) -> None:
         """Test team creation with duplicate name."""
         # Create first team
         team_command.team_create(self.parser.parse_args(["teams", "create", "duplicate-team"]))
@@ -158,13 +158,13 @@ class TestCliTeams:
             ("plain", "No data found"),
         ],
     )
-    def test_team_list_empty(self, stdout_capture, output, expected):
+    def test_team_list_empty(self, stdout_capture, output, expected) -> None:
         with stdout_capture as stdout:
             team_command.team_list(self.parser.parse_args(["teams", "list", "--output", output]))
 
         assert stdout.getvalue().strip() == expected
 
-    def test_team_list_with_teams(self, stdout_capture):
+    def test_team_list_with_teams(self, stdout_capture) -> None:
         """Test listing teams when teams exist."""
         # Create test teams
         team_command.team_create(self.parser.parse_args(["teams", "create", "team-alpha"]))
@@ -177,7 +177,7 @@ class TestCliTeams:
         assert "team-alpha" in output
         assert "team-beta" in output
 
-    def test_team_list_with_output_format(self):
+    def test_team_list_with_output_format(self) -> None:
         """Test listing teams with different output formats."""
         # Create a test team
         team_command.team_create(self.parser.parse_args(["teams", "create", "format-test"]))
@@ -187,7 +187,7 @@ class TestCliTeams:
         team_command.team_list(self.parser.parse_args(["teams", "list", "--output", "yaml"]))
         team_command.team_list(self.parser.parse_args(["teams", "list", "--output", "plain"]))
 
-    def test_team_delete_success(self, stdout_capture):
+    def test_team_delete_success(self, stdout_capture) -> None:
         """Test successful team deletion."""
         with conf_vars({("core", "multi_team"): "True"}):
             # Create team first
@@ -217,17 +217,17 @@ class TestCliTeams:
         output = stdout.getvalue()
         assert "Team 'delete-me' deleted successfully" in output
 
-    def test_team_delete_nonexistent(self):
+    def test_team_delete_nonexistent(self) -> None:
         """Test deleting a team that doesn't exist."""
         with pytest.raises(SystemExit, match="Team 'nonexistent' does not exist"):
             team_command.team_delete(self.parser.parse_args(["teams", "delete", "nonexistent", "--yes"]))
 
-    def test_team_delete_empty_name(self):
+    def test_team_delete_empty_name(self) -> None:
         """Test deleting team with empty name."""
         with pytest.raises(SystemExit, match="Team name cannot be empty"):
             team_command.team_delete(self.parser.parse_args(["teams", "delete", "", "--yes"]))
 
-    def test_team_delete_with_dag_bundle_association(self):
+    def test_team_delete_with_dag_bundle_association(self) -> None:
         """Test deleting team that has DAG bundle associations."""
         # Create team
         team_command.team_create(self.parser.parse_args(["teams", "create", "bundle-team"]))
@@ -253,7 +253,7 @@ class TestCliTeams:
         ):
             team_command.team_delete(self.parser.parse_args(["teams", "delete", "bundle-team", "--yes"]))
 
-    def test_team_delete_with_connection_association(self):
+    def test_team_delete_with_connection_association(self) -> None:
         """Test deleting team that has connection associations."""
         # Create team
         team_command.team_create(self.parser.parse_args(["teams", "create", "conn-team"]))
@@ -271,7 +271,7 @@ class TestCliTeams:
         ):
             team_command.team_delete(self.parser.parse_args(["teams", "delete", "conn-team", "--yes"]))
 
-    def test_team_delete_with_variable_association(self):
+    def test_team_delete_with_variable_association(self) -> None:
         """Test deleting team that has variable associations."""
         # Create team
         team_command.team_create(self.parser.parse_args(["teams", "create", "var-team"]))
@@ -288,7 +288,7 @@ class TestCliTeams:
         ):
             team_command.team_delete(self.parser.parse_args(["teams", "delete", "var-team", "--yes"]))
 
-    def test_team_delete_with_pool_association(self):
+    def test_team_delete_with_pool_association(self) -> None:
         """Test deleting team that has pool associations."""
         # Create team
         team_command.team_create(self.parser.parse_args(["teams", "create", "pool-team"]))
@@ -307,7 +307,7 @@ class TestCliTeams:
         ):
             team_command.team_delete(self.parser.parse_args(["teams", "delete", "pool-team", "--yes"]))
 
-    def test_team_delete_with_multiple_associations(self):
+    def test_team_delete_with_multiple_associations(self) -> None:
         """Test deleting team that has multiple types of associations."""
         # Create team
         team_command.team_create(self.parser.parse_args(["teams", "create", "multi-team"]))
@@ -345,7 +345,7 @@ class TestCliTeams:
         assert "1 pool(s)" in error_msg
 
     @patch("builtins.input", return_value="Y")
-    def test_team_delete_with_confirmation_yes(self, mock_input, stdout_capture):
+    def test_team_delete_with_confirmation_yes(self, mock_input, stdout_capture) -> None:
         """Test team deletion with user confirmation (Yes)."""
         # Create team
         team_command.team_create(self.parser.parse_args(["teams", "create", "confirm-yes"]))
@@ -362,7 +362,7 @@ class TestCliTeams:
         assert "Team 'confirm-yes' deleted successfully" in output
 
     @patch("builtins.input", return_value="N")
-    def test_team_delete_with_confirmation_no(self, mock_input, stdout_capture):
+    def test_team_delete_with_confirmation_no(self, mock_input, stdout_capture) -> None:
         """Test team deletion with user confirmation (No)."""
         # Create team
         team_command.team_create(self.parser.parse_args(["teams", "create", "confirm-no"]))
@@ -379,7 +379,7 @@ class TestCliTeams:
         assert "Team deletion cancelled" in output
 
     @patch("builtins.input", return_value="invalid")
-    def test_team_delete_with_confirmation_invalid(self, mock_input, stdout_capture):
+    def test_team_delete_with_confirmation_invalid(self, mock_input, stdout_capture) -> None:
         """Test team deletion with invalid confirmation input."""
         # Create team
         team_command.team_create(self.parser.parse_args(["teams", "create", "confirm-invalid"]))
@@ -395,7 +395,7 @@ class TestCliTeams:
         output = stdout.getvalue()
         assert "Team deletion cancelled" in output
 
-    def test_team_operations_integration(self):
+    def test_team_operations_integration(self) -> None:
         """Test integration of create, list, and delete operations."""
         # Start with empty state
         teams = self.session.scalars(select(Team)).all()
@@ -434,7 +434,7 @@ class TestCliTeams:
             pytest.param("team1\n", id="trailing-newline"),
         ],
     )
-    def test_team_sync_rejects_an_invalid_bundle_team_name(self, bad_name):
+    def test_team_sync_rejects_an_invalid_bundle_team_name(self, bad_name) -> None:
         """``teams sync`` is a second creation path, so it holds names to the same rule.
 
         Unlike ``teams create`` this path does not strip its input, so a trailing newline
@@ -461,7 +461,7 @@ class TestCliTeams:
 
         assert self.session.scalars(select(Team)).all() == []
 
-    def test_team_sync_rejects_an_invalid_name_already_stored(self):
+    def test_team_sync_rejects_an_invalid_name_already_stored(self) -> None:
         """``teams sync`` shipped with no validation, so stored names can already break the rule."""
         self.session.add(Team(name="Data-Eng"))
         self.session.commit()
@@ -486,7 +486,7 @@ class TestCliTeams:
 
         assert self.session.scalar(select(Team).where(Team.name == "team1")) is None
 
-    def test_team_sync(self):
+    def test_team_sync(self) -> None:
         bundle_config = [
             {
                 "name": "bundleone",
@@ -537,7 +537,7 @@ class TestCliTeams:
         assert team2_pool is not None
         assert team2_pool.team_name == "team2"
 
-    def test_team_sync_creates_missing_default_pool(self):
+    def test_team_sync_creates_missing_default_pool(self) -> None:
         bundle_config = [
             {
                 "name": "bundleone",
@@ -569,14 +569,14 @@ class TestCliTeams:
         assert pool is not None
         assert pool.team_name == "team1"
 
-    def test_team_verify_multi_team_disabled(self, stdout_capture):
+    def test_team_verify_multi_team_disabled(self, stdout_capture) -> None:
         with conf_vars({("core", "multi_team"): "False"}):
             with stdout_capture as stdout:
                 team_command.team_verify(self.parser.parse_args(["teams", "verify"]))
 
         assert "Multi-team is not enabled." in stdout.getvalue()
 
-    def test_team_verify_success(self, stdout_capture):
+    def test_team_verify_success(self, stdout_capture) -> None:
         bundle_config = [
             {
                 "name": "bundleone",
@@ -599,7 +599,7 @@ class TestCliTeams:
 
         assert "Verification succeeded." in stdout.getvalue()
 
-    def test_team_sync_dry_run_reports_changes_without_writing(self, stdout_capture):
+    def test_team_sync_dry_run_reports_changes_without_writing(self, stdout_capture) -> None:
         bundle_config = [
             {
                 "name": "bundleone",
@@ -643,7 +643,7 @@ class TestCliTeams:
             is None
         )
 
-    def test_team_sync_dry_run_reports_missing_default_pool_without_writing(self, stdout_capture):
+    def test_team_sync_dry_run_reports_missing_default_pool_without_writing(self, stdout_capture) -> None:
         bundle_config = [
             {
                 "name": "bundleone",
@@ -677,7 +677,7 @@ class TestCliTeams:
             is None
         )
 
-    def test_team_sync_dry_run_reports_no_changes(self, stdout_capture):
+    def test_team_sync_dry_run_reports_no_changes(self, stdout_capture) -> None:
         bundle_config = [
             {
                 "name": "bundleone",
@@ -712,7 +712,7 @@ class TestCliTeams:
 
         assert "No changes to sync." in stdout.getvalue()
 
-    def test_team_verify_missing_default_pool(self):
+    def test_team_verify_missing_default_pool(self) -> None:
         self.session.add(Team(name="team1"))
         self.session.commit()
 
@@ -720,7 +720,7 @@ class TestCliTeams:
             with pytest.raises(SystemExit):
                 team_command.team_verify(self.parser.parse_args(["teams", "verify"]))
 
-    def test_team_verify_unknown_bundle_team(self, stdout_capture):
+    def test_team_verify_unknown_bundle_team(self, stdout_capture) -> None:
         bundle_config = [
             {
                 "name": "bundleone",
@@ -742,7 +742,7 @@ class TestCliTeams:
 
         assert "references unknown team 'missing-team'" in stdout.getvalue()
 
-    def test_team_inspect(self, stdout_capture):
+    def test_team_inspect(self, stdout_capture) -> None:
         """Test inspecting a team with associated resources."""
         self.session.add_all([Team(name="team1"), Team(name="team2")])
         self.session.commit()
@@ -820,7 +820,7 @@ class TestCliTeams:
             }
         ]
 
-    def test_team_inspect_empty_team(self, stdout_capture):
+    def test_team_inspect_empty_team(self, stdout_capture) -> None:
         """Test inspecting a team with no associated resources."""
         self.session.add(Team(name="team1"))
         self.session.commit()
@@ -852,13 +852,13 @@ class TestCliTeams:
             }
         ]
 
-    def test_team_inspect_nonexistent_team(self):
+    def test_team_inspect_nonexistent_team(self) -> None:
         """Test inspecting a team that does not exist."""  #
         with conf_vars({("core", "multi_team"): "True"}):
             with pytest.raises(SystemExit, match="Team 'team1' does not exist"):
                 team_command.team_inspect(self.parser.parse_args(["teams", "inspect", "team1"]))
 
-    def test_team_inspect_multi_team_disabled(self, stdout_capture):
+    def test_team_inspect_multi_team_disabled(self, stdout_capture) -> None:
         with conf_vars({("core", "multi_team"): "False"}):
             with stdout_capture as stdout:
                 team_command.team_inspect(self.parser.parse_args(["teams", "inspect", "team1"]))

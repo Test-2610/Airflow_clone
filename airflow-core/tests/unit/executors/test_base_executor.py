@@ -58,39 +58,39 @@ from tests_common.test_utils.config import conf_vars
 from tests_common.test_utils.markers import skip_if_force_lowest_dependencies_marker
 
 
-def test_sentry_integration():
+def test_sentry_integration() -> None:
     assert not BaseExecutor.sentry_integration
 
 
-def test_is_local_default_value():
+def test_is_local_default_value() -> None:
     assert not BaseExecutor.is_local
 
 
-def test_is_production_default_value():
+def test_is_production_default_value() -> None:
     assert BaseExecutor.is_production
 
 
-def test_supports_multi_team_default_value():
+def test_supports_multi_team_default_value() -> None:
     assert not BaseExecutor.supports_multi_team
 
 
-def test_invalid_slotspool():
+def test_invalid_slotspool() -> None:
     with pytest.raises(ValueError, match="parallelism is set to 0 or lower"):
         BaseExecutor(0)
 
 
-def test_get_health_default_value():
+def test_get_health_default_value() -> None:
     """An executor that doesn't override get_health() reports nothing, not failure."""
     assert BaseExecutor().get_health(timeout=5.0) is None
 
 
-def test_get_task_log():
+def test_get_task_log() -> None:
     executor = BaseExecutor()
     ti = TaskInstance(task=SerializedBaseOperator(task_id="dummy"), dag_version_id=mock.MagicMock(spec=UUID))
     assert executor.get_task_log(ti=ti, try_number=1) == ([], [])
 
 
-def test_get_streaming_task_log_not_implemented():
+def test_get_streaming_task_log_not_implemented() -> None:
     executor = BaseExecutor()
     ti = TaskInstance(task=SerializedBaseOperator(task_id="dummy"), dag_version_id=mock.MagicMock(spec=UUID))
 
@@ -98,15 +98,15 @@ def test_get_streaming_task_log_not_implemented():
         executor.get_streaming_task_log(ti=ti, try_number=1)
 
 
-def test_serve_logs_default_value():
+def test_serve_logs_default_value() -> None:
     assert not BaseExecutor.serve_logs
 
 
-def test_no_cli_commands_vended():
+def test_no_cli_commands_vended() -> None:
     assert not BaseExecutor.get_cli_commands()
 
 
-def test_get_event_buffer():
+def test_get_event_buffer() -> None:
     executor = BaseExecutor()
 
     date = timezone.utcnow()
@@ -126,7 +126,7 @@ def test_get_event_buffer():
     assert len(executor.event_buffer) == 0
 
 
-def test_get_event_buffer_always_includes_callback_keys():
+def test_get_event_buffer_always_includes_callback_keys() -> None:
     """CallbackKey events are always returned regardless of the dag_ids filter."""
     executor = BaseExecutor()
 
@@ -146,7 +146,7 @@ def test_get_event_buffer_always_includes_callback_keys():
     assert ti_key not in result
 
 
-def test_get_event_buffer_retains_unregistered_task_until_unfiltered_drain():
+def test_get_event_buffer_retains_unregistered_task_until_unfiltered_drain() -> None:
     executor = BaseExecutor()
     retired_id = TaskInstanceUuid(uuid4())
     executor.event_buffer[retired_id] = TaskInstanceState.SUCCESS, None
@@ -155,7 +155,7 @@ def test_get_event_buffer_retains_unregistered_task_until_unfiltered_drain():
     assert executor.get_event_buffer() == {retired_id: (TaskInstanceState.SUCCESS, None)}
 
 
-def test_get_event_buffer_releases_metadata_for_discarded_tasks():
+def test_get_event_buffer_releases_metadata_for_discarded_tasks() -> None:
     executor = BaseExecutor()
     ti = mock.Mock(spec=TaskInstance, id=uuid4(), key=TaskInstanceKey("dag", "task", "run", 1))
     executor._register_task(ti)
@@ -169,7 +169,7 @@ def test_get_event_buffer_releases_metadata_for_discarded_tasks():
     assert executor._task_coordinates == {}
 
 
-def test_log_task_event_preserves_archived_identity_without_coordinates():
+def test_log_task_event_preserves_archived_identity_without_coordinates() -> None:
     executor = BaseExecutor()
     archived_id = uuid4()
 
@@ -179,7 +179,7 @@ def test_log_task_event_preserves_archived_identity_without_coordinates():
     assert executor._task_event_logs[0].dag_id is None
 
 
-def test_log_task_event_branches_on_key_type():
+def test_log_task_event_branches_on_key_type() -> None:
     executor = BaseExecutor()
     ti_key = TaskInstanceUuid(uuid4())
     executor._register_task(
@@ -214,7 +214,7 @@ def test_log_task_event_branches_on_key_type():
         ("running_state", CallbackState.RUNNING),
     ],
 )
-def test_state_methods_pick_callback_state_for_callback_key(method_name, expected_state):
+def test_state_methods_pick_callback_state_for_callback_key(method_name, expected_state) -> None:
     executor = BaseExecutor()
     callback_key = CallbackKey(id=str(UUID("00000000-0000-0000-0000-000000000002")))
 
@@ -223,7 +223,7 @@ def test_state_methods_pick_callback_state_for_callback_key(method_name, expecte
     assert executor.event_buffer[callback_key] == (expected_state, None)
 
 
-def test_fail_and_success():
+def test_fail_and_success() -> None:
     executor = BaseExecutor()
 
     success_state = State.SUCCESS
@@ -238,7 +238,7 @@ def test_fail_and_success():
     assert len(executor.get_event_buffer()) == 3
 
 
-def test_same_uuid_routes_distinct_task_callback_and_connection_states():
+def test_same_uuid_routes_distinct_task_callback_and_connection_states() -> None:
     executor = BaseExecutor()
     task_id = uuid4()
     task_key = TaskInstanceUuid(task_id)
@@ -375,7 +375,7 @@ def test_adoption_with_private_provider_tracking_survives_empty_event_drain(
 
 
 @pytest.mark.parametrize("ambiguous", [False, True])
-def test_legacy_events_without_unique_captured_identity_are_dropped(task_workload, ambiguous):
+def test_legacy_events_without_unique_captured_identity_are_dropped(task_workload, ambiguous) -> None:
     executor = BaseExecutor()
     if ambiguous:
         executor._register_task(task_workload.ti)
@@ -384,7 +384,7 @@ def test_legacy_events_without_unique_captured_identity_are_dropped(task_workloa
     assert executor._drain_events_with_task_ids() == ({}, {})
 
 
-def test_legacy_event_dag_filter_retains_identity_until_consumed(task_workload):
+def test_legacy_event_dag_filter_retains_identity_until_consumed(task_workload) -> None:
     executor = BaseExecutor()
     executor.queue_workload(task_workload, session=None)
     executor.executor_queues[WorkloadType.EXECUTE_TASK].clear()
@@ -397,7 +397,7 @@ def test_legacy_event_dag_filter_retains_identity_until_consumed(task_workload):
 
 
 @pytest.mark.parametrize("next_try_number", [1, 2])
-def test_task_workloads_with_matching_coordinates_keep_distinct_attempts(next_try_number):
+def test_task_workloads_with_matching_coordinates_keep_distinct_attempts(next_try_number) -> None:
     executor = LocalExecutor()
     first = workloads.ExecuteTask(
         ti=workloads.TaskInstanceDTO(
@@ -436,7 +436,7 @@ def test_task_workloads_with_matching_coordinates_keep_distinct_attempts(next_tr
     assert executor.has_task(second.ti)
 
 
-def test_event_drain_does_not_scan_every_tracked_task():
+def test_event_drain_does_not_scan_every_tracked_task() -> None:
     class UnscannableDict(dict):
         def scan(self, *args, **kwargs):
             raise AssertionError("scanned every tracked task")
@@ -466,7 +466,7 @@ def test_event_drain_does_not_scan_every_tracked_task():
     assert TaskInstanceUuid(tasks[0].id) not in executor._task_coordinates
 
 
-def test_sweep_tolerates_identity_missing_from_reverse_index():
+def test_sweep_tolerates_identity_missing_from_reverse_index() -> None:
     executor = BaseExecutor()
     unindexed = TaskInstanceUuid(uuid4())
     executor._task_coordinates[unindexed] = TaskInstanceKey("dag", "unindexed", "run", 1)
@@ -546,7 +546,7 @@ OPERATIONS = {
 
 
 @pytest.mark.parametrize("seed", range(10))
-def test_identity_bookkeeping_matches_checking_every_identity_on_each_drain(seed):
+def test_identity_bookkeeping_matches_checking_every_identity_on_each_drain(seed) -> None:
     # Few attempts and coordinates, so attempts share coordinates and keys come and go often.
     rng = random.Random(seed)
     task_ids = [TaskInstanceUuid(UUID(int=rng.getrandbits(128))) for _ in range(12)]
@@ -710,7 +710,7 @@ def setup_dagrun(dag_maker):
 
 
 @pytest.mark.db_test
-def test_try_adopt_task_instances(dag_maker):
+def test_try_adopt_task_instances(dag_maker) -> None:
     dagrun = setup_dagrun(dag_maker)
     tis = dagrun.task_instances
     assert {ti.task_id for ti in tis} == {"task_1", "task_2", "task_3"}
@@ -734,7 +734,7 @@ def setup_trigger_workloads(dag_maker, parallelism=None):
 
 
 @pytest.mark.db_test
-def test_trigger_queued_tasks(dag_maker):
+def test_trigger_queued_tasks(dag_maker) -> None:
     """Test that trigger_workloads() calls _process_workloads() when there are queued workloads."""
     executor, dagrun = setup_trigger_workloads(dag_maker)
 
@@ -752,7 +752,7 @@ def test_trigger_queued_tasks(dag_maker):
 
 
 @pytest.mark.db_test
-def test_trigger_running_tasks(dag_maker):
+def test_trigger_running_tasks(dag_maker) -> None:
     """Test that trigger_workloads() works when tasks are re-queued."""
     executor, dagrun = setup_trigger_workloads(dag_maker)
 
@@ -775,7 +775,7 @@ def test_trigger_running_tasks(dag_maker):
 
 
 @pytest.mark.db_test
-def test_trigger_workloads_schedules_highest_priority_first(dag_maker):
+def test_trigger_workloads_schedules_highest_priority_first(dag_maker) -> None:
     """When there are fewer open slots than queued tasks, the lowest priority ones wait."""
     date = timezone.utcnow()
 
@@ -798,7 +798,7 @@ def test_trigger_workloads_schedules_highest_priority_first(dag_maker):
     assert scheduled == ["high", "medium"]
 
 
-def test_debug_dump(caplog):
+def test_debug_dump(caplog) -> None:
     executor = BaseExecutor()
     with caplog.at_level(logging.INFO):
         executor.debug_dump()
@@ -807,7 +807,7 @@ def test_debug_dump(caplog):
 
 
 @pytest.mark.db_test
-def test_debug_dump_with_populated_queues(caplog, dag_maker):
+def test_debug_dump_with_populated_queues(caplog, dag_maker) -> None:
     """Test debug_dump outputs queued workloads when queues are populated."""
     executor = BaseExecutor()
     dagrun = setup_dagrun(dag_maker)
@@ -825,7 +825,7 @@ def test_debug_dump_with_populated_queues(caplog, dag_maker):
     assert "executor.event_buffer" in caplog.text
 
 
-def test_debug_dump_idle_prints_all_queue_counts(caplog):
+def test_debug_dump_idle_prints_all_queue_counts(caplog) -> None:
     """An idle executor still dumps a (zero) count line for every workload type."""
     executor = BaseExecutor()
     with caplog.at_level(logging.INFO):
@@ -835,13 +835,13 @@ def test_debug_dump_idle_prints_all_queue_counts(caplog):
     assert len(queued_msgs) == len(WorkloadType)
 
 
-def test_base_executor_cannot_send_callback():
+def test_base_executor_cannot_send_callback() -> None:
     executor = BaseExecutor()
     with pytest.raises(ValueError, match="Callback sink is not ready"):
         executor.send_callback(mock.Mock(spec=CallbackRequest))
 
 
-def test_queued_tasks_setter_emits_warning_and_writes_through():
+def test_queued_tasks_setter_emits_warning_and_writes_through() -> None:
     executor = BaseExecutor()
     new_queue = {"k": "v"}
     with pytest.warns(RemovedInAirflow4Warning, match="queued_tasks is deprecated"):
@@ -849,7 +849,7 @@ def test_queued_tasks_setter_emits_warning_and_writes_through():
     assert executor.executor_queues[WorkloadType.EXECUTE_TASK] is new_queue
 
 
-def test_queued_callbacks_setter_emits_warning_and_writes_through():
+def test_queued_callbacks_setter_emits_warning_and_writes_through() -> None:
     executor = BaseExecutor()
     new_queue = {"k": "v"}
     with pytest.warns(RemovedInAirflow4Warning, match="queued_callbacks is deprecated"):
@@ -864,7 +864,7 @@ def test_queued_callbacks_setter_emits_warning_and_writes_through():
         ("supports_connection_test", WorkloadType.TEST_CONNECTION),
     ],
 )
-def test_supports_flag_setter_emits_warning_and_toggles_workload_type(flag, workload_type):
+def test_supports_flag_setter_emits_warning_and_toggles_workload_type(flag, workload_type) -> None:
     executor = BaseExecutor()
     with pytest.warns(RemovedInAirflow4Warning, match=f"{flag} is deprecated"):
         setattr(executor, flag, True)
@@ -876,7 +876,7 @@ def test_supports_flag_setter_emits_warning_and_toggles_workload_type(flag, work
     assert WorkloadType.EXECUTE_TASK in executor.supported_workload_types
 
 
-def test_trigger_tasks_shim_emits_warning_and_forwards():
+def test_trigger_tasks_shim_emits_warning_and_forwards() -> None:
     executor = BaseExecutor()
     with mock.patch.object(executor, "trigger_workloads") as mocked:
         with pytest.warns(RemovedInAirflow4Warning, match="trigger_tasks is deprecated"):
@@ -884,7 +884,7 @@ def test_trigger_tasks_shim_emits_warning_and_forwards():
     mocked.assert_called_once_with(7)
 
 
-def test_order_queued_tasks_by_priority_shim_emits_warning_and_forwards():
+def test_order_queued_tasks_by_priority_shim_emits_warning_and_forwards() -> None:
     executor = BaseExecutor()
     with mock.patch.object(executor, "_get_workloads_to_schedule", return_value=[]) as mocked:
         with pytest.warns(RemovedInAirflow4Warning, match="order_queued_tasks_by_priority is deprecated"):
@@ -892,7 +892,7 @@ def test_order_queued_tasks_by_priority_shim_emits_warning_and_forwards():
     mocked.assert_called_once()
 
 
-def test_has_task_does_not_vivify_executor_queue():
+def test_has_task_does_not_vivify_executor_queue() -> None:
     executor = BaseExecutor()
     ti = mock.Mock(spec=TaskInstance)
     ti.id = "id-1"
@@ -901,7 +901,7 @@ def test_has_task_does_not_vivify_executor_queue():
     assert WorkloadType.EXECUTE_TASK not in executor.executor_queues
 
 
-def test_unknown_workload_type_sorts_last_without_crashing():
+def test_unknown_workload_type_sorts_last_without_crashing() -> None:
     executor = BaseExecutor()
     known_key = TaskInstanceUuid(uuid4())
     known_workload = mock.Mock()
@@ -919,7 +919,7 @@ def test_unknown_workload_type_sorts_last_without_crashing():
 
 
 @skip_if_force_lowest_dependencies_marker
-def test_parser_and_formatter_class():
+def test_parser_and_formatter_class() -> None:
     executor = BaseExecutor(42)
     parser = executor._get_parser()
     assert isinstance(parser, DefaultHelpParser)
@@ -939,14 +939,14 @@ def test_parser_and_formatter_class():
         )
     ],
 )
-def test_parser_add_command(mock_add_command, mock_get_cli_command):
+def test_parser_add_command(mock_add_command, mock_get_cli_command) -> None:
     executor = BaseExecutor()
     executor._get_parser()
     mock_add_command.assert_called_once()
 
 
 @pytest.mark.parametrize(("loop_duration", "total_tries"), [(0.5, 12), (1.0, 7), (1.7, 4), (10, 2)])
-def test_running_retry_attempt_type(loop_duration, total_tries):
+def test_running_retry_attempt_type(loop_duration, total_tries) -> None:
     """
     Verify can_try_again returns True until at least 5 seconds have passed.
 
@@ -968,7 +968,7 @@ def test_running_retry_attempt_type(loop_duration, total_tries):
     assert a.tries_after_min == 1
 
 
-def test_state_fail():
+def test_state_fail() -> None:
     executor = BaseExecutor()
     key = TaskInstanceUuid(uuid4())
     executor.running.add(key)
@@ -978,7 +978,7 @@ def test_state_fail():
     assert executor.event_buffer[key] == (TaskInstanceState.FAILED, info)
 
 
-def test_state_success():
+def test_state_success() -> None:
     executor = BaseExecutor()
     key = TaskInstanceUuid(uuid4())
     executor.running.add(key)
@@ -988,7 +988,7 @@ def test_state_success():
     assert executor.event_buffer[key] == (TaskInstanceState.SUCCESS, info)
 
 
-def test_state_queued():
+def test_state_queued() -> None:
     executor = BaseExecutor()
     key = TaskInstanceUuid(uuid4())
     executor.running.add(key)
@@ -998,7 +998,7 @@ def test_state_queued():
     assert executor.event_buffer[key] == (TaskInstanceState.QUEUED, info)
 
 
-def test_state_running():
+def test_state_running() -> None:
     executor = BaseExecutor()
     key = TaskInstanceUuid(uuid4())
     executor.running.add(key)
@@ -1009,18 +1009,18 @@ def test_state_running():
     assert executor.event_buffer[key] == (TaskInstanceState.RUNNING, info)
 
 
-def test_repr():
+def test_repr() -> None:
     executor = BaseExecutor(parallelism=10)
     assert repr(executor) == "BaseExecutor(parallelism=10)"
     executor = BaseExecutor(parallelism=10, team_name="teamA")
     assert repr(executor) == "BaseExecutor(parallelism=10, team_name='teamA')"
 
 
-def test_test_connection_not_supported_by_default():
+def test_test_connection_not_supported_by_default() -> None:
     assert WorkloadType.TEST_CONNECTION not in BaseExecutor.supported_workload_types
 
 
-def test_queue_connection_test_workload_rejected_by_default():
+def test_queue_connection_test_workload_rejected_by_default() -> None:
     """BaseExecutor (no TEST_CONNECTION in supported_workload_types) rejects TestConnection workloads."""
     executor = BaseExecutor()
     wl = workloads.TestConnection.make(
@@ -1032,7 +1032,7 @@ def test_queue_connection_test_workload_rejected_by_default():
         executor.queue_workload(wl, session=mock.MagicMock(spec=Session))
 
 
-def test_queue_connection_test_workload_accepted_when_supported():
+def test_queue_connection_test_workload_accepted_when_supported() -> None:
     """An executor that supports TEST_CONNECTION accepts TestConnection workloads."""
     executor = LocalExecutor()
     queue = executor.executor_queues[WorkloadType.TEST_CONNECTION]
@@ -1049,7 +1049,7 @@ def test_queue_connection_test_workload_accepted_when_supported():
     assert wl.team_name == "team_a"
 
 
-def test_queued_connection_test_dispatched_to_process_workloads():
+def test_queued_connection_test_dispatched_to_process_workloads() -> None:
     """A queued TestConnection workload reaches _process_workloads via trigger_workloads."""
     executor = LocalExecutor()
     wl = workloads.TestConnection.make(
@@ -1063,7 +1063,7 @@ def test_queued_connection_test_dispatched_to_process_workloads():
     mock_process.assert_called_once_with([wl])
 
 
-def test_connection_tests_prioritized_ahead_of_task_backlog():
+def test_connection_tests_prioritized_ahead_of_task_backlog() -> None:
     """A task backlog must not starve short, user-interactive connection tests."""
     executor = BaseExecutor()
     for _ in range(3):
@@ -1085,7 +1085,7 @@ def test_connection_tests_prioritized_ahead_of_task_backlog():
     "airflow.sdk.execution_time.connection_test_supervisor.supervise_connection_test",
     autospec=True,
 )
-def test_run_workload_passes_team_name_to_connection_test_supervisor(mock_supervise):
+def test_run_workload_passes_team_name_to_connection_test_supervisor(mock_supervise) -> None:
     """BaseExecutor.run_workload forwards TestConnection.team_name to the supervisor."""
     mock_supervise.return_value = 0
     test_id = uuid4()
@@ -1159,7 +1159,7 @@ def test_run_workload_subprocess_logs_to_stdout(
 class TestExecutorConf:
     """Test ExecutorConf shim class that provides team-specific configuration access."""
 
-    def test_executor_conf_get(self):
+    def test_executor_conf_get(self) -> None:
         """Test ExecutorConf.get() passes team_name to underlying conf.get()."""
         from airflow.executors.base_executor import ExecutorConf
 
@@ -1177,7 +1177,7 @@ class TestExecutorConf:
             team_executor_conf = ExecutorConf(team_name="test_team")
             assert team_executor_conf.get("celery", "result_backend") == "TEAM_VALUE"
 
-    def test_executor_conf_getboolean(self):
+    def test_executor_conf_getboolean(self) -> None:
         """Test ExecutorConf.getboolean() passes team_name to underlying conf.getboolean()."""
         from airflow.executors.base_executor import ExecutorConf
 
@@ -1193,7 +1193,7 @@ class TestExecutorConf:
             team_executor_conf = ExecutorConf(team_name="test_team")
             assert team_executor_conf.getboolean("celery", "ssl_active") is False
 
-    def test_executor_conf_getint(self):
+    def test_executor_conf_getint(self) -> None:
         """Test ExecutorConf.getint() passes team_name to underlying conf.getint()."""
         from airflow.executors.base_executor import ExecutorConf
 
@@ -1209,7 +1209,7 @@ class TestExecutorConf:
             team_executor_conf = ExecutorConf(team_name="test_team")
             assert team_executor_conf.getint("celery", "worker_concurrency") == 32
 
-    def test_executor_conf_getjson(self):
+    def test_executor_conf_getjson(self) -> None:
         """Test ExecutorConf.getjson() passes team_name to underlying conf.getjson()."""
         from airflow.executors.base_executor import ExecutorConf
 
@@ -1227,7 +1227,7 @@ class TestExecutorConf:
                 "visibility_timeout": 7200
             }
 
-    def test_executor_conf_getsection(self):
+    def test_executor_conf_getsection(self) -> None:
         """Test ExecutorConf.getsection() passes team_name to underlying conf.getsection()."""
         from airflow.executors.base_executor import ExecutorConf
 
@@ -1249,7 +1249,7 @@ class TestExecutorConf:
             assert team_section["worker_concurrency"] == 32
             assert team_section["result_backend"] == "TEAM_BACKEND"
 
-    def test_executor_conf_has_option(self):
+    def test_executor_conf_has_option(self) -> None:
         """Test ExecutorConf.has_option() passes team_name to underlying conf.has_option()."""
         from airflow.executors.base_executor import ExecutorConf
 
@@ -1268,7 +1268,7 @@ class TestExecutorConf:
             assert team_executor_conf.has_option("celery", "result_backend") is True
             assert team_executor_conf.has_option("celery", "team_specific_option") is True
 
-    def test_executor_conf_get_mandatory_value(self):
+    def test_executor_conf_get_mandatory_value(self) -> None:
         """Test ExecutorConf.get_mandatory_value() passes team_name to underlying conf.get_mandatory_value()."""
         from airflow.executors.base_executor import ExecutorConf
 
@@ -1286,12 +1286,12 @@ class TestExecutorConf:
 
 
 class TestCallbackSupport:
-    def test_supports_callbacks_flag_default_false(self):
+    def test_supports_callbacks_flag_default_false(self) -> None:
         executor = BaseExecutor()
         assert WorkloadType.EXECUTE_CALLBACK not in executor.supported_workload_types
 
     @pytest.mark.db_test
-    def test_queue_callback_without_support_raises_error(self, dag_maker, session):
+    def test_queue_callback_without_support_raises_error(self, dag_maker, session) -> None:
         executor = BaseExecutor()  # EXECUTE_CALLBACK not in supported_workload_types by default
         callback_data = CallbackDTO(
             id="12345678-1234-5678-1234-567812345678",
@@ -1310,7 +1310,7 @@ class TestCallbackSupport:
             executor.queue_workload(callback_workload, session)
 
     @pytest.mark.db_test
-    def test_queue_workload_with_execute_callback(self, dag_maker, session):
+    def test_queue_workload_with_execute_callback(self, dag_maker, session) -> None:
         executor = BaseExecutor()
         executor.supported_workload_types = frozenset(
             {WorkloadType.EXECUTE_TASK, WorkloadType.EXECUTE_CALLBACK}
@@ -1334,7 +1334,7 @@ class TestCallbackSupport:
         assert callback_workload.key in executor.executor_queues[WorkloadType.EXECUTE_CALLBACK]
 
     @pytest.mark.db_test
-    def test_get_workloads_prioritizes_callbacks(self, dag_maker, session):
+    def test_get_workloads_prioritizes_callbacks(self, dag_maker, session) -> None:
         executor = BaseExecutor()
         executor.supported_workload_types = frozenset(
             {WorkloadType.EXECUTE_TASK, WorkloadType.EXECUTE_CALLBACK}
@@ -1374,7 +1374,7 @@ class TestBackwardCompatProperties:
         yield
         BaseExecutor._legacy_warned = set()
 
-    def test_queued_tasks_delegates_to_executor_queues(self):
+    def test_queued_tasks_delegates_to_executor_queues(self) -> None:
         executor = BaseExecutor()
         executor.executor_queues[WorkloadType.EXECUTE_TASK]["key1"] = "workload1"
 
@@ -1384,7 +1384,7 @@ class TestBackwardCompatProperties:
         assert result is executor.executor_queues[WorkloadType.EXECUTE_TASK]
         assert "key1" in result
 
-    def test_queued_callbacks_delegates_to_executor_queues(self):
+    def test_queued_callbacks_delegates_to_executor_queues(self) -> None:
         executor = BaseExecutor()
         executor.executor_queues[WorkloadType.EXECUTE_CALLBACK]["cb1"] = "callback1"
 
@@ -1394,7 +1394,7 @@ class TestBackwardCompatProperties:
         assert result is executor.executor_queues[WorkloadType.EXECUTE_CALLBACK]
         assert "cb1" in result
 
-    def test_supports_callbacks_delegates_to_supported_workload_types(self):
+    def test_supports_callbacks_delegates_to_supported_workload_types(self) -> None:
         executor = BaseExecutor()
 
         with pytest.warns(DeprecationWarning, match="supports_callbacks is deprecated"):
@@ -1407,7 +1407,7 @@ class TestBackwardCompatProperties:
             warnings.simplefilter("error", RemovedInAirflow4Warning)
             assert executor.supports_callbacks is True
 
-    def test_supports_connection_test_delegates_to_supported_workload_types(self):
+    def test_supports_connection_test_delegates_to_supported_workload_types(self) -> None:
         executor = BaseExecutor()
 
         with pytest.warns(DeprecationWarning, match="supports_connection_test is deprecated"):
@@ -1420,14 +1420,14 @@ class TestBackwardCompatProperties:
             warnings.simplefilter("error", RemovedInAirflow4Warning)
             assert executor.supports_connection_test is True
 
-    def test_warning_emitted_once_per_class(self, recwarn):
+    def test_warning_emitted_once_per_class(self, recwarn) -> None:
         executor = BaseExecutor()
         for _ in range(5):
             _ = executor.queued_tasks
         legacy = [w for w in recwarn.list if "queued_tasks is deprecated" in str(w.message)]
         assert len(legacy) == 1
 
-    def test_warning_independent_per_subclass(self, recwarn):
+    def test_warning_independent_per_subclass(self, recwarn) -> None:
         class ExecutorA(BaseExecutor):
             pass
 
@@ -1440,7 +1440,7 @@ class TestBackwardCompatProperties:
         legacy = [w for w in recwarn.list if "queued_tasks is deprecated" in str(w.message)]
         assert len(legacy) == 2
 
-    def test_queued_tasks_dict_operations(self):
+    def test_queued_tasks_dict_operations(self) -> None:
         """Verify dict operations through the backward-compat property work correctly."""
         executor = BaseExecutor()
         executor.executor_queues[WorkloadType.EXECUTE_TASK]["k1"] = "w1"
@@ -1459,7 +1459,7 @@ class TestBackwardCompatProperties:
 class TestLegacySupportsCallbacksShim:
     """Subclasses declaring legacy ``supports_callbacks = True`` must still receive callbacks."""
 
-    def test_legacy_flag_synthesises_supported_workload_types(self):
+    def test_legacy_flag_synthesises_supported_workload_types(self) -> None:
         with pytest.warns(RemovedInAirflow4Warning, match="supports_callbacks = True"):
 
             class LegacyExecutor(BaseExecutor):
@@ -1469,7 +1469,7 @@ class TestLegacySupportsCallbacksShim:
             {WorkloadType.EXECUTE_TASK, WorkloadType.EXECUTE_CALLBACK}
         )
 
-    def test_explicit_supported_workload_types_wins(self):
+    def test_explicit_supported_workload_types_wins(self) -> None:
         explicit = frozenset({WorkloadType.EXECUTE_TASK})
         with pytest.warns(RemovedInAirflow4Warning, match="supports_callbacks = True"):
 
@@ -1479,7 +1479,7 @@ class TestLegacySupportsCallbacksShim:
 
         assert MixedExecutor.supported_workload_types is explicit
 
-    def test_modern_subclass_emits_no_warning(self, recwarn):
+    def test_modern_subclass_emits_no_warning(self, recwarn) -> None:
         class ModernExecutor(BaseExecutor):
             supported_workload_types = frozenset({WorkloadType.EXECUTE_TASK, WorkloadType.EXECUTE_CALLBACK})
 
@@ -1487,7 +1487,7 @@ class TestLegacySupportsCallbacksShim:
         assert legacy_warnings == []
         assert WorkloadType.EXECUTE_CALLBACK in ModernExecutor.supported_workload_types
 
-    def test_legacy_false_removes_inherited_workload_type(self):
+    def test_legacy_false_removes_inherited_workload_type(self) -> None:
         """``= False`` on a parent that declared the type must opt out, not silently inherit it."""
         assert WorkloadType.TEST_CONNECTION in LocalExecutor.supported_workload_types
         with pytest.warns(RemovedInAirflow4Warning, match="supports_connection_test = False"):
@@ -1508,13 +1508,13 @@ class TestLegacySupportsCallbacksShim:
             pytest.param(LocalExecutor, True, id="local-true"),
         ],
     )
-    def test_class_level_read_returns_bool(self, executor_cls, expected):
+    def test_class_level_read_returns_bool(self, executor_cls, expected) -> None:
         """``ExecutorCls.supports_callbacks`` must be a bool, not a truthy property object."""
         executor_cls._legacy_warned = set()
         with pytest.warns(RemovedInAirflow4Warning, match="supports_callbacks is deprecated"):
             assert executor_cls.supports_callbacks is expected
 
-    def test_instance_assignment_on_legacy_subclass_writes_through(self):
+    def test_instance_assignment_on_legacy_subclass_writes_through(self) -> None:
         """Once the class-body bool is folded in, ``self.flag = X`` must still reach the descriptor."""
         with pytest.warns(RemovedInAirflow4Warning, match="supports_callbacks = False"):
 
@@ -1532,7 +1532,7 @@ class TestLegacySupportsCallbacksShim:
         assert "supports_callbacks" not in vars(executor)
         assert WorkloadType.EXECUTE_CALLBACK not in LegacyOptOut.supported_workload_types
 
-    def test_legacy_connection_test_flag_synthesises_supported_workload_types(self):
+    def test_legacy_connection_test_flag_synthesises_supported_workload_types(self) -> None:
         with pytest.warns(RemovedInAirflow4Warning, match="supports_connection_test = True"):
 
             class LegacyExecutor(BaseExecutor):
@@ -1542,7 +1542,7 @@ class TestLegacySupportsCallbacksShim:
             {WorkloadType.EXECUTE_TASK, WorkloadType.TEST_CONNECTION}
         )
 
-    def test_both_legacy_flags_synthesise_together(self):
+    def test_both_legacy_flags_synthesise_together(self) -> None:
         with pytest.warns(RemovedInAirflow4Warning):
 
             class LegacyExecutor(BaseExecutor):
@@ -1553,7 +1553,7 @@ class TestLegacySupportsCallbacksShim:
             {WorkloadType.EXECUTE_TASK, WorkloadType.EXECUTE_CALLBACK, WorkloadType.TEST_CONNECTION}
         )
 
-    def test_legacy_flag_unions_with_inherited_workload_types(self):
+    def test_legacy_flag_unions_with_inherited_workload_types(self) -> None:
         """A legacy flag on a subclass must not drop workload types inherited from the parent."""
         with pytest.warns(RemovedInAirflow4Warning, match="supports_callbacks = True"):
 
@@ -1571,7 +1571,7 @@ class TestLegacySupportsCallbacksShim:
             ("order_queued_tasks_by_priority", "_get_workloads_to_schedule"),
         ],
     )
-    def test_legacy_method_override_warns_at_class_definition(self, legacy_method, replacement):
+    def test_legacy_method_override_warns_at_class_definition(self, legacy_method, replacement) -> None:
         """Overrides of methods BaseExecutor no longer calls must warn instead of breaking silently."""
         with pytest.warns(RemovedInAirflow4Warning, match=f"overrides `{legacy_method}`"):
             type("OverridingExecutor", (BaseExecutor,), {legacy_method: lambda self, *args: None})
@@ -1644,7 +1644,7 @@ class TestExecuteCallbackWorkload:
         else:
             assert error is None
 
-    def test_execute_callback_unusual_prefix_success(self, tmp_path):
+    def test_execute_callback_unusual_prefix_success(self, tmp_path) -> None:
         """Test successful execution of callback with same Dag module path."""
         dag_file = tmp_path / "test_dag.py"
         dag_content = dedent('''

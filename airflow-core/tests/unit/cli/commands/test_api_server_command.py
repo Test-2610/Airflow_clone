@@ -38,7 +38,7 @@ console = Console(width=400, color_system="standard")
 class TestCliApiServer(_CommonCLIUvicornTestClass):
     main_process_regexp = r"airflow api-server"
 
-    def test_uses_worker_timeout_config_as_cli_default(self):
+    def test_uses_worker_timeout_config_as_cli_default(self) -> None:
         result = subprocess.run(
             [
                 sys.executable,
@@ -80,7 +80,7 @@ class TestCliApiServer(_CommonCLIUvicornTestClass):
             ),
         ],
     )
-    def test_dev_arg(self, args):
+    def test_dev_arg(self, args) -> None:
         with (
             mock.patch("fastapi_cli.cli._run") as mock_run,
         ):
@@ -118,7 +118,7 @@ class TestCliApiServer(_CommonCLIUvicornTestClass):
         "original_env",
         [None, "some_value"],
     )
-    def test_api_apps_env(self, args, dev_mode, original_env):
+    def test_api_apps_env(self, args, dev_mode, original_env) -> None:
         """
         Test that AIRFLOW_API_APPS is set and unset in the environment when
         calling the airflow api-server command
@@ -218,7 +218,7 @@ class TestCliApiServer(_CommonCLIUvicornTestClass):
             ),
         ],
     )
-    def test_args_to_uvicorn(self, ssl_cert_key_and_ca, cli_args, expected_additional_kwargs):
+    def test_args_to_uvicorn(self, ssl_cert_key_and_ca, cli_args, expected_additional_kwargs) -> None:
         cert_path, key_path, ca_path = ssl_cert_key_and_ca
         if "ssl_cert_path_placeholder" in cli_args:
             cli_args[cli_args.index("ssl_cert_path_placeholder")] = str(cert_path)
@@ -369,12 +369,12 @@ class TestCliApiServer(_CommonCLIUvicornTestClass):
             (["--ssl-key", "_.key"], "Need both.*key.*certificate"),
         ],
     )
-    def test_get_ssl_filepaths_with_incorrect_usage(self, ssl_arguments, error_pattern):
+    def test_get_ssl_filepaths_with_incorrect_usage(self, ssl_arguments, error_pattern) -> None:
         args = self.parser.parse_args(["api-server"] + ssl_arguments)
         with pytest.raises(AirflowConfigException, match=error_pattern):
             api_server_command._get_ssl_filepaths(args)
 
-    def test_get_ssl_filepaths_with_correct_usage(self, ssl_cert_key_and_ca):
+    def test_get_ssl_filepaths_with_correct_usage(self, ssl_cert_key_and_ca) -> None:
         cert_path, key_path, ca_path = ssl_cert_key_and_ca
 
         args = self.parser.parse_args(
@@ -395,11 +395,11 @@ class TestCliApiServer(_CommonCLIUvicornTestClass):
             ),
         ],
     )
-    def test_ssl_ciphers(self, ssl_arguments, expected):
+    def test_ssl_ciphers(self, ssl_arguments, expected) -> None:
         args = self.parser.parse_args(["api-server"] + ssl_arguments)
         assert api_server_command._ssl_ciphers(args) == expected
 
-    def test_ssl_ciphers_rejects_unusable_cipher_list(self):
+    def test_ssl_ciphers_rejects_unusable_cipher_list(self) -> None:
         args = self.parser.parse_args(["api-server", "--ssl-ciphers", "NOT-A-REAL-CIPHER"])
         with pytest.raises(AirflowConfigException, match="Invalid ssl_ciphers option 'NOT-A-REAL-CIPHER'"):
             api_server_command._ssl_ciphers(args)

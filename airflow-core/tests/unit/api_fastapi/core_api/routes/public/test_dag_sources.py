@@ -85,7 +85,7 @@ class TestGetDAGSource:
         clear_db_dags()
         clear_db_runs()
 
-    def test_should_respond_200_text(self, test_client, test_dag):
+    def test_should_respond_200_text(self, test_client, test_dag) -> None:
         dag_content = self._get_dag_file_code(test_dag.fileloc)
         response: Response = test_client.get(f"{API_PREFIX}/{TEST_DAG_ID}", headers={"Accept": "text/plain"})
 
@@ -95,13 +95,13 @@ class TestGetDAGSource:
             json.loads(response.content.decode())
         assert response.headers["Content-Type"].startswith("text/plain")
 
-    def test_should_respond_401(self, unauthenticated_test_client):
+    def test_should_respond_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             f"{API_PREFIX}/{TEST_DAG_ID}", headers={"Accept": "text/plain"}
         )
         assert response.status_code == 401
 
-    def test_should_respond_403(self, unauthorized_test_client):
+    def test_should_respond_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             f"{API_PREFIX}/{TEST_DAG_ID}", headers={"Accept": "text/plain"}
         )
@@ -110,7 +110,7 @@ class TestGetDAGSource:
     @pytest.mark.parametrize(
         "headers", [{"Accept": "application/json"}, {"Accept": "application/json; charset=utf-8"}, {}]
     )
-    def test_should_respond_200_json(self, test_client, test_dag, headers):
+    def test_should_respond_200_json(self, test_client, test_dag, headers) -> None:
         dag_content = self._get_dag_file_code(test_dag.fileloc)
         response: Response = test_client.get(
             f"{API_PREFIX}/{TEST_DAG_ID}",
@@ -171,20 +171,20 @@ class TestGetDAGSource:
                 "language": "python",
             }
 
-    def test_should_respond_406_unsupport_mime_type(self, test_client, test_dag):
+    def test_should_respond_406_unsupport_mime_type(self, test_client, test_dag) -> None:
         response = test_client.get(
             f"{API_PREFIX}/{TEST_DAG_ID}",
             headers={"Accept": "text/html"},
         )
         assert response.status_code == 406
 
-    def test_should_respond_404(self, test_client):
+    def test_should_respond_404(self, test_client) -> None:
         wrong_fileloc = "abcd1234"
         url = f"{API_PREFIX}/{wrong_fileloc}"
         response = test_client.get(url, headers={"Accept": "application/json"})
         assert response.status_code == 404
 
-    def test_should_respond_404_for_version_number_zero(self, test_client, test_dag):
+    def test_should_respond_404_for_version_number_zero(self, test_client, test_dag) -> None:
         """version_number=0 is a real filter that matches nothing, not a fallback to the latest version."""
         response = test_client.get(
             f"{API_PREFIX}/{TEST_DAG_ID}",

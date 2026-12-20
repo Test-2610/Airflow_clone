@@ -47,7 +47,7 @@ def evaluator(session):
         ({}, False),
     ],
 )
-def test_asset_evaluate(evaluator, statuses, result):
+def test_asset_evaluate(evaluator, statuses, result) -> None:
     assert evaluator.run(asset1, statuses) is result
 
 
@@ -72,7 +72,7 @@ def test_asset_evaluate(evaluator, statuses, result):
         ),
     ],
 )
-def test_assset_boolean_condition_evaluate_iter(evaluator, condition, statuses, result):
+def test_assset_boolean_condition_evaluate_iter(evaluator, condition, statuses, result) -> None:
     """
     Tests _AssetBooleanCondition's evaluate and iter_assets methods through AssetAny and AssetAll.
 
@@ -109,7 +109,7 @@ def test_assset_boolean_condition_evaluate_iter(evaluator, condition, statuses, 
         ((False, False, False), SerializedAssetAll, False),
     ],
 )
-def test_asset_logical_conditions_evaluation_and_serialization(evaluator, inputs, scenario, expected):
+def test_asset_logical_conditions_evaluation_and_serialization(evaluator, inputs, scenario, expected) -> None:
     assets = [SerializedAsset(f"asset_{i}", f"s3://abc/{i}", "asset", {}, []) for i in range(123, 126)]
     condition = scenario(assets)
 
@@ -144,7 +144,7 @@ def test_asset_logical_conditions_evaluation_and_serialization(evaluator, inputs
         ),  # asset1 is True, but neither asset2 nor asset3 meet the AssetAny condition
     ],
 )
-def test_nested_asset_conditions_with_serialization(evaluator, status_values, expected_evaluation):
+def test_nested_asset_conditions_with_serialization(evaluator, status_values, expected_evaluation) -> None:
     # Define assets
     asset1 = SerializedAsset("123", "s3://abc/123", "asset", {}, [])
     asset2 = SerializedAsset("124", "s3://abc/124", "asset", {}, [])
@@ -189,10 +189,10 @@ class TestAssetAlias:
 
         return _AssetEvaluator(session)
 
-    def test_evaluate_empty(self, evaluator, asset_alias_1, asset):
+    def test_evaluate_empty(self, evaluator, asset_alias_1, asset) -> None:
         assert evaluator.run(asset_alias_1, {SerializedAssetUniqueKey.from_asset(asset): True}) is False
 
-    def test_evalute_resolved(self, evaluator, resolved_asset_alias_2, asset):
+    def test_evalute_resolved(self, evaluator, resolved_asset_alias_2, asset) -> None:
         assert (
             evaluator.run(resolved_asset_alias_2, {SerializedAssetUniqueKey.from_asset(asset): True}) is True
         )

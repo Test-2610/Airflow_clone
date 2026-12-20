@@ -43,7 +43,7 @@ class TestCore:
     def teardown_method(self):
         self.clean_db()
 
-    def test_dryrun(self, dag_maker):
+    def test_dryrun(self, dag_maker) -> None:
         class TemplateFieldOperator(BaseOperator):
             template_fields = ["bash_command"]
 
@@ -56,7 +56,7 @@ class TestCore:
         dag_maker.create_dagrun()
         op.dry_run()
 
-    def test_dryrun_with_invalid_template_field(self, dag_maker):
+    def test_dryrun_with_invalid_template_field(self, dag_maker) -> None:
         class InvalidTemplateFieldOperator(BaseOperator):
             template_fields = ["missing_field"]
 
@@ -71,7 +71,7 @@ class TestCore:
         with pytest.raises(AttributeError, match=error_message):
             op.dry_run()
 
-    def test_dag_params_and_task_params(self, dag_maker):
+    def test_dag_params_and_task_params(self, dag_maker) -> None:
         # This test case guards how params of DAG and Operator work together.
         # - If any key exists in either DAG's or Operator's params,
         #   it is guaranteed to be available eventually.

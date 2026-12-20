@@ -78,7 +78,7 @@ class TestPartitionDateFieldBackwardCompat:
         assert dag_run["partition_key"] == "2026-05-20"
         assert "partition_date" not in dag_run
 
-    def test_head_version_includes_partition_date_field(self, client, session, create_task_instance):
+    def test_head_version_includes_partition_date_field(self, client, session, create_task_instance) -> None:
         ti = create_task_instance(
             task_id="test_partition_date_head",
             state=State.QUEUED,
@@ -160,7 +160,7 @@ class TestConsumedEventPartitionKeyBackwardCompat:
         assert [event["partition_key"] for event in dag_run["consumed_asset_events"]] == ["2024-01-15"]
         assert dag_run["partition_key"] == "2026-05-20"
 
-    def test_schema_gates_event_partition_key_at_2026_06_30(self, client):
+    def test_schema_gates_event_partition_key_at_2026_06_30(self, client) -> None:
         """
         The schema half of the gate must move with the converter half, or the served
         OpenAPI contradicts the wire format.

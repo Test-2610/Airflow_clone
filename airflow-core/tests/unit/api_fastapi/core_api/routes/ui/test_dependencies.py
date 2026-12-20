@@ -303,7 +303,7 @@ def expected_secondary_component_response(asset2_id):
 
 class TestGetDependencies:
     @pytest.mark.usefixtures("make_primary_connected_component")
-    def test_should_response_200(self, test_client, expected_primary_component_response):
+    def test_should_response_200(self, test_client, expected_primary_component_response) -> None:
         with assert_queries_count(QUERY_COUNT):
             response = test_client.get("/dependencies")
         assert response.status_code == 200
@@ -311,12 +311,12 @@ class TestGetDependencies:
         assert response.json() == expected_primary_component_response
 
     @pytest.mark.usefixtures("make_primary_connected_component")
-    def test_delete_dag_should_response_401(self, unauthenticated_test_client):
+    def test_delete_dag_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/dependencies")
         assert response.status_code == 401
 
     @pytest.mark.usefixtures("make_primary_connected_component")
-    def test_delete_dag_should_response_403(self, unauthorized_test_client):
+    def test_delete_dag_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/dependencies")
         assert response.status_code == 403
 
@@ -338,7 +338,7 @@ class TestGetDependencies:
         ],
     )
     @pytest.mark.usefixtures("make_primary_connected_component", "make_secondary_connected_component")
-    def test_with_node_id_filter(self, test_client, node_id, expected_response_fixture, request):
+    def test_with_node_id_filter(self, test_client, node_id, expected_response_fixture, request) -> None:
         expected_response = request.getfixturevalue(expected_response_fixture)
         with assert_queries_count(QUERY_COUNT):
             response = test_client.get("/dependencies", params={"node_id": node_id})
@@ -461,7 +461,7 @@ class TestGetDependencies:
         assert _watcher_graph(result) == ([], [])
 
     @pytest.mark.usefixtures("make_primary_connected_component", "make_secondary_connected_component")
-    def test_with_node_id_filter_not_found(self, test_client):
+    def test_with_node_id_filter_not_found(self, test_client) -> None:
         response = test_client.get("/dependencies", params={"node_id": "missing_node_id"})
         assert response.status_code == 404
 
@@ -477,7 +477,7 @@ class TestGetDependencies:
             ("data", False, True),
         ],
     )
-    def test_dependency_type_filter(self, test_client, asset1_id, dependency_type, has_dag, has_task):
+    def test_dependency_type_filter(self, test_client, asset1_id, dependency_type, has_dag, has_task) -> None:
         params = {"node_id": f"asset:{asset1_id}"}
         if dependency_type is not None:
             params["dependency_type"] = dependency_type
@@ -492,7 +492,7 @@ class TestGetDependencies:
         assert ("dag" in node_types) == has_dag
         assert ("task" in node_types) == has_task
 
-    def test_data_dependencies_graph_structure(self, test_client, asset1_id):
+    def test_data_dependencies_graph_structure(self, test_client, asset1_id) -> None:
         response = test_client.get(
             "/dependencies",
             params={"node_id": f"asset:{asset1_id}", "dependency_type": "data"},
@@ -522,7 +522,7 @@ class TestGetDependencies:
         edge_tuples = {(e["source_id"], e["target_id"]) for e in edges}
         assert (task_node_id, f"asset:{asset1_id}") in edge_tuples
 
-    def test_data_dependencies_requires_asset_node_id(self, test_client):
+    def test_data_dependencies_requires_asset_node_id(self, test_client) -> None:
         # No node_id
         response = test_client.get("/dependencies", params={"dependency_type": "data"})
         assert response.status_code == 400
@@ -536,7 +536,7 @@ class TestGetDependencies:
         return_value={"upstream", "downstream"},
     )
     @pytest.mark.usefixtures("make_primary_connected_component", "make_secondary_connected_component")
-    def test_scheduling_dependencies_respects_readable_dags_filter(self, _, test_client):
+    def test_scheduling_dependencies_respects_readable_dags_filter(self, _, test_client) -> None:
         response = test_client.get("/dependencies")
         assert response.status_code == 200
 
@@ -766,7 +766,7 @@ class TestGetDependencies:
         return_value=set(),
     )
     @pytest.mark.usefixtures("make_primary_connected_component")
-    def test_data_dependencies_hides_asset_the_caller_may_not_read(self, _, test_client, asset1_id):
+    def test_data_dependencies_hides_asset_the_caller_may_not_read(self, _, test_client, asset1_id) -> None:
         """An unreadable root asset is served like a nonexistent one, even when its Dags are readable."""
         response = test_client.get(
             "/dependencies", params={"node_id": f"asset:{asset1_id}", "dependency_type": "data"}
@@ -845,7 +845,7 @@ class TestGetDependencies:
         assert "asset:None" not in node_ids
         assert "gate_asset_b" not in {node["label"] for node in result["nodes"]}
 
-    def test_scheduling_dependencies_include_team_name(self, dag_maker, test_client, session):
+    def test_scheduling_dependencies_include_team_name(self, dag_maker, test_client, session) -> None:
         team = Team(name="my-team")
         session.add(team)
         bundle = DagBundleModel(name="team-bundle-sched")
@@ -880,7 +880,7 @@ class TestGetDependencies:
         assert dag_nodes["dag:team_upstream"]["team"] == "my-team"
         assert dag_nodes["dag:team_downstream"]["team"] == "my-team"
 
-    def test_data_dependencies_include_team_name_on_task_nodes(self, dag_maker, test_client, session):
+    def test_data_dependencies_include_team_name_on_task_nodes(self, dag_maker, test_client, session) -> None:
         team = Team(name="data-team")
         session.add(team)
         bundle = DagBundleModel(name="team-bundle-data")
@@ -936,7 +936,7 @@ class TestGetDependencies:
         actual_edges = {(edge["source_id"], edge["target_id"]) for edge in result["edges"]}
         assert expected_edge in actual_edges
 
-    def test_scheduling_dependencies_expands_asset_and_gate(self, dag_maker, test_client, session):
+    def test_scheduling_dependencies_expands_asset_and_gate(self, dag_maker, test_client, session) -> None:
         """A Dag scheduled by multiple ANDed assets renders an and-gate node instead of flat asset edges."""
         asset_a = Asset(uri="s3://gate-bucket/a", name="gate_asset_a")
         asset_b = Asset(uri="s3://gate-bucket/b", name="gate_asset_b")

@@ -480,7 +480,7 @@ def assign_executor_to_team(executor: MagicMock, team_name: str) -> None:
 @pytest.mark.need_serialized_dag
 class TestSchedulerJob:
     @pytest.mark.parametrize("region_kind", ["sentinel", "mapped", "loop"])
-    def test_queued_retry_count_uses_exact_try_identity(self, dag_maker, session, region_kind):
+    def test_queued_retry_count_uses_exact_try_identity(self, dag_maker, session, region_kind) -> None:
         with dag_maker(session=session):
             EmptyOperator(task_id="task")
         dr = dag_maker.create_dagrun()
@@ -581,7 +581,7 @@ class TestSchedulerJob:
             loader_mock.return_value = mock_executors
             yield default_executor
 
-    def test_ranked_admission_joins_exact_task_uuid(self, dag_maker, session):
+    def test_ranked_admission_joins_exact_task_uuid(self, dag_maker, session) -> None:
         with dag_maker(max_active_tasks=1):
             task = EmptyOperator(task_id="task")
         dr = dag_maker.create_dagrun(state=DagRunState.RUNNING)
@@ -603,7 +603,7 @@ class TestSchedulerJob:
 
         assert [ti.id for ti in selected] == [scheduled.id]
 
-    def test_is_alive(self):
+    def test_is_alive(self) -> None:
         scheduler_job = Job(heartrate=10, state=State.RUNNING)
         self.job_runner = SchedulerJobRunner(scheduler_job)
         assert scheduler_job.is_alive()
@@ -625,7 +625,7 @@ class TestSchedulerJob:
 
     @patch("airflow.jobs.scheduler_job_runner.ExecutorLoader.get_default_executor")
     @patch("airflow.jobs.scheduler_job_runner.ExecutorLoader.init_executors")
-    def test_executor_loaded_in_scheduler_job(self, mock_init_executors, mock_default_executor):
+    def test_executor_loaded_in_scheduler_job(self, mock_init_executors, mock_default_executor) -> None:
         mock_local_executor = LocalExecutor()
         mock_default_executor.return_value = mock_local_executor
         mock_init_executors.return_value = [mock_local_executor]
@@ -635,7 +635,7 @@ class TestSchedulerJob:
         assert scheduler_job.executor == mock_local_executor
         assert scheduler_job.executors == [mock_local_executor]
 
-    def test_scheduler_dag_bag_is_bounded(self):
+    def test_scheduler_dag_bag_is_bounded(self) -> None:
         """The scheduler's Dag cache must evict, or it retains every version it has ever seen."""
         from cachetools import LRUCache
 
@@ -651,13 +651,13 @@ class TestSchedulerJob:
         "heartrate",
         [10, 5],
     )
-    def test_heartrate(self, heartrate):
+    def test_heartrate(self, heartrate) -> None:
         with conf_vars({("scheduler", "scheduler_heartbeat_sec"): str(heartrate)}):
             scheduler_job = Job()
             _ = SchedulerJobRunner(job=scheduler_job, executors=[self.null_exec])
             assert scheduler_job.heartrate == heartrate
 
-    def test_no_orphan_process_will_be_left(self):
+    def test_no_orphan_process_will_be_left(self) -> None:
         current_process = psutil.Process()
         old_children = current_process.children(recursive=True)
         scheduler_job = Job()
@@ -670,7 +670,7 @@ class TestSchedulerJob:
         current_children = set(current_process.children(recursive=True)) - set(old_children)
         assert not current_children
 
-    def test_only_idle_no_dags_exits_after_n_idle_runs(self, caplog, configure_testing_dag_bundle):
+    def test_only_idle_no_dags_exits_after_n_idle_runs(self, caplog, configure_testing_dag_bundle) -> None:
         num_runs = 5
         with caplog.at_level(logging.INFO, logger="airflow.jobs.scheduler_job_runner"):
             with configure_testing_dag_bundle(os.devnull):
@@ -691,7 +691,7 @@ class TestSchedulerJob:
         assert idle_runs_val == num_runs, "With no DAGs, all runs are idle; idle count should equal num_runs"
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_only_idle_with_dag_exits_after_n_idle_runs(self, caplog, dag_maker, session):
+    def test_only_idle_with_dag_exits_after_n_idle_runs(self, caplog, dag_maker, session) -> None:
         num_runs = 5
         with dag_maker(dag_id="test_only_idle_one_task", fileloc="test_only_idle_one_task.py"):
             EmptyOperator(task_id="dummy")
@@ -961,7 +961,7 @@ class TestSchedulerJob:
             == 2
         )
 
-    def test_executor_terminal_event_survives_locked_row(self, dag_maker, session):
+    def test_executor_terminal_event_survives_locked_row(self, dag_maker, session) -> None:
         if session.bind.dialect.name == "sqlite":
             pytest.skip("SQLite has no row locks")
         with dag_maker(serialized=True):
@@ -1071,7 +1071,7 @@ class TestSchedulerJob:
         assert [row.id for row in runner._find_task_instances_without_heartbeats(session=session)] == [ti.id]
 
     @pytest.mark.parametrize("event_state", [State.QUEUED, State.RUNNING])
-    def test_restarting_waits_for_terminal_executor_event(self, dag_maker, session, event_state):
+    def test_restarting_waits_for_terminal_executor_event(self, dag_maker, session, event_state) -> None:
         with dag_maker(dag_id="restart_waits_for_termination"):
             EmptyOperator(task_id="task")
         ti = dag_maker.create_dagrun().get_task_instance("task", session=session)
@@ -1297,7 +1297,7 @@ class TestSchedulerJob:
         )
 
     def test_enqueue_executor_callbacks_only_selects_pending_state(self, dag_maker, session):
-        def test_callback():
+        def test_callback() -> None:
             pass
 
         def create_callback_in_state(state: CallbackState):
@@ -1385,7 +1385,7 @@ class TestSchedulerJob:
         later executor event must not replace the outcome the supervisor reported, nor its output.
         """
 
-        def test_callback():
+        def test_callback() -> None:
             pass
 
         with dag_maker(dag_id="test_callback_forward_only"):
@@ -1431,7 +1431,7 @@ class TestSchedulerJob:
         and the reason the write itself has to carry the in-flight predicate.
         """
 
-        def test_callback():
+        def test_callback() -> None:
             pass
 
         with dag_maker(dag_id="test_callback_concurrent_report"):
@@ -1774,7 +1774,7 @@ class TestSchedulerJob:
             pytest.param(State.SUCCESS, State.SUCCESS, uuid4(), False, id="regional-ti"),
         ],
     )
-    def test_is_event_only_logged(self, event_state, ti_state, region_id, expected):
+    def test_is_event_only_logged(self, event_state, ti_state, region_id, expected) -> None:
         row = SimpleNamespace(state=ti_state, region_id=region_id)
 
         assert SchedulerJobRunner._is_event_only_logged(event_state, row) is expected
@@ -1839,7 +1839,7 @@ class TestSchedulerJob:
         assert executor.event_buffer == {}
         assert session.scalar(select(TaskInstance.state).where(TaskInstance.id == ti_id)) == concurrent_state
 
-    def test_process_executor_events_drains_connection_test_events(self, dag_maker, session):
+    def test_process_executor_events_drains_connection_test_events(self, dag_maker, session) -> None:
         """Connection-test events in the event_buffer are drained without being treated as callbacks."""
         executor = MockExecutor(do_update=False)
         scheduler_job = Job()
@@ -1854,7 +1854,7 @@ class TestSchedulerJob:
             assert callback_lookups == []
 
     @pytest.mark.parametrize("key", ["not-a-workload-key", uuid4()])
-    def test_process_executor_events_raises_on_unknown_key_type(self, session, key):
+    def test_process_executor_events_raises_on_unknown_key_type(self, session, key) -> None:
         """An unrecognised key must fail loudly, matching run_workload and state_class_for_key."""
         executor = MockExecutor(do_update=False)
         self.job_runner = SchedulerJobRunner(Job(), executors=[executor])
@@ -2179,7 +2179,7 @@ class TestSchedulerJob:
         mock_stats.incr.assert_called_once_with("scheduler.executor_events.processed", count=2)
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_process_executor_events_with_asset_events(self, session, dag_maker):
+    def test_process_executor_events_with_asset_events(self, session, dag_maker) -> None:
         """
         Test that _process_executor_events handles asset events without DetachedInstanceError.
 
@@ -2248,7 +2248,7 @@ class TestSchedulerJob:
         assert [alias.name for alias in events[0].source_aliases] == [asset_alias.name]
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_schedule_dag_run_with_asset_event(self, session: Session, dag_maker: DagMaker):
+    def test_schedule_dag_run_with_asset_event(self, session: Session, dag_maker: DagMaker) -> None:
         """
         Verify that scheduler can build DagRunContext for a timed-out Dag run
         with consumed asset events without raising DetachedInstanceError.
@@ -2321,7 +2321,7 @@ class TestSchedulerJob:
         assert events[0].asset is not None
         assert events[0].source_aliases is not None
 
-    def test_execute_task_instances_is_paused_wont_execute(self, session, dag_maker):
+    def test_execute_task_instances_is_paused_wont_execute(self, session, dag_maker) -> None:
         dag_id = "SchedulerJobTest.test_execute_task_instances_is_paused_wont_execute"
         task_id_1 = "dummy_task"
 
@@ -2341,7 +2341,7 @@ class TestSchedulerJob:
         assert ti1.state == State.SCHEDULED
         session.rollback()
 
-    def test_execute_task_instances_for_draining_dag(self, session, dag_maker):
+    def test_execute_task_instances_for_draining_dag(self, session, dag_maker) -> None:
         with dag_maker(dag_id="test_execute_task_instances_for_draining_dag", session=session) as dag:
             EmptyOperator(task_id="task")
         assert isinstance(dag, SerializedDAG)
@@ -2452,7 +2452,7 @@ class TestSchedulerJob:
         assert consumed_event.source_aliases[0].name == "test_alias"
 
     # @pytest.mark.usefixtures("mock_executor")
-    def test_execute_task_instances_backfill_tasks_will_execute(self, dag_maker):
+    def test_execute_task_instances_backfill_tasks_will_execute(self, dag_maker) -> None:
         """
         Tests that backfill tasks won't get executed.
         """
@@ -2480,14 +2480,14 @@ class TestSchedulerJob:
         assert ti1.state == TaskInstanceState.QUEUED
         session.rollback()
 
-    def test_setup_callback_sink_standalone_dag_processor(self, mock_executors):
+    def test_setup_callback_sink_standalone_dag_processor(self, mock_executors) -> None:
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job, num_runs=1)
         self.job_runner._execute()
 
         assert isinstance(self.job_runner.executor.callback_sink, DatabaseCallbackSink)
 
-    def test_setup_callback_sink_standalone_dag_processor_multiple_executors(self, mock_executors):
+    def test_setup_callback_sink_standalone_dag_processor_multiple_executors(self, mock_executors) -> None:
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job, num_runs=1)
         self.job_runner._execute()
@@ -2495,7 +2495,7 @@ class TestSchedulerJob:
         for executor in self.job_runner.executors:
             assert isinstance(executor.callback_sink, DatabaseCallbackSink)
 
-    def test_executor_start_called(self, mock_executors):
+    def test_executor_start_called(self, mock_executors) -> None:
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job, num_runs=1)
         self.job_runner._execute()
@@ -2504,7 +2504,7 @@ class TestSchedulerJob:
         for executor in self.job_runner.executors:
             executor.start.assert_called_once()
 
-    def test_executor_job_id_assigned(self, mock_executors, configure_testing_dag_bundle):
+    def test_executor_job_id_assigned(self, mock_executors, configure_testing_dag_bundle) -> None:
         with configure_testing_dag_bundle(os.devnull):
             scheduler_job = Job()
             self.job_runner = SchedulerJobRunner(job=scheduler_job, num_runs=1)
@@ -2514,7 +2514,7 @@ class TestSchedulerJob:
             for executor in self.job_runner.executors:
                 assert executor.job_id == scheduler_job.id
 
-    def test_executor_heartbeat(self, mock_executors, configure_testing_dag_bundle):
+    def test_executor_heartbeat(self, mock_executors, configure_testing_dag_bundle) -> None:
         with configure_testing_dag_bundle(os.devnull):
             scheduler_job = Job()
             self.job_runner = SchedulerJobRunner(job=scheduler_job, num_runs=1)
@@ -2523,7 +2523,7 @@ class TestSchedulerJob:
             for executor in self.job_runner.executors:
                 executor.heartbeat.assert_called_once()
 
-    def test_executor_heartbeat_emits_timer(self, mock_executors, configure_testing_dag_bundle):
+    def test_executor_heartbeat_emits_timer(self, mock_executors, configure_testing_dag_bundle) -> None:
         with configure_testing_dag_bundle(os.devnull):
             mock_executors[0].team_name = "team_a"
             mock_executors[1].team_name = None
@@ -2544,7 +2544,7 @@ class TestSchedulerJob:
                     expected_tags["team_name"] = executor.team_name
                 assert timer_call.kwargs.get("tags") == expected_tags
 
-    def test_executor_events_processed(self, mock_executors, configure_testing_dag_bundle):
+    def test_executor_events_processed(self, mock_executors, configure_testing_dag_bundle) -> None:
         with configure_testing_dag_bundle(os.devnull):
             scheduler_job = Job()
             self.job_runner = SchedulerJobRunner(job=scheduler_job, num_runs=1)
@@ -2554,7 +2554,7 @@ class TestSchedulerJob:
                 executor._drain_events_with_task_ids.assert_called_once()
 
     @patch("traceback.extract_stack")
-    def test_executor_debug_dump(self, patch_traceback_extract_stack, mock_executors):
+    def test_executor_debug_dump(self, patch_traceback_extract_stack, mock_executors) -> None:
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job, num_runs=1)
         self.job_runner._debug_dump(1, mock.MagicMock())
@@ -2564,7 +2564,7 @@ class TestSchedulerJob:
 
         patch_traceback_extract_stack.assert_called()
 
-    def test_find_executable_task_instances_backfill(self, dag_maker):
+    def test_find_executable_task_instances_backfill(self, dag_maker) -> None:
         dag_id = "SchedulerJobTest.test_find_executable_task_instances_backfill"
         task_id_1 = "dummy"
         with dag_maker(dag_id=dag_id, max_active_tasks=16):
@@ -2662,7 +2662,7 @@ class TestSchedulerJob:
         compiled_query = str(captured_queries[0].compile(dialect=mysql.dialect()))
         assert compiled_query.count("USE INDEX (ti_state)") == 1
 
-    def test_acquire_pool_capacity_does_not_count_scheduled_task_instances(self, dag_maker, session):
+    def test_acquire_pool_capacity_does_not_count_scheduled_task_instances(self, dag_maker, session) -> None:
         with dag_maker(dag_id="pool_capacity_without_scheduled", session=session):
             EmptyOperator(task_id="running", pool="a")
             EmptyOperator(task_id="scheduled", pool="a", pool_slots=2)
@@ -2680,7 +2680,7 @@ class TestSchedulerJob:
         assert pools["a"]["open"] == 3
         assert pools["a"]["running"] == 1
 
-    def test_find_executable_task_instances_pool(self, dag_maker):
+    def test_find_executable_task_instances_pool(self, dag_maker) -> None:
         dag_id = "SchedulerJobTest.test_find_executable_task_instances_pool"
         task_id_1 = "dummy"
         task_id_2 = "dummydummy"
@@ -2723,7 +2723,7 @@ class TestSchedulerJob:
         assert tis[3].key in res_keys
         session.rollback()
 
-    def test_selection_logs_the_candidates_at_debug_level(self, dag_maker, session, caplog):
+    def test_selection_logs_the_candidates_at_debug_level(self, dag_maker, session, caplog) -> None:
         with dag_maker(dag_id="selection_logs", session=session):
             EmptyOperator(task_id="t1")
             EmptyOperator(task_id="t2")
@@ -2746,7 +2746,7 @@ class TestSchedulerJob:
         assert {"event": run_counts, "log_level": "info"} not in caplog
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_find_executable_task_instances_pool_team_enforcement(self, dag_maker, session):
+    def test_find_executable_task_instances_pool_team_enforcement(self, dag_maker, session) -> None:
         """Tasks using a pool owned by another team are not scheduled."""
         clear_db_teams()
         clear_db_dag_bundles()
@@ -2845,7 +2845,7 @@ class TestSchedulerJob:
         session.flush()
         assert total_executed_ti == len(res)
 
-    def test_find_executable_task_instances_order_logical_date(self, dag_maker):
+    def test_find_executable_task_instances_order_logical_date(self, dag_maker) -> None:
         """
         Test that task instances follow logical_date order priority. If two dagruns with
         different logical dates are scheduled, tasks with earliest dagrun logical date will first
@@ -2879,7 +2879,7 @@ class TestSchedulerJob:
         assert [ti.key for ti in res] == [tis[1].key]
         session.rollback()
 
-    def test_find_executable_task_instances_order_priority(self, dag_maker):
+    def test_find_executable_task_instances_order_priority(self, dag_maker) -> None:
         dag_id_1 = "SchedulerJobTest.test_find_executable_task_instances_order_priority-a"
         dag_id_2 = "SchedulerJobTest.test_find_executable_task_instances_order_priority-b"
         task_id = "task-a"
@@ -2908,7 +2908,7 @@ class TestSchedulerJob:
         assert [ti.key for ti in res] == [tis[1].key]
         session.rollback()
 
-    def test_find_executable_task_instances_executor(self, dag_maker, mock_executors):
+    def test_find_executable_task_instances_executor(self, dag_maker, mock_executors) -> None:
         """
         Test that tasks for all executors are set to queued, if space allows it
         """
@@ -3045,7 +3045,7 @@ class TestSchedulerJob:
             ("core", "default_pool_task_slot_count"): "64",
         }
     )
-    def test_max_active_tasks_per_dr_limit_applied_in_task_query(self, dag_maker, mock_executors):
+    def test_max_active_tasks_per_dr_limit_applied_in_task_query(self, dag_maker, mock_executors) -> None:
         scheduler_job = Job()
         scheduler_job.max_tis_per_query = 100
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
@@ -3163,7 +3163,7 @@ class TestSchedulerJob:
             ("core", "default_pool_task_slot_count"): "64",
         }
     )
-    def test_max_active_tasks_per_dr_limit_partial_capacity(self, dag_maker, mock_executors):
+    def test_max_active_tasks_per_dr_limit_partial_capacity(self, dag_maker, mock_executors) -> None:
         scheduler_job = Job()
         scheduler_job.max_tis_per_query = 100
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
@@ -3267,7 +3267,7 @@ class TestSchedulerJob:
             "dag_12_tasks": 4,
         }, "There should be only 1 dag_id with count 4 but that isn't the case"
 
-    def test_find_executable_task_instances_order_priority_with_pools(self, dag_maker):
+    def test_find_executable_task_instances_order_priority_with_pools(self, dag_maker) -> None:
         """
         The scheduler job should pick tasks with higher priority for execution
         even if different pools are involved.
@@ -3307,7 +3307,7 @@ class TestSchedulerJob:
 
         session.rollback()
 
-    def test_find_executable_task_instances_order_logical_date_and_priority(self, dag_maker):
+    def test_find_executable_task_instances_order_logical_date_and_priority(self, dag_maker) -> None:
         dag_id_1 = "SchedulerJobTest.test_find_executable_task_instances_order_logical_date_and_priority-a"
         dag_id_2 = "SchedulerJobTest.test_find_executable_task_instances_order_logical_date_and_priority-b"
         task_id = "task-a"
@@ -3335,7 +3335,7 @@ class TestSchedulerJob:
         assert [ti.key for ti in res] == [tis[1].key]
         session.rollback()
 
-    def test_find_executable_task_instances_in_default_pool(self, dag_maker, mock_executor):
+    def test_find_executable_task_instances_in_default_pool(self, dag_maker, mock_executor) -> None:
         set_default_pool_slots(1)
 
         dag_id = "SchedulerJobTest.test_find_executable_task_instances_in_default_pool"
@@ -3375,7 +3375,7 @@ class TestSchedulerJob:
         session.rollback()
         session.close()
 
-    def test_queued_task_instances_fails_with_missing_dag(self, dag_maker, session):
+    def test_queued_task_instances_fails_with_missing_dag(self, dag_maker, session) -> None:
         """Check that task instances of missing DAGs are failed"""
         dag_id = "SchedulerJobTest.test_find_executable_task_instances_not_in_dagbag"
         task_id_1 = "dummy"
@@ -3405,7 +3405,7 @@ class TestSchedulerJob:
         assert len(tis) == 2
         assert all(ti.state == State.FAILED for ti in tis)
 
-    def test_nonexistent_pool(self, dag_maker):
+    def test_nonexistent_pool(self, dag_maker) -> None:
         dag_id = "SchedulerJobTest.test_nonexistent_pool"
         with dag_maker(dag_id=dag_id, max_active_tasks=16):
             EmptyOperator(task_id="dummy_wrong_pool", pool="this_pool_doesnt_exist")
@@ -3426,7 +3426,7 @@ class TestSchedulerJob:
         assert len(res) == 0
         session.rollback()
 
-    def test_infinite_pool(self, dag_maker):
+    def test_infinite_pool(self, dag_maker) -> None:
         dag_id = "SchedulerJobTest.test_infinite_pool"
         with dag_maker(dag_id=dag_id, max_active_tasks=16):
             EmptyOperator(task_id="dummy", pool="infinite_pool")
@@ -3454,7 +3454,7 @@ class TestSchedulerJob:
         assert len(res) == 1
         session.rollback()
 
-    def test_not_enough_pool_slots(self, caplog, dag_maker):
+    def test_not_enough_pool_slots(self, caplog, dag_maker) -> None:
         dag_id = "SchedulerJobTest.test_test_not_enough_pool_slots"
         with dag_maker(dag_id=dag_id, max_active_tasks=16):
             EmptyOperator(task_id="cannot_run", pool="some_pool", pool_slots=4)
@@ -3506,7 +3506,7 @@ class TestSchedulerJob:
         session.flush()
         session.rollback()
 
-    def test_find_executable_task_instances_none(self, dag_maker):
+    def test_find_executable_task_instances_none(self, dag_maker) -> None:
         dag_id = "SchedulerJobTest.test_find_executable_task_instances_none"
         task_id_1 = "dummy"
         with dag_maker(dag_id=dag_id, max_active_tasks=16):
@@ -3524,7 +3524,7 @@ class TestSchedulerJob:
         )
         session.rollback()
 
-    def test_tis_for_queued_dagruns_are_not_run(self, dag_maker):
+    def test_tis_for_queued_dagruns_are_not_run(self, dag_maker) -> None:
         """
         This tests that tis from queued dagruns are not queued
         """
@@ -3555,7 +3555,7 @@ class TestSchedulerJob:
         assert ti2.state == State.QUEUED
 
     @pytest.mark.parametrize("active_state", [TaskInstanceState.RUNNING, TaskInstanceState.QUEUED])
-    def test_find_executable_task_instances_concurrency(self, dag_maker, active_state, session):
+    def test_find_executable_task_instances_concurrency(self, dag_maker, active_state, session) -> None:
         """
         We verify here that, with varying amounts of queued / running / scheduled tasks,
         the correct number of TIs are queued
@@ -3627,7 +3627,7 @@ class TestSchedulerJob:
         session.rollback()
 
     # TODO: This is a hack, I think I need to just remove the setting and have it on always
-    def test_find_executable_task_instances_max_active_tis_per_dag(self, dag_maker):
+    def test_find_executable_task_instances_max_active_tis_per_dag(self, dag_maker) -> None:
         dag_id = "SchedulerJobTest.test_find_executable_task_instances_max_active_tis_per_dag"
         with dag_maker(dag_id=dag_id, max_active_tasks=16):
             task1 = EmptyOperator(task_id="dummy", max_active_tis_per_dag=2)
@@ -3877,7 +3877,7 @@ class TestSchedulerJob:
         assert "task_a" not in queued_task_ids
         session.rollback()
 
-    def test_find_executable_task_instances_deferred_to_success_unblocks(self, dag_maker, session):
+    def test_find_executable_task_instances_deferred_to_success_unblocks(self, dag_maker, session) -> None:
         """
         When a deferred TI completes (SUCCESS), the next TI should be unblocked.
         """
@@ -3950,7 +3950,7 @@ class TestSchedulerJob:
         assert ("task_a", 1) not in queued_task_ids
         session.rollback()
 
-    def test_concurrency_map_counts(self, dag_maker, session):
+    def test_concurrency_map_counts(self, dag_maker, session) -> None:
         states_in_first_run = {
             "running": TaskInstanceState.RUNNING,
             "queued": TaskInstanceState.QUEUED,
@@ -4015,7 +4015,7 @@ class TestSchedulerJob:
 
         assert concurrency_map.get_task_counts("limited", "queued", "second", session=session) == (1, 0)
 
-    def test_concurrency_map_load_hints_ti_state_index_on_mysql(self):
+    def test_concurrency_map_load_hints_ti_state_index_on_mysql(self) -> None:
         session = mock.create_autospec(Session, instance=True)
 
         ConcurrencyMap().load(session=session)
@@ -4113,7 +4113,7 @@ class TestSchedulerJob:
         assert len(res) == 2
         session.rollback()
 
-    def test_change_state_for_executable_task_instances_no_tis_with_state(self, dag_maker):
+    def test_change_state_for_executable_task_instances_no_tis_with_state(self, dag_maker) -> None:
         dag_id = "SchedulerJobTest.test_change_state_for__no_tis_with_state"
         task_id_1 = "dummy"
         with dag_maker(dag_id=dag_id, max_active_tasks=2):
@@ -4144,7 +4144,7 @@ class TestSchedulerJob:
 
         session.rollback()
 
-    def test_find_executable_task_instances_not_enough_pool_slots_for_first(self, dag_maker):
+    def test_find_executable_task_instances_not_enough_pool_slots_for_first(self, dag_maker) -> None:
         set_default_pool_slots(1)
 
         scheduler_job = Job()
@@ -4174,7 +4174,7 @@ class TestSchedulerJob:
 
         session.rollback()
 
-    def test_find_executable_task_instances_not_enough_dag_concurrency_for_first(self, dag_maker):
+    def test_find_executable_task_instances_not_enough_dag_concurrency_for_first(self, dag_maker) -> None:
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
         session = settings.Session()
@@ -4211,7 +4211,7 @@ class TestSchedulerJob:
 
         session.rollback()
 
-    def test_find_executable_task_instances_not_enough_task_concurrency_for_first(self, dag_maker):
+    def test_find_executable_task_instances_not_enough_task_concurrency_for_first(self, dag_maker) -> None:
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
         session = settings.Session()
@@ -4523,7 +4523,7 @@ class TestSchedulerJob:
 
         assert [ti.key for ti in queued_tis] == expected_keys
 
-    def test_build_schedulable_tis_query_excludes_only_starved_dag_run(self, dag_maker, session):
+    def test_build_schedulable_tis_query_excludes_only_starved_dag_run(self, dag_maker, session) -> None:
         with dag_maker(dag_id="starved_run", session=session):
             EmptyOperator(task_id="task")
         first_run = dag_maker.create_dagrun(run_type=DagRunType.SCHEDULED)
@@ -4635,7 +4635,7 @@ class TestSchedulerJob:
 
             assert future.result(timeout=30) == ["unchanged"]
 
-    def test_build_schedulable_tis_query_joins_full_rows_to_a_few_batches_of_ids(self):
+    def test_build_schedulable_tis_query_joins_full_rows_to_a_few_batches_of_ids(self) -> None:
         query = SchedulerJobRunner(job=Job())._build_schedulable_tis_query(set(), set(), set(), set(), 7)
 
         (candidates,) = {
@@ -4754,7 +4754,7 @@ class TestSchedulerJob:
 
         assert self._select_while_locked(query, [ti.id for ti in locked]) == ["unlocked"]
 
-    def test_find_executable_task_instances_task_concurrency_per_dagrun_for_first(self, dag_maker):
+    def test_find_executable_task_instances_task_concurrency_per_dagrun_for_first(self, dag_maker) -> None:
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
         session = settings.Session()
@@ -4816,7 +4816,7 @@ class TestSchedulerJob:
 
         session.rollback()
 
-    def test_find_executable_task_instances_negative_open_pool_slots(self, dag_maker):
+    def test_find_executable_task_instances_negative_open_pool_slots(self, dag_maker) -> None:
         """
         Pools with negative open slots should not block other pools.
         Negative open slots can happen when reducing the number of total slots in a pool
@@ -4863,7 +4863,7 @@ class TestSchedulerJob:
         session.rollback()
 
     @mock.patch("airflow._shared.observability.metrics.stats._get_backend")
-    def test_emit_pool_starving_tasks_metrics(self, mock_get_backend, dag_maker):
+    def test_emit_pool_starving_tasks_metrics(self, mock_get_backend, dag_maker) -> None:
         mock_stats = mock.MagicMock(spec=StatsLogger)
         mock_get_backend.return_value = mock_stats
         scheduler_job = Job()
@@ -4925,7 +4925,7 @@ class TestSchedulerJob:
         ],
     )
     @mock.patch("airflow._shared.observability.metrics.stats._get_backend")
-    def test_emit_pool_metrics_team_name(self, mock_get_backend, multi_team, expected_tags, session):
+    def test_emit_pool_metrics_team_name(self, mock_get_backend, multi_team, expected_tags, session) -> None:
         """Pool metrics include team_name only when multi_team is enabled."""
         mock_stats = mock.MagicMock(spec=StatsLogger)
         mock_get_backend.return_value = mock_stats
@@ -4998,7 +4998,7 @@ class TestSchedulerJob:
 
         mock_stats.gauge.assert_any_call("ti.running", mock.ANY, tags=expected_tags)
 
-    def test_enqueue_task_instances_with_queued_state(self, dag_maker, session):
+    def test_enqueue_task_instances_with_queued_state(self, dag_maker, session) -> None:
         dag_id = "SchedulerJobTest.test_enqueue_task_instances_with_queued_state"
         task_id_1 = "dummy"
         session = settings.Session()
@@ -5019,7 +5019,7 @@ class TestSchedulerJob:
         assert mock_queue_workload.called
         session.rollback()
 
-    def test_select_task_instances_to_queue_sets_external_executor_id(self, dag_maker, session):
+    def test_select_task_instances_to_queue_sets_external_executor_id(self, dag_maker, session) -> None:
         """external_executor_id is written to the DB in the same UPDATE that sets state=QUEUED."""
         dag_id = "SchedulerJobTest.test_executable_sets_external_executor_id"
         session = settings.Session()
@@ -5100,7 +5100,7 @@ class TestSchedulerJob:
         assert ti.state == State.NONE
         mock_queue_workload.assert_not_called()
 
-    def test_enqueue_task_instances_skips_ti_without_dag_version_id(self, dag_maker, session, caplog):
+    def test_enqueue_task_instances_skips_ti_without_dag_version_id(self, dag_maker, session, caplog) -> None:
         """Task instances without dag_version_id are not enqueued and an error is logged."""
         dag_id = "SchedulerJobTest.test_enqueue_task_instances_skips_ti_without_dag_version_id"
         task_id_1 = "dummy"
@@ -5358,7 +5358,7 @@ class TestSchedulerJob:
         assert {ti.state for ti in dr.get_task_instances(session=session)} == {TaskInstanceState.QUEUED}
 
     @pytest.mark.parametrize("raised", [True, False], ids=["duplicate-row", "lock-not-available"])
-    def test_batch_is_reset_when_flushing_the_executor_writes_fails(self, raised, dag_maker, session):
+    def test_batch_is_reset_when_flushing_the_executor_writes_fails(self, raised, dag_maker, session) -> None:
         with dag_maker(dag_id="flush_fails", session=session):
             EmptyOperator(task_id="t1")
         dr = dag_maker.create_dagrun(run_type=DagRunType.SCHEDULED, session=session)
@@ -5602,7 +5602,7 @@ class TestSchedulerJob:
         [SystemExit(0), OperationalError("commit", params=None, orig=RuntimeError("connection lost"))],
         ids=["shutdown", "connection-lost"],
     )
-    def test_batch_is_not_put_back_after_its_final_commit(self, error, dag_maker, session):
+    def test_batch_is_not_put_back_after_its_final_commit(self, error, dag_maker, session) -> None:
         with dag_maker(dag_id="fails_after_commit", session=session):
             EmptyOperator(task_id="t1")
         dr = dag_maker.create_dagrun(run_type=DagRunType.SCHEDULED, session=session)
@@ -5629,7 +5629,7 @@ class TestSchedulerJob:
         assert len(self.null_exec.executor_queues[WorkloadType.EXECUTE_TASK]) == 1
 
     @pytest.mark.backend("postgres", "mysql")
-    def test_enqueuing_does_not_wait_for_task_instance_row_locks(self, dag_maker, session):
+    def test_enqueuing_does_not_wait_for_task_instance_row_locks(self, dag_maker, session) -> None:
         with dag_maker(dag_id="locked_elsewhere", session=session):
             EmptyOperator(task_id="t1")
             EmptyOperator(task_id="t2")
@@ -6040,7 +6040,7 @@ class TestSchedulerJob:
         )
 
     @mock.patch.object(EventScheduler, "call_regular_interval", autospec=True)
-    def test_partition_cap_callback_registered_non_fatal(self, call_regular_interval):
+    def test_partition_cap_callback_registered_non_fatal(self, call_regular_interval) -> None:
         scheduler_job = Job()
         scheduler_job.heartbeat = mock.create_autospec(scheduler_job.heartbeat)
         self.job_runner = SchedulerJobRunner(
@@ -6054,7 +6054,7 @@ class TestSchedulerJob:
         )
 
     @mock.patch.object(EventScheduler, "call_regular_interval", autospec=True)
-    def test_paused_dag_sweep_registered_non_fatal(self, call_regular_interval):
+    def test_paused_dag_sweep_registered_non_fatal(self, call_regular_interval) -> None:
         scheduler_job = Job()
         scheduler_job.heartbeat = mock.create_autospec(scheduler_job.heartbeat)
         self.job_runner = SchedulerJobRunner(
@@ -6067,7 +6067,7 @@ class TestSchedulerJob:
             mock.ANY, 60.0, self.job_runner._update_dag_run_state_for_paused_dags, non_fatal=True
         )
 
-    def test_adopt_or_reset_orphaned_tasks(self, dag_maker, session):
+    def test_adopt_or_reset_orphaned_tasks(self, dag_maker, session) -> None:
         with dag_maker("test_execute_helper_reset_orphaned_tasks", session=session):
             op1 = EmptyOperator(task_id="op1")
 
@@ -6132,7 +6132,7 @@ class TestSchedulerJob:
 
         assert self.job_runner.adopt_or_reset_orphaned_tasks(session=session) == 1
 
-    def test_adopt_or_reset_orphaned_tasks_multiple_executors(self, dag_maker, mock_executors):
+    def test_adopt_or_reset_orphaned_tasks_multiple_executors(self, dag_maker, mock_executors) -> None:
         """
         Test that with multiple executors configured tasks are sorted correctly and handed off to the
         correct executor for adoption.
@@ -6173,7 +6173,7 @@ class TestSchedulerJob:
         # Second executor called for ti3
         mock_executors[1].try_adopt_task_instances.assert_called_once_with([ti3])
 
-    def test_adopt_sets_last_heartbeat_on_adopt(self, dag_maker, session, mock_executor):
+    def test_adopt_sets_last_heartbeat_on_adopt(self, dag_maker, session, mock_executor) -> None:
         with dag_maker("test_adopt_sets_last_heartbeat_on_adopt", session=session):
             op1 = EmptyOperator(task_id="op1")
 
@@ -6200,7 +6200,7 @@ class TestSchedulerJob:
         assert ti.queued_by_job_id == new_scheduler_job.id
         assert ti.last_heartbeat_at is not None
 
-    def test_adopt_sets_dagrun_conf_when_none(self, dag_maker, session, mock_executor):
+    def test_adopt_sets_dagrun_conf_when_none(self, dag_maker, session, mock_executor) -> None:
         with dag_maker("test_adopt_sets_dagrun_conf_when_none", session=session):
             op1 = EmptyOperator(task_id="op1")
 
@@ -6345,7 +6345,7 @@ class TestSchedulerJob:
         session.expire_all()
         assert get_adoption(dag_run.get_task_instances(session=session)) == expected
 
-    def test_purge_without_heartbeat_skips_when_missing_dag_version(self, dag_maker, session, caplog):
+    def test_purge_without_heartbeat_skips_when_missing_dag_version(self, dag_maker, session, caplog) -> None:
         with dag_maker("test_purge_without_heartbeat_skips_when_missing_dag_version", session=session):
             EmptyOperator(task_id="task")
 
@@ -6431,7 +6431,7 @@ class TestSchedulerJob:
         pass
 
     @conf_vars({("scheduler", "num_stuck_in_queued_retries"): "2"})
-    def test_handle_stuck_queued_tasks_multiple_attempts(self, dag_maker, session, mock_executors):
+    def test_handle_stuck_queued_tasks_multiple_attempts(self, dag_maker, session, mock_executors) -> None:
         """Verify that tasks stuck in queued will be rescheduled up to N times."""
         with dag_maker("test_fail_stuck_queued_tasks_multiple_executors"):
             EmptyOperator(task_id="op1", on_failure_callback=TestSchedulerJob.mock_failure_callback)
@@ -6508,7 +6508,7 @@ class TestSchedulerJob:
         mock_executors[0].fail.assert_called()
 
     @conf_vars({("scheduler", "num_stuck_in_queued_retries"): "2"})
-    def test_handle_stuck_queued_tasks_reschedule_sensors(self, dag_maker, session, mock_executors):
+    def test_handle_stuck_queued_tasks_reschedule_sensors(self, dag_maker, session, mock_executors) -> None:
         """Reschedule sensors go in and out of running repeatedly using the same try_number
         Make sure that they get three attempts per reschedule, not 3 attempts per try_number"""
         with dag_maker("test_fail_stuck_queued_tasks_multiple_executors"):
@@ -6609,7 +6609,7 @@ class TestSchedulerJob:
         assert states == ["failed", "failed"]
         mock_executors[0].fail.assert_called()
 
-    def test_revoke_task_not_imp_tolerated(self, dag_maker, session, caplog):
+    def test_revoke_task_not_imp_tolerated(self, dag_maker, session, caplog) -> None:
         """Test that if executor no implement revoke_task then we don't blow up."""
         with dag_maker("test_fail_stuck_queued_tasks"):
             op1 = EmptyOperator(task_id="op1")
@@ -6630,7 +6630,7 @@ class TestSchedulerJob:
         job_runner._task_queued_timeout = 300
         job_runner._handle_tasks_stuck_in_queued()
 
-    def test_executor_end_called(self, mock_executors):
+    def test_executor_end_called(self, mock_executors) -> None:
         """
         Test to make sure executor.end gets called with a successful scheduler loop run
         """
@@ -6639,7 +6639,7 @@ class TestSchedulerJob:
         run_job(scheduler_job, execute_callable=self.job_runner._execute)
         self.job_runner.executor.end.assert_called_once()
 
-    def test_executor_end_called_multiple_executors(self, mock_executors):
+    def test_executor_end_called_multiple_executors(self, mock_executors) -> None:
         """
         Test to make sure executor.end gets called on all executors with a successful scheduler loop run
         """
@@ -6650,7 +6650,7 @@ class TestSchedulerJob:
         for executor in self.job_runner.executors:
             executor.end.assert_called_once()
 
-    def test_cleanup_methods_all_called(self):
+    def test_cleanup_methods_all_called(self) -> None:
         """
         Test to make sure all cleanup methods are called when the scheduler loop has an exception
         """
@@ -6666,7 +6666,7 @@ class TestSchedulerJob:
 
         self.job_runner.executor.end.assert_called_once()
 
-    def test_cleanup_methods_all_called_multiple_executors(self, mock_executors):
+    def test_cleanup_methods_all_called_multiple_executors(self, mock_executors) -> None:
         """
         Test to make sure all cleanup methods are called when the scheduler loop has an exception
         """
@@ -6682,7 +6682,7 @@ class TestSchedulerJob:
         for executor in self.job_runner.executors:
             executor.end.assert_called_once()
 
-    def test_queued_dagruns_stops_creating_when_max_active_is_reached(self, dag_maker, session):
+    def test_queued_dagruns_stops_creating_when_max_active_is_reached(self, dag_maker, session) -> None:
         """This tests that _create_dag_runs stops creating once max_active_runs is reached"""
         with dag_maker(max_active_runs=10) as dag:
             EmptyOperator(task_id="mytask")
@@ -6709,7 +6709,7 @@ class TestSchedulerJob:
         assert session.scalar(select(func.count(DagRun.state)).where(DagRun.state == State.QUEUED)) == 0
         assert orm_dag.next_dagrun_create_after is not None
 
-    def test_runs_are_created_after_max_active_runs_was_reached(self, dag_maker, session):
+    def test_runs_are_created_after_max_active_runs_was_reached(self, dag_maker, session) -> None:
         """
         Test that when creating runs once max_active_runs is reached the runs does not stick
         """
@@ -6741,7 +6741,7 @@ class TestSchedulerJob:
         dag_runs = DagRun.find(dag_id=dag.dag_id, session=session)
         assert len(dag_runs) == 2
 
-    def test_dagrun_timeout_verify_max_active_runs(self, dag_maker, session):
+    def test_dagrun_timeout_verify_max_active_runs(self, dag_maker, session) -> None:
         """
         Test if a dagrun will not be scheduled if max_dag_runs
         has been reached and dagrun_timeout is not reached
@@ -6808,7 +6808,7 @@ class TestSchedulerJob:
         session.rollback()
         session.close()
 
-    def test_dagrun_timeout_fails_run(self, dag_maker):
+    def test_dagrun_timeout_fails_run(self, dag_maker) -> None:
         """
         Test if a dagrun will be set failed if timeout, even without max_active_runs
         """
@@ -6840,7 +6840,7 @@ class TestSchedulerJob:
         session.rollback()
         session.close()
 
-    def test_dagrun_timeout_skips_running_task_with_end_date_and_duration(self, dag_maker):
+    def test_dagrun_timeout_skips_running_task_with_end_date_and_duration(self, dag_maker) -> None:
         """A task still running when its Dag run times out must be skipped with an end_date and duration."""
         session = settings.Session()
         with dag_maker(
@@ -6872,7 +6872,7 @@ class TestSchedulerJob:
         session.rollback()
         session.close()
 
-    def test_dagrun_timeout_skips_unstarted_task_with_start_and_end_date(self, dag_maker):
+    def test_dagrun_timeout_skips_unstarted_task_with_start_and_end_date(self, dag_maker) -> None:
         """A task that never started gets start_date == end_date and a zero duration, like other skips."""
         session = settings.Session()
         with dag_maker(
@@ -6905,7 +6905,7 @@ class TestSchedulerJob:
         session.close()
 
     @mock.patch("airflow._shared.observability.metrics.stats._get_backend")
-    def test_dagrun_timeout_duration_metric_has_run_type(self, mock_get_backend, dag_maker):
+    def test_dagrun_timeout_duration_metric_has_run_type(self, mock_get_backend, dag_maker) -> None:
         """
         The ``dagrun.duration.failed`` metric emitted when a Dag run times out must carry the
         ``run_type`` tag, matching the metric emitted on normal Dag run completion via
@@ -6971,7 +6971,7 @@ class TestSchedulerJob:
         session.rollback()
         session.close()
 
-    def test_dagrun_timeout_fails_run_and_update_next_dagrun(self, dag_maker):
+    def test_dagrun_timeout_fails_run_and_update_next_dagrun(self, dag_maker) -> None:
         """
         Test that dagrun timeout fails run and update the next dagrun
         """
@@ -7011,7 +7011,7 @@ class TestSchedulerJob:
         ("state", "expected_callback_msg"), [(State.SUCCESS, "success"), (State.FAILED, "task_failure")]
     )
     @conf_vars({("scheduler", "use_job_schedule"): "False"})
-    def test_dagrun_callbacks_are_called(self, state, expected_callback_msg, dag_maker, session):
+    def test_dagrun_callbacks_are_called(self, state, expected_callback_msg, dag_maker, session) -> None:
         """
         Test if DagRun is successful, and if Success callbacks is defined, it is sent to DagFileProcessor.
         """
@@ -7091,7 +7091,7 @@ class TestSchedulerJob:
         session.rollback()
 
     @conf_vars({("scheduler", "use_job_schedule"): "False"})
-    def test_dagrun_timeout_callbacks_are_stored_in_database(self, dag_maker, session):
+    def test_dagrun_timeout_callbacks_are_stored_in_database(self, dag_maker, session) -> None:
         with dag_maker(
             dag_id="test_dagrun_timeout_callbacks_are_stored_in_database",
             on_failure_callback=lambda x: print("failed"),
@@ -7205,7 +7205,7 @@ class TestSchedulerJob:
         session.rollback()
 
     @conf_vars({("scheduler", "use_job_schedule"): "False"})
-    def test_do_scheduling_skips_dag_lookup_for_runs_without_callback(self, dag_maker, session):
+    def test_do_scheduling_skips_dag_lookup_for_runs_without_callback(self, dag_maker, session) -> None:
         """The callback loop does not load the Dag for runs that produced no callback."""
         with dag_maker(
             dag_id="test_do_scheduling_skips_dag_lookup_for_runs_without_callback", session=session
@@ -7227,7 +7227,7 @@ class TestSchedulerJob:
 
     @pytest.mark.parametrize(("state", "msg"), [[State.SUCCESS, "success"], [State.FAILED, "task_failure"]])
     @conf_vars({("scheduler", "use_job_schedule"): "False"})
-    def test_dagrun_callbacks_are_added_when_callbacks_are_defined(self, state, msg, dag_maker):
+    def test_dagrun_callbacks_are_added_when_callbacks_are_defined(self, state, msg, dag_maker) -> None:
         """
         Test if on_*_callback are defined on DAG, Callbacks ARE registered and sent to DAG Processor
         """
@@ -7260,7 +7260,7 @@ class TestSchedulerJob:
         session.close()
 
     @conf_vars({("scheduler", "use_job_schedule"): "False"})
-    def test_dagrun_notify_called_success(self, dag_maker, listener_manager):
+    def test_dagrun_notify_called_success(self, dag_maker, listener_manager) -> None:
         with dag_maker(
             dag_id="test_dagrun_notify_called",
             on_success_callback=lambda x: print("success"),
@@ -7288,7 +7288,7 @@ class TestSchedulerJob:
         assert dag_listener.success[0].run_id == dr.run_id
         assert dag_listener.success[0].state == DagRunState.SUCCESS
 
-    def test_do_not_schedule_removed_task(self, dag_maker, session):
+    def test_do_not_schedule_removed_task(self, dag_maker, session) -> None:
         """Test that scheduler doesn't schedule task instances for tasks removed from DAG."""
         interval = datetime.timedelta(days=1)
         dag_id = "test_scheduler_do_not_schedule_removed_task"
@@ -7349,7 +7349,7 @@ class TestSchedulerJob:
             (["success", "success"], "success"),
         ],
     )
-    def test_dagrun_state_correct(self, ti_states, run_state, dag_maker, session):
+    def test_dagrun_state_correct(self, ti_states, run_state, dag_maker, session) -> None:
         """
         DagRuns with one failed and one incomplete root task -> FAILED
         """
@@ -7375,7 +7375,7 @@ class TestSchedulerJob:
             == run_state
         )
 
-    def test_dagrun_root_after_dagrun_unfinished(self, mock_executor, testing_dag_bundle):
+    def test_dagrun_root_after_dagrun_unfinished(self, mock_executor, testing_dag_bundle) -> None:
         """
         DagRuns with one successful and one future root task -> SUCCESS
 
@@ -7395,7 +7395,7 @@ class TestSchedulerJob:
         assert ti_ids == [("current", State.SUCCESS)]
         assert first_run.state in [State.SUCCESS, State.RUNNING]
 
-    def test_scheduler_start_date(self, testing_dag_bundle):
+    def test_scheduler_start_date(self, testing_dag_bundle) -> None:
         """
         Test that the scheduler respects start_dates, even when DAGs have run
         """
@@ -7450,7 +7450,7 @@ class TestSchedulerJob:
             session.commit()
             assert self.null_exec.sorted_tasks == []
 
-    def test_scheduler_task_start_date_catchup_true(self, testing_dag_bundle):
+    def test_scheduler_task_start_date_catchup_true(self, testing_dag_bundle) -> None:
         """
         Test that with catchup=True, the scheduler respects task start dates that are different from DAG start dates
         """
@@ -7490,7 +7490,7 @@ class TestSchedulerJob:
         for ti in ti2s:
             assert ti.state == State.SUCCESS
 
-    def test_scheduler_task_start_date_catchup_false(self, testing_dag_bundle):
+    def test_scheduler_task_start_date_catchup_false(self, testing_dag_bundle) -> None:
         """
         Test that with catchup=False, the scheduler ignores task start dates and schedules for the most recent interval
         """
@@ -7535,7 +7535,7 @@ class TestSchedulerJob:
                 "Both tasks should be scheduled for the same interval"
             )
 
-    def test_scheduler_multiprocessing(self):
+    def test_scheduler_multiprocessing(self) -> None:
         """
         Test that the scheduler can successfully queue multiple dags in parallel
         """
@@ -7560,7 +7560,7 @@ class TestSchedulerJob:
         session = settings.Session()
         assert len(session.scalars(select(TaskInstance).where(TaskInstance.dag_id == dag_id)).all()) == 0
 
-    def test_scheduler_verify_pool_full(self, dag_maker, mock_executor):
+    def test_scheduler_verify_pool_full(self, dag_maker, mock_executor) -> None:
         """
         Test task instances not queued when pool is full
         """
@@ -7713,7 +7713,7 @@ class TestSchedulerJob:
             for task_instance in task_instances_list2
         )
 
-    def test_scheduler_verify_priority_and_slots(self, dag_maker, mock_executor):
+    def test_scheduler_verify_priority_and_slots(self, dag_maker, mock_executor) -> None:
         """
         Test task instances with higher priority are not queued
         when pool does not have enough slots.
@@ -7783,7 +7783,7 @@ class TestSchedulerJob:
         ).first()
         assert ti2.state == State.QUEUED
 
-    def test_verify_integrity_if_dag_not_changed(self, dag_maker, session):
+    def test_verify_integrity_if_dag_not_changed(self, dag_maker, session) -> None:
         # CleanUp
         session.execute(
             delete(SerializedDagModel).where(
@@ -7834,7 +7834,7 @@ class TestSchedulerJob:
         session.rollback()
         session.close()
 
-    def test_verify_integrity_if_dag_changed(self, dag_maker):
+    def test_verify_integrity_if_dag_changed(self, dag_maker) -> None:
         # CleanUp
         with create_session() as session:
             session.execute(
@@ -7986,7 +7986,7 @@ class TestSchedulerJob:
 
         mock_get_latest_dag_versions.assert_called_once_with({"batched_unversioned"}, session=session)
 
-    def test_get_latest_dag_versions_and_find_runs_on_them(self, dag_maker, session):
+    def test_get_latest_dag_versions_and_find_runs_on_them(self, dag_maker, session) -> None:
         with dag_maker("versions_changed", serialized=False, session=session) as changed_dag:
             task = BashOperator(task_id="task", bash_command="echo 1")
         old_run = dag_maker.create_dagrun(run_type=DagRunType.SCHEDULED)
@@ -8030,7 +8030,7 @@ class TestSchedulerJob:
         }
         assert runs_on_latest == {new_run.id, archived_run.id, unchanged_run.id}
 
-    def test_verify_integrity_updates_dag_version_for_waiting_tasks(self, dag_maker, session):
+    def test_verify_integrity_updates_dag_version_for_waiting_tasks(self, dag_maker, session) -> None:
         with dag_maker("test_version_update_with_waiting_task", serialized=False, session=session) as dag:
             upstream = BashOperator(task_id="upstream", bash_command="echo upstream")
             downstream = BashOperator(task_id="downstream", bash_command="echo downstream")
@@ -8124,7 +8124,7 @@ class TestSchedulerJob:
         tis = dr.get_task_instances(session=session)
         assert {ti.map_index: ti.state for ti in tis if ti.task_id == "mapped"} == expected_states
 
-    def test_verify_integrity_not_called_for_versioned_bundles(self, dag_maker, session):
+    def test_verify_integrity_not_called_for_versioned_bundles(self, dag_maker, session) -> None:
         with dag_maker("test_verify_integrity_if_dag_not_changed") as dag:
             BashOperator(task_id="dummy", bash_command="echo hi")
 
@@ -8244,7 +8244,7 @@ class TestSchedulerJob:
         assert ti.try_number == 2
         assert ti.state == State.SUCCESS
 
-    def test_adopt_or_reset_orphaned_tasks_nothing(self):
+    def test_adopt_or_reset_orphaned_tasks_nothing(self) -> None:
         """Try with nothing."""
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
@@ -8255,7 +8255,7 @@ class TestSchedulerJob:
         "adoptable_state",
         list(sorted(State.adoptable_states)),
     )
-    def test_adopt_or_reset_resettable_tasks(self, dag_maker, adoptable_state, session):
+    def test_adopt_or_reset_resettable_tasks(self, dag_maker, adoptable_state, session) -> None:
 
         dag_id = "test_adopt_or_reset_adoptable_tasks_" + adoptable_state.name
         with dag_maker(dag_id=dag_id, schedule="@daily"):
@@ -8367,7 +8367,7 @@ class TestSchedulerJob:
         assert tih.external_executor_id == external_executor_id
         assert tih.start_date == DEFAULT_DATE
 
-    def test_adopt_or_reset_orphaned_tasks_external_triggered_dag(self, dag_maker, session):
+    def test_adopt_or_reset_orphaned_tasks_external_triggered_dag(self, dag_maker, session) -> None:
         dag_id = "test_reset_orphaned_tasks_external_triggered_dag"
         with dag_maker(dag_id=dag_id, schedule="@daily"):
             task_id = dag_id + "_task"
@@ -8391,7 +8391,7 @@ class TestSchedulerJob:
         num_reset_tis = self.job_runner.adopt_or_reset_orphaned_tasks(session=session)
         assert num_reset_tis == 1
 
-    def test_adopt_or_reset_orphaned_tasks_backfill_dag(self, dag_maker):
+    def test_adopt_or_reset_orphaned_tasks_backfill_dag(self, dag_maker) -> None:
         dag_id = "test_adopt_or_reset_orphaned_tasks_backfill_dag"
         with dag_maker(dag_id=dag_id, schedule="@daily"):
             task_id = dag_id + "_task"
@@ -8415,7 +8415,7 @@ class TestSchedulerJob:
         assert self.job_runner.adopt_or_reset_orphaned_tasks(session=session) == 0
         session.rollback()
 
-    def test_reset_orphaned_tasks_no_orphans(self, dag_maker):
+    def test_reset_orphaned_tasks_no_orphans(self, dag_maker) -> None:
         dag_id = "test_reset_orphaned_tasks_no_orphans"
         with dag_maker(dag_id=dag_id, schedule="@daily"):
             task_id = dag_id + "_task"
@@ -8440,7 +8440,7 @@ class TestSchedulerJob:
         tis[0].refresh_from_db()
         assert tis[0].state == State.RUNNING
 
-    def test_reset_orphaned_tasks_non_running_dagruns(self, dag_maker):
+    def test_reset_orphaned_tasks_non_running_dagruns(self, dag_maker) -> None:
         """Ensure orphaned tasks with non-running dagruns are not reset."""
         dag_id = "test_reset_orphaned_tasks_non_running_dagruns"
         with dag_maker(dag_id=dag_id, schedule="@daily"):
@@ -8465,7 +8465,7 @@ class TestSchedulerJob:
         assert self.job_runner.adopt_or_reset_orphaned_tasks(session=session) == 0
         session.rollback()
 
-    def test_adopt_or_reset_orphaned_tasks_stale_scheduler_jobs(self, dag_maker):
+    def test_adopt_or_reset_orphaned_tasks_stale_scheduler_jobs(self, dag_maker) -> None:
         # todo: this fails
         dag_id = "test_adopt_or_reset_orphaned_tasks_stale_scheduler_jobs"
         with dag_maker(dag_id=dag_id, schedule="@daily"):
@@ -8517,7 +8517,7 @@ class TestSchedulerJob:
         assert ti2.state == State.QUEUED
         session.rollback()
 
-    def test_adopt_or_reset_orphaned_tasks_only_fails_scheduler_jobs(self, caplog):
+    def test_adopt_or_reset_orphaned_tasks_only_fails_scheduler_jobs(self, caplog) -> None:
         """Make sure we only set SchedulerJobs to failed, not all jobs"""
         session = settings.Session()
 
@@ -8549,7 +8549,7 @@ class TestSchedulerJob:
         assert old_task_job.state == State.RUNNING
         assert "Marked 1 SchedulerJob instances as failed" in caplog.messages
 
-    def test_adopt_or_reset_orphaned_tasks_fails_stale_executor_jobs(self):
+    def test_adopt_or_reset_orphaned_tasks_fails_stale_executor_jobs(self) -> None:
         """A stale ExecutorJob row gets marked failed with an end_date, a fresh one is left alone."""
         session = settings.Session()
 
@@ -8573,7 +8573,7 @@ class TestSchedulerJob:
         assert fresh_executor_job.state == State.RUNNING
         assert fresh_executor_job.end_date is None
 
-    def test_should_update_dag_next_dagrun(self, session, dag_maker):
+    def test_should_update_dag_next_dagrun(self, session, dag_maker) -> None:
         """We should always update next_dagrun after scheduler creates a new dag run."""
         with dag_maker(schedule="0 0 * * *"):
             EmptyOperator(task_id="dummy")
@@ -8685,7 +8685,7 @@ class TestSchedulerJob:
         )
         assert mock_set_exceeds_max_active_runs.call_count == expected
 
-    def test_create_dag_runs(self, dag_maker):
+    def test_create_dag_runs(self, dag_maker) -> None:
         """
         Test various invariants of _create_dag_runs.
 
@@ -8954,7 +8954,7 @@ class TestSchedulerJob:
         assert created_run.creating_job_id == scheduler_job.id
 
     @mock.patch.object(SchedulerJobRunner, "_get_current_dag", autospec=True)
-    def test_create_dag_runs_asset_triggered_uses_behavior_flag(self, mock_get_current_dag):
+    def test_create_dag_runs_asset_triggered_uses_behavior_flag(self, mock_get_current_dag) -> None:
         dag_model = SimpleNamespace(dag_id="custom-asset-triggered")
         dag = SimpleNamespace(
             dag_id=dag_model.dag_id,
@@ -9114,7 +9114,7 @@ class TestSchedulerJob:
         )
 
     @pytest.mark.need_serialized_dag
-    def test_create_dag_runs_asset_triggered_skips_stale_triggered_date(self, session, dag_maker):
+    def test_create_dag_runs_asset_triggered_skips_stale_triggered_date(self, session, dag_maker) -> None:
         asset = Asset(uri="test://asset-for-stale-trigger-date", name="asset-for-stale-trigger-date")
         with dag_maker(dag_id="asset-consumer-stale-trigger-date", schedule=[asset], session=session):
             pass
@@ -9508,7 +9508,7 @@ class TestSchedulerJob:
             pytest.param({"is_paused": True}, {"is_paused": False}, id="paused"),
         ],
     )
-    def test_no_create_dag_runs_when_dag_disabled(self, session, dag_maker, disable, enable):
+    def test_no_create_dag_runs_when_dag_disabled(self, session, dag_maker, disable, enable) -> None:
         asset = Asset(uri="test://asset_1", name="test_asset_1", group="test_group")
         with dag_maker(dag_id="consumer", schedule=[asset], session=session):
             pass
@@ -9605,7 +9605,7 @@ class TestSchedulerJob:
 
     @time_machine.travel(DEFAULT_DATE + datetime.timedelta(days=1, seconds=9), tick=False)
     @mock.patch("airflow._shared.observability.metrics.stats._get_backend")
-    def test_start_dagruns(self, mock_get_backend, dag_maker, session):
+    def test_start_dagruns(self, mock_get_backend, dag_maker, session) -> None:
         """
         Test that _start_dagrun:
 
@@ -9647,7 +9647,7 @@ class TestSchedulerJob:
 
         assert get_last_dagrun(dag.dag_id, session).creating_job_id == scheduler_job.id
 
-    def test_extra_operator_links_not_loaded_in_scheduler_loop(self, dag_maker):
+    def test_extra_operator_links_not_loaded_in_scheduler_loop(self, dag_maker) -> None:
         """
         Test that Operator links are not loaded inside the Scheduling Loop (that does not include
         DagFileProcessorProcess) especially the critical loop of the Scheduler.
@@ -9676,7 +9676,7 @@ class TestSchedulerJob:
         # Test that custom_task has no Operator Links (after de-serialization) in the Scheduling Loop
         assert not custom_task.operator_extra_links
 
-    def test_scheduler_create_dag_runs_does_not_raise_error_when_no_serdag(self, caplog, dag_maker):
+    def test_scheduler_create_dag_runs_does_not_raise_error_when_no_serdag(self, caplog, dag_maker) -> None:
         """
         Test that scheduler._create_dag_runs does not raise an error when the DAG does not exist
         in serialized_dag table
@@ -9978,7 +9978,7 @@ class TestSchedulerJob:
         assert states == {"good_dag": DagRunState.RUNNING, "bad_dag": DagRunState.QUEUED}
         assert any(r.levelno >= logging.ERROR and "bad_dag" in r.getMessage() for r in caplog.records)
 
-    def test_schedule_all_dag_runs_reraises_db_errors(self, dag_maker, session):
+    def test_schedule_all_dag_runs_reraises_db_errors(self, dag_maker, session) -> None:
         """Test that _schedule_all_dag_runs does not catch DBAPIError, allowing
         it to propagate to @retry_db_transaction for proper retry handling.
         """
@@ -10073,7 +10073,7 @@ class TestSchedulerJob:
         assert dag_model.next_dagrun_data_interval_start == DEFAULT_DATE + timedelta(minutes=1)
         assert dag_model.next_dagrun_data_interval_end == DEFAULT_DATE + timedelta(minutes=2)
 
-    def test_scheduler_create_dag_runs_check_existing_run(self, dag_maker, session):
+    def test_scheduler_create_dag_runs_check_existing_run(self, dag_maker, session) -> None:
         """
         Test that if a dag run exists, scheduler._create_dag_runs does not raise an error.
         And if a Dag Run does not exist it creates next Dag Run. In both cases the Scheduler
@@ -10120,7 +10120,7 @@ class TestSchedulerJob:
         session.rollback()
 
     @conf_vars({("scheduler", "use_job_schedule"): "false"})
-    def test_do_schedule_max_active_runs_dag_timed_out(self, dag_maker, session):
+    def test_do_schedule_max_active_runs_dag_timed_out(self, dag_maker, session) -> None:
         """Test that tasks are set to a finished state when their DAG times out"""
         with dag_maker(
             dag_id="test_max_active_run_with_dag_timed_out",
@@ -10185,7 +10185,7 @@ class TestSchedulerJob:
         run2_ti = run2.get_task_instance(task1.task_id, session=session)
         assert run2_ti.state == State.SCHEDULED
 
-    def test_do_schedule_max_active_runs_task_removed(self, session, dag_maker):
+    def test_do_schedule_max_active_runs_task_removed(self, session, dag_maker) -> None:
         """Test that tasks in removed state don't count as actively running."""
         with dag_maker(
             dag_id="test_do_schedule_max_active_runs_task_removed",
@@ -10273,7 +10273,7 @@ class TestSchedulerJob:
             == 0
         )
 
-    def test_max_active_runs_creation_phasing(self, dag_maker, session):
+    def test_max_active_runs_creation_phasing(self, dag_maker, session) -> None:
         """
         Test that when creating runs once max_active_runs is reached that the runs come in the right order
         without gaps
@@ -10332,7 +10332,7 @@ class TestSchedulerJob:
         assert dagrun_logical_dates == expected_logical_dates
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_do_schedule_max_active_runs_and_manual_trigger(self, dag_maker, mock_executors):
+    def test_do_schedule_max_active_runs_and_manual_trigger(self, dag_maker, mock_executors) -> None:
         """
         Make sure that when a DAG is already at max_active_runs, that manually triggered
         dagruns don't start running.
@@ -10384,7 +10384,7 @@ class TestSchedulerJob:
         # Assert that the other one is queued
         assert len(DagRun.find(dag_id=dag.dag_id, state=State.QUEUED, session=session)) == 1
 
-    def test_max_active_runs_in_a_dag_doesnt_stop_running_dag_runs_in_other_dags(self, dag_maker):
+    def test_max_active_runs_in_a_dag_doesnt_stop_running_dag_runs_in_other_dags(self, dag_maker) -> None:
         session = settings.Session()
         # Explicitly set catchup=True as test specifically expects historical dates to be respected
         with dag_maker(
@@ -11032,7 +11032,7 @@ class TestSchedulerJob:
         assert session.scalar(select(func.count()).select_from(DagRun)) == 6
         assert session.scalar(select(func.count()).where(DagRun.dag_id == dag1_dag_id)) == 6
 
-    def test_backfill_runs_skipped_when_lock_held_by_another_scheduler(self, dag_maker, session):
+    def test_backfill_runs_skipped_when_lock_held_by_another_scheduler(self, dag_maker, session) -> None:
         """Test that a scheduler skips backfill runs when another scheduler holds the lock."""
         dag_id = "test_dag1"
         backfill_max_active_runs = 3
@@ -11107,7 +11107,7 @@ class TestSchedulerJob:
         # 2 runs are still queued
         assert queued_count == 2
 
-    def test_start_queued_dagruns_do_follow_logical_date_order(self, dag_maker):
+    def test_start_queued_dagruns_do_follow_logical_date_order(self, dag_maker) -> None:
         session = settings.Session()
         with dag_maker("test_dag1", max_active_runs=1):
             EmptyOperator(task_id="mytask")
@@ -11143,7 +11143,7 @@ class TestSchedulerJob:
         assert dr[0].state == State.RUNNING
 
     @conf_vars({("scheduler", "use_job_schedule"): "False"})
-    def test_no_dagruns_would_stuck_in_running(self, dag_maker):
+    def test_no_dagruns_would_stuck_in_running(self, dag_maker) -> None:
         # Test that running dagruns are not stuck in running.
         # Create one dagrun in 'running' state and 1 in 'queued' state from one dag(max_active_runs=1)
         # Create 16 dagruns in 'running' state and 16 in 'queued' state from another dag
@@ -11245,7 +11245,7 @@ class TestSchedulerJob:
             ],
         ],
     )
-    def test_dag_file_processor_process_task_instances(self, state, start_date, end_date, dag_maker):
+    def test_dag_file_processor_process_task_instances(self, state, start_date, end_date, dag_maker) -> None:
         """
         Test if _process_task_instances puts the right task instances into the
         mock_list.
@@ -11446,7 +11446,7 @@ class TestSchedulerJob:
             assert tis[0].state == State.SCHEDULED
             assert tis[1].state == State.SCHEDULED
 
-    def test_scheduler_job_add_new_task(self, dag_maker):
+    def test_scheduler_job_add_new_task(self, dag_maker) -> None:
         """
         Test if a task instance will be added if the dag is updated
         """
@@ -11501,7 +11501,7 @@ class TestSchedulerJob:
         assert len(tis) == 2
 
     @pytest.mark.need_serialized_dag
-    def test_runs_respected_after_clear(self, dag_maker, session):
+    def test_runs_respected_after_clear(self, dag_maker, session) -> None:
         """
         Test dag after dag.clear, max_active_runs is respected
         """
@@ -11529,7 +11529,7 @@ class TestSchedulerJob:
         # Assert that the other two are queued
         assert len(DagRun.find(dag_id=dag.dag_id, state=State.QUEUED, session=session)) == 2
 
-    def test_timeout_triggers(self, dag_maker):
+    def test_timeout_triggers(self, dag_maker) -> None:
         """
         Tests that tasks in the deferred state, but whose trigger timeout
         has expired, are correctly failed.
@@ -11574,7 +11574,7 @@ class TestSchedulerJob:
         assert ti1.next_method == "__fail__"
         assert ti2.state == State.DEFERRED
 
-    def test_awaiting_input_timeout_with_defaults_resumes(self, dag_maker):
+    def test_awaiting_input_timeout_with_defaults_resumes(self, dag_maker) -> None:
         """
         A parked ``awaiting_input`` task past its deadline with defaults is resumed to SCHEDULED by
         the scheduler sweep (the default applied as the response), while a not-yet-expired one is
@@ -11627,7 +11627,7 @@ class TestSchedulerJob:
         assert hitl_detail.responded_by is None
         assert hitl_detail.responded_at is not None
 
-    def test_awaiting_input_timeout_without_defaults_fails(self, dag_maker):
+    def test_awaiting_input_timeout_without_defaults_fails(self, dag_maker) -> None:
         """A parked ``awaiting_input`` task past its deadline with no defaults is failed by the sweep."""
         session = settings.Session()
         with dag_maker(
@@ -11665,7 +11665,7 @@ class TestSchedulerJob:
         assert ti.next_method == "execute_complete"
         assert ti.next_kwargs["event"]["error_type"] == "timeout"
 
-    def test_awaiting_input_timeout_sweep_survives_unusable_next_kwargs(self, dag_maker):
+    def test_awaiting_input_timeout_sweep_survives_unusable_next_kwargs(self, dag_maker) -> None:
         """The sweep finishes its batch even when one task's stored kwargs cannot be read."""
         session = settings.Session()
         with dag_maker(
@@ -11792,7 +11792,7 @@ class TestSchedulerJob:
         with pytest.raises(OperationalError):
             check_if_trigger_timeout(1)
 
-    def test_find_and_purge_task_instances_without_heartbeats_nothing(self):
+    def test_find_and_purge_task_instances_without_heartbeats_nothing(self) -> None:
         executor = MockExecutor(do_update=False)
         scheduler_job = Job()
         with mock.patch("airflow.executors.executor_loader.ExecutorLoader.load_executor") as loader_mock:
@@ -11803,7 +11803,7 @@ class TestSchedulerJob:
         executor.callback_sink.send.assert_not_called()
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_find_and_purge_task_instances_without_heartbeats(self, session, create_dagrun):
+    def test_find_and_purge_task_instances_without_heartbeats(self, session, create_dagrun) -> None:
         dagfile = EXAMPLE_STANDARD_DAGS_FOLDER / "example_branch_operator.py"
         dagbag = DagBag(dagfile)
         dag = dagbag.get_dag("example_branch_operator")
@@ -11876,7 +11876,7 @@ class TestSchedulerJob:
         assert callback_request.context_from_server.max_tries == ti.max_tries
 
     @pytest.mark.usefixtures("testing_dag_bundle")
-    def test_task_instance_heartbeat_timeout_message(self, session, create_dagrun):
+    def test_task_instance_heartbeat_timeout_message(self, session, create_dagrun) -> None:
         """
         Check that the task instance heartbeat timeout message comes out as expected
         """
@@ -12049,7 +12049,7 @@ class TestSchedulerJob:
 
     @pytest.mark.long_running
     @pytest.mark.parametrize("dag_id", ["test_mapped_classic", "test_mapped_taskflow"])
-    def test_mapped_dag(self, dag_id, session, testing_dag_bundle):
+    def test_mapped_dag(self, dag_id, session, testing_dag_bundle) -> None:
         """End-to-end test of a simple mapped dag"""
 
         dagbag = DagBag(dag_folder=TEST_DAGS_FOLDER)
@@ -12081,7 +12081,7 @@ class TestSchedulerJob:
         dr.refresh_from_db(session)
         assert dr.state == DagRunState.SUCCESS
 
-    def test_should_mark_empty_task_as_success(self, testing_dag_bundle):
+    def test_should_mark_empty_task_as_success(self, testing_dag_bundle) -> None:
         dag_file = Path(__file__).parents[1] / "dags/test_only_empty_tasks.py"
 
         # Write DAGs to dag and serialized_dag table
@@ -12155,7 +12155,7 @@ class TestSchedulerJob:
                 assert duration is None
 
     @pytest.mark.need_serialized_dag
-    def test_catchup_works_correctly(self, dag_maker, testing_dag_bundle):
+    def test_catchup_works_correctly(self, dag_maker, testing_dag_bundle) -> None:
         """Test that catchup works correctly"""
         session = settings.Session()
         with dag_maker(
@@ -12204,7 +12204,7 @@ class TestSchedulerJob:
             )
         ) > (timezone.utcnow() - timedelta(days=2))
 
-    def test_update_dagrun_state_for_paused_dag(self, dag_maker, session):
+    def test_update_dagrun_state_for_paused_dag(self, dag_maker, session) -> None:
         """Test that _update_dagrun_state_for_paused_dag puts DagRuns in terminal states"""
         with dag_maker("testdag") as dag:
             EmptyOperator(task_id="task1")
@@ -12286,7 +12286,7 @@ class TestSchedulerJob:
         } in caplog
         assert session.scalar(select(DagRun.state).where(DagRun.id == run_id)) == DagRunState.RUNNING
 
-    def test_update_dagrun_state_for_paused_dag_not_for_backfill(self, dag_maker, session):
+    def test_update_dagrun_state_for_paused_dag_not_for_backfill(self, dag_maker, session) -> None:
         """Test that the _update_dagrun_state_for_paused_dag does not affect backfilled dagruns"""
         with dag_maker("testdag") as dag:
             EmptyOperator(task_id="task1")
@@ -12311,7 +12311,7 @@ class TestSchedulerJob:
         (backfill_run,) = DagRun.find(dag_id=dag.dag_id, run_type=DagRunType.BACKFILL_JOB, session=session)
         assert backfill_run.state == State.SUCCESS
 
-    def test_finalize_draining_dag_after_active_runs_finish(self, dag_maker, session):
+    def test_finalize_draining_dag_after_active_runs_finish(self, dag_maker, session) -> None:
         with dag_maker("test_finalize_draining_dag") as dag:
             EmptyOperator(task_id="task")
 
@@ -12343,7 +12343,7 @@ class TestSchedulerJob:
             == 1
         )
 
-    def test_finalize_draining_dag_waits_for_backfill_initialization(self, dag_maker, session):
+    def test_finalize_draining_dag_waits_for_backfill_initialization(self, dag_maker, session) -> None:
         with dag_maker("test_finalize_draining_dag_with_backfill", schedule="@daily") as dag:
             EmptyOperator(task_id="task")
 
@@ -12398,7 +12398,7 @@ class TestSchedulerJob:
         ).all()
         return [a for a, v in assets if not v], [a for a, v in assets if v]
 
-    def test_asset_orphaning(self, dag_maker, session):
+    def test_asset_orphaning(self, dag_maker, session) -> None:
         self.job_runner = SchedulerJobRunner(job=Job())
 
         asset1 = Asset(uri="test://asset_1", name="test_asset_1", group="test_group")
@@ -12439,7 +12439,7 @@ class TestSchedulerJob:
         assert active == [asset1, asset3, asset5]
         assert orphaned == [asset2, asset4]
 
-    def test_asset_orphaning_keeps_alias_materialized_asset_active(self, session):
+    def test_asset_orphaning_keeps_alias_materialized_asset_active(self, session) -> None:
         """An asset linked only through an ``AssetAlias`` association must stay active, not orphaned.
 
         Reproduces #58058: a task with an ``AssetAlias`` outlet materializes a concrete asset at
@@ -12468,7 +12468,7 @@ class TestSchedulerJob:
         assert asset in active
         assert asset not in orphaned
 
-    def test_asset_orphaning_asset_referenced_from_every_table(self, dag_maker, session):
+    def test_asset_orphaning_asset_referenced_from_every_table(self, dag_maker, session) -> None:
         self.job_runner = SchedulerJobRunner(job=Job())
 
         shared = Asset(uri="test://shared", name="shared", group="test_group")
@@ -12529,7 +12529,7 @@ class TestSchedulerJob:
         }
         assert [a.name for a in orphaned] == ["dropped"]
 
-    def test_asset_orphaning_ignore_orphaned_assets(self, dag_maker, session):
+    def test_asset_orphaning_ignore_orphaned_assets(self, dag_maker, session) -> None:
         self.job_runner = SchedulerJobRunner(job=Job())
 
         asset1 = Asset(uri="test://asset_1", name="test_asset_1", group="test_group")
@@ -12566,7 +12566,7 @@ class TestSchedulerJob:
         assert orphaned == [asset1]
         assert [asset.updated_at for asset in orphaned] == updated_at_timestamps
 
-    def test_asset_orphaning_delete_has_no_cte(self, dag_maker, session):
+    def test_asset_orphaning_delete_has_no_cte(self, dag_maker, session) -> None:
         """MySQL-compatible backends such as Vitess reject a WITH clause in a DELETE statement."""
         self.job_runner = SchedulerJobRunner(job=Job())
 
@@ -12650,7 +12650,7 @@ class TestSchedulerJob:
         assert session.scalars(select(Trigger.classpath)).one_or_none() == expected_classpath
 
     @pytest.mark.need_serialized_dag(False)
-    def test_delete_unreferenced_triggers_with_null_trigger_id_ti(self, dag_maker, session):
+    def test_delete_unreferenced_triggers_with_null_trigger_id_ti(self, dag_maker, session) -> None:
         """Unreferenced triggers are deleted even when other TIs have ``trigger_id IS NULL``."""
         self.job_runner = SchedulerJobRunner(job=Job())
 
@@ -12668,7 +12668,7 @@ class TestSchedulerJob:
         assert session.scalar(select(func.count()).select_from(Trigger)) == 0
 
     @patch("airflow.serialization.serialized_objects.SerializedDAG.create_dagrun")
-    def test_misconfigured_dags_doesnt_crash_scheduler(self, mock_create, session, dag_maker, caplog):
+    def test_misconfigured_dags_doesnt_crash_scheduler(self, mock_create, session, dag_maker, caplog) -> None:
         """Test that if dagrun creation throws an exception, the scheduler doesn't crash"""
         mock_create.side_effect = [ValueError("something bad")]
         with dag_maker("testdag1", serialized=True):
@@ -12715,7 +12715,7 @@ class TestSchedulerJob:
         with assert_no_in_clause(session):
             SchedulerJobRunner._activate_referenced_assets(asset_models, session=session)
 
-    def test_activate_referenced_assets_with_no_existing_warning(self, session, testing_dag_bundle):
+    def test_activate_referenced_assets_with_no_existing_warning(self, session, testing_dag_bundle) -> None:
         dag_warnings = session.scalars(select(DagWarning)).all()
         assert dag_warnings == []
 
@@ -12748,7 +12748,7 @@ class TestSchedulerJob:
             "dy associated to 'asset1'"
         )
 
-    def test_activate_referenced_assets_with_existing_warnings(self, session, testing_dag_bundle):
+    def test_activate_referenced_assets_with_existing_warnings(self, session, testing_dag_bundle) -> None:
         dag_ids = [f"test_asset_dag{i}" for i in range(1, 4)]
         asset1_name = "asset1"
         asset_extra = {"foo": "bar"}
@@ -12827,7 +12827,7 @@ class TestSchedulerJob:
         for i in range(100):
             assert f"it's duplicate {i}" in dag_warning.message
 
-    def test_scheduler_passes_context_from_server_on_heartbeat_timeout(self, dag_maker, session):
+    def test_scheduler_passes_context_from_server_on_heartbeat_timeout(self, dag_maker, session) -> None:
         """Test that scheduler passes context_from_server when handling heartbeat timeouts."""
         with dag_maker(dag_id="test_dag", session=session):
             EmptyOperator(task_id="test_task")
@@ -12859,7 +12859,7 @@ class TestSchedulerJob:
         assert callback_request.context_from_server.dag_run.logical_date == dag_run.logical_date
         assert callback_request.context_from_server.max_tries == ti.max_tries
 
-    def test_heartbeat_timeout_converges_ti_state_before_next_scan(self, dag_maker, session):
+    def test_heartbeat_timeout_converges_ti_state_before_next_scan(self, dag_maker, session) -> None:
         """A heartbeat-timed-out TI should not be found again on the next scheduler scan."""
         with dag_maker(dag_id="test_heartbeat_timeout_dedupe", session=session):
             EmptyOperator(task_id="test_task", on_failure_callback=lambda context: None)
@@ -13020,7 +13020,7 @@ class TestSchedulerJob:
         )
         assert dispatched_callback == expected_dispatched_callback
 
-    def test_heartbeat_timeout_with_retries_moves_ti_to_retry(self, dag_maker, session):
+    def test_heartbeat_timeout_with_retries_moves_ti_to_retry(self, dag_maker, session) -> None:
         """Sending the heartbeat-timeout callback must not close the purge's session and detach the TI."""
         with dag_maker(dag_id="hb_timeout_with_retries", session=session):
             EmptyOperator(task_id="test_task", retries=1)
@@ -13221,7 +13221,7 @@ class TestSchedulerJob:
         assert all(request.bundle_version == bundle_version for request in requests)
 
     @time_machine.travel(DEFAULT_DATE, tick=False)
-    def test_heartbeat_timeout_preserves_failure_email(self, dag_maker, session):
+    def test_heartbeat_timeout_preserves_failure_email(self, dag_maker, session) -> None:
         """
         The purge path moves the TI out of RUNNING itself, so process_executor_events'
         external-kill email path never sees this TI. The purge path must send the failure
@@ -13426,7 +13426,7 @@ class TestSchedulerJob:
         ).one()
         assert (history.id, history.try_number, history.state) == (old_id, 3, State.FAILED)
 
-    def test_heartbeat_timeout_honors_fail_fast(self, dag_maker, session):
+    def test_heartbeat_timeout_honors_fail_fast(self, dag_maker, session) -> None:
         """
         handle_failure() only stops sibling tasks when ti.task.dag.fail_fast is True, which
         requires ti.task to be loaded. Before the fix, this purge path never loaded ti.task,
@@ -13463,7 +13463,7 @@ class TestSchedulerJob:
         sibling.refresh_from_db(session=session)
         assert sibling.state == TaskInstanceState.FAILED
 
-    def test_heartbeat_timeout_fail_fast_with_task_removed_from_dag(self, dag_maker, session):
+    def test_heartbeat_timeout_fail_fast_with_task_removed_from_dag(self, dag_maker, session) -> None:
         dag_id = "hb_timeout_fail_fast_task_removed"
         with dag_maker(dag_id=dag_id, fail_fast=True, serialized=True):
             EmptyOperator(task_id="t1")
@@ -13506,7 +13506,7 @@ class TestSchedulerJob:
             "victim": TaskInstanceState.RUNNING,
         }
 
-    def test_heartbeat_timeout_skips_ti_completed_concurrently(self, dag_maker, session):
+    def test_heartbeat_timeout_skips_ti_completed_concurrently(self, dag_maker, session) -> None:
         """
         The heartbeat scan and a worker can race: the worker can commit a terminal state (SUCCESS)
         around the same time the scan picks the TI up. The purge must revalidate the committed state
@@ -13548,7 +13548,7 @@ class TestSchedulerJob:
         ti.refresh_from_db(session=session)
         assert ti.state == TaskInstanceState.SUCCESS
 
-    def test_heartbeat_timeout_scan_locks_rows(self, dag_maker, session):
+    def test_heartbeat_timeout_scan_locks_rows(self, dag_maker, session) -> None:
         """
         The heartbeat scan must lock the TI rows (``with_row_locks``, ``of=TI``, ``skip_locked=True``)
         so a worker cannot commit a terminal state on the same TI between the scan and the
@@ -13658,7 +13658,7 @@ class TestSchedulerJob:
         request = mock_executors[0].send_callback.call_args[0][0]
         assert request.ti.map_index == 1
 
-    def test_scheduler_passes_context_from_server_on_task_failure(self, dag_maker, session):
+    def test_scheduler_passes_context_from_server_on_task_failure(self, dag_maker, session) -> None:
         """Test that scheduler passes context_from_server when handling task failures."""
         with dag_maker(dag_id="test_dag", session=session):
             EmptyOperator(task_id="test_task", on_failure_callback=lambda: print("failure"))
@@ -13694,7 +13694,7 @@ class TestSchedulerJob:
         assert callback_request.context_from_server.dag_run.logical_date == dag_run.logical_date
         assert callback_request.context_from_server.max_tries == ti.max_tries
 
-    def test_scheduler_passes_context_from_server_on_dag_timeout(self, dag_maker, session):
+    def test_scheduler_passes_context_from_server_on_dag_timeout(self, dag_maker, session) -> None:
         """Test that scheduler passes context_from_server when DAG times out."""
         from airflow.callbacks.callback_requests import DagCallbackRequest, DagRunContext
 
@@ -13730,7 +13730,7 @@ class TestSchedulerJob:
         )
 
     @mock.patch("airflow.models.dagrun.get_listener_manager")
-    def test_dag_start_notifies_with_started_msg(self, mock_get_listener_manager, dag_maker, session):
+    def test_dag_start_notifies_with_started_msg(self, mock_get_listener_manager, dag_maker, session) -> None:
         """Test that notify_dagrun_state_changed is called with msg='started' when DAG starts."""
         mock_listener_manager = MagicMock()
         mock_get_listener_manager.return_value = mock_listener_manager
@@ -13971,7 +13971,7 @@ class TestSchedulerJob:
         assert {log.team_name for log in logs} == {"testing"}
 
     @mock.patch("airflow.models.Deadline.handle_miss")
-    def test_process_expired_deadlines(self, mock_handle_miss, session, dag_maker):
+    def test_process_expired_deadlines(self, mock_handle_miss, session, dag_maker) -> None:
         """Verify all expired and unhandled deadlines (and only those) are processed by the scheduler."""
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job, num_runs=1, executors=[MockExecutor()])
@@ -14057,7 +14057,7 @@ class TestSchedulerJob:
         assert mock_handle_miss.call_count == 2
 
     @mock.patch("airflow.models.Deadline.handle_miss")
-    def test_process_expired_deadlines_no_deadlines_found(self, mock_handle_miss, session):
+    def test_process_expired_deadlines_no_deadlines_found(self, mock_handle_miss, session) -> None:
         """Test handling when there are no deadlines to process."""
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job, num_runs=1, executors=[MockExecutor()])
@@ -14128,7 +14128,7 @@ class TestSchedulerJob:
 
             mock_handle_miss.assert_not_called()
 
-    def test_emit_dag_runs_metric_aggregate_by_default(self, dag_maker, monkeypatch):
+    def test_emit_dag_runs_metric_aggregate_by_default(self, dag_maker, monkeypatch) -> None:
         """Test that the dagruns running/queued metrics are emitted as untagged aggregates by default."""
         with dag_maker("metric_dag") as dag:
             _ = dag
@@ -14157,7 +14157,7 @@ class TestSchedulerJob:
         assert ("scheduler.dagruns.running", 2.0, None) in recorded
         assert ("scheduler.dagruns.queued", 1.0, None) in recorded
 
-    def test_emit_dag_runs_metric_per_dag_id_when_enabled(self, dag_maker, monkeypatch):
+    def test_emit_dag_runs_metric_per_dag_id_when_enabled(self, dag_maker, monkeypatch) -> None:
         """Test that the dagruns running/queued metrics are tagged by dag_id when opted in."""
         with dag_maker("metric_dag") as dag:
             _ = dag
@@ -14183,7 +14183,7 @@ class TestSchedulerJob:
         assert recorded == [("scheduler.dagruns.running", 2.0, {"dag_id": "metric_dag"})]
 
     # Multi-team scheduling tests
-    def test_multi_team_get_team_names_for_dag_ids_success(self, dag_maker, session):
+    def test_multi_team_get_team_names_for_dag_ids_success(self, dag_maker, session) -> None:
         """Test successful team name resolution for multiple DAG IDs."""
         # Setup test data
         clear_db_teams()
@@ -14218,7 +14218,7 @@ class TestSchedulerJob:
         expected = {"dag_a": "team_a", "dag_b": "team_b", "dag_no_team": None}
         assert result == expected
 
-    def test_multi_team_get_team_names_for_dag_ids_empty_input(self, session):
+    def test_multi_team_get_team_names_for_dag_ids_empty_input(self, session) -> None:
         """Test that empty input returns empty dict."""
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
@@ -14227,7 +14227,7 @@ class TestSchedulerJob:
         assert result == {}
 
     @mock.patch("airflow.jobs.scheduler_job_runner.SchedulerJobRunner.log")
-    def test_multi_team_get_team_names_for_dag_ids_database_error(self, mock_log, dag_maker, session):
+    def test_multi_team_get_team_names_for_dag_ids_database_error(self, mock_log, dag_maker, session) -> None:
         """Test graceful error handling when team resolution fails. This code should _not_ fail the scheduler."""
         with dag_maker(dag_id="dag_test", session=session):
             EmptyOperator(task_id="task")
@@ -14243,7 +14243,7 @@ class TestSchedulerJob:
         assert result == {}
         mock_log.exception.assert_called_once()
 
-    def test_multi_team_get_workload_team_name_success(self, dag_maker, session):
+    def test_multi_team_get_workload_team_name_success(self, dag_maker, session) -> None:
         """Test successful team name resolution for a single task."""
         clear_db_teams()
         clear_db_dag_bundles()
@@ -14269,7 +14269,7 @@ class TestSchedulerJob:
         result = self.job_runner._get_workload_team_name(ti, session=session)
         assert result == "team_a"
 
-    def test_multi_team_get_workload_team_name_no_team(self, dag_maker, session):
+    def test_multi_team_get_workload_team_name_no_team(self, dag_maker, session) -> None:
         """Test team resolution when no team is associated with the DAG."""
         with dag_maker(dag_id="dag_no_team", session=session):
             task = EmptyOperator(task_id="task_no_team")
@@ -14283,7 +14283,7 @@ class TestSchedulerJob:
         result = self.job_runner._get_workload_team_name(ti, session=session)
         assert result is None
 
-    def test_multi_team_get_workload_team_name_database_error(self, dag_maker, session):
+    def test_multi_team_get_workload_team_name_database_error(self, dag_maker, session) -> None:
         """Test graceful error handling when individual task team resolution fails. This code should _not_ fail the scheduler."""
         with dag_maker(dag_id="dag_test", session=session):
             task = EmptyOperator(task_id="task_test")
@@ -14571,7 +14571,7 @@ class TestSchedulerJob:
         assert result == mock_executors[1]
 
     @conf_vars({("core", "multi_team"): "false"})
-    def test_try_to_load_executor_matches_by_classname(self, dag_maker, mock_executors, session):
+    def test_try_to_load_executor_matches_by_classname(self, dag_maker, mock_executors, session) -> None:
         """Test that executor lookup matches by classname when alias and module_path don't match.
 
         This covers the edge case where a user aliases a core executor (e.g.
@@ -14657,7 +14657,7 @@ class TestSchedulerJob:
         assert result == mock_executors[expected_index]
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_multi_team_scheduling_loop_batch_optimization(self, dag_maker, mock_executors, session):
+    def test_multi_team_scheduling_loop_batch_optimization(self, dag_maker, mock_executors, session) -> None:
         """Test that the scheduling loop uses batch team resolution optimization."""
         clear_db_teams()
         clear_db_dag_bundles()
@@ -14707,7 +14707,7 @@ class TestSchedulerJob:
             assert len(res) == 2
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_multi_team_executor_to_tis_batch_optimization(self, dag_maker, mock_executors, session):
+    def test_multi_team_executor_to_tis_batch_optimization(self, dag_maker, mock_executors, session) -> None:
         """Test that executor mapping batches team resolution for task instances."""
         clear_db_teams()
         clear_db_dag_bundles()
@@ -14776,7 +14776,7 @@ class TestSchedulerJob:
 
     @conf_vars({("core", "multi_team"): "true"})
     @mock.patch("airflow._shared.observability.metrics.stats.timing")
-    def test_multi_team_sets_team_name_on_task_instances(self, mock_timing, dag_maker, session):
+    def test_multi_team_sets_team_name_on_task_instances(self, mock_timing, dag_maker, session) -> None:
         """The scheduling loop resolves the bundle's team onto the dag run, so the QUEUED
         state-change metric (emitted via TaskInstance.stats_tags when the workloads are enqueued)
         carries team_name."""
@@ -14818,7 +14818,7 @@ class TestSchedulerJob:
         assert scheduled_calls[0].kwargs["tags"]["team_name"] == "team_a"
 
     @conf_vars({("core", "multi_team"): "true"})
-    def test_do_scheduling_multi_team_schedules_task_instances(self, dag_maker, session):
+    def test_do_scheduling_multi_team_schedules_task_instances(self, dag_maker, session) -> None:
         """Test that _do_scheduling correctly schedules tasks when multi_team is enabled.
 
         Regression test: the multi-team code path used to consume the ScalarResult iterator
@@ -14857,7 +14857,7 @@ class TestSchedulerJob:
 
 @pytest.mark.non_db_test_override
 @pytest.mark.parametrize("state", sorted(TI_METRIC_STATES))
-def test_ti_metric_state_has_legacy_name(state):
+def test_ti_metric_state_has_legacy_name(state) -> None:
     """Plain StatsD drops tags, so a gauge without a legacy name merges every task into one series."""
     metric = MetricsRegistry().get(f"ti.{state}")
     assert metric is not None
@@ -14866,7 +14866,7 @@ def test_ti_metric_state_has_legacy_name(state):
 
 
 @pytest.mark.need_serialized_dag
-def test_schedule_dag_run_with_upstream_skip(dag_maker, session):
+def test_schedule_dag_run_with_upstream_skip(dag_maker, session) -> None:
     """
     Test if _schedule_dag_run puts a task instance into SKIPPED state if any of its
     upstream tasks are skipped according to TriggerRuleDep.
@@ -15005,7 +15005,7 @@ def test_schedule_dag_run_with_upstream_skip(dag_maker, session):
 
 @pytest.mark.usefixtures("disable_load_example")
 @pytest.mark.need_serialized_dag
-def test_create_dagruns_asset_and_time_waits_until_assets_ready(session: Session, dag_maker):
+def test_create_dagruns_asset_and_time_waits_until_assets_ready(session: Session, dag_maker) -> None:
     asset = Asset(uri="test://asset-and-time-waits", name="asset-and-time-waits")
     logical_date = pendulum.datetime(2026, 3, 29, 17, tz="UTC")
     with dag_maker(
@@ -15500,7 +15500,7 @@ def test_create_dagruns_asset_and_time_late_arrival_consumes_only_one_slot(sessi
 @time_machine.travel("2026-03-29 17:30:00+00:00")
 @pytest.mark.usefixtures("disable_load_example")
 @pytest.mark.need_serialized_dag
-def test_create_dagruns_asset_and_time_respects_max_active_runs(session: Session, dag_maker):
+def test_create_dagruns_asset_and_time_respects_max_active_runs(session: Session, dag_maker) -> None:
     """
     Regression test: creating an asset-gated run must update exceeds_max_non_backfill
     so that a follow-up asset event does not bypass max_active_runs. The SQL filter in
@@ -15577,7 +15577,7 @@ def test_create_dagruns_asset_and_time_respects_max_active_runs(session: Session
 @time_machine.travel("2026-03-29 17:30:00+00:00")
 @pytest.mark.usefixtures("disable_load_example")
 @pytest.mark.need_serialized_dag
-def test_create_dagruns_asset_and_time_populates_consumed_asset_events(session: Session, dag_maker):
+def test_create_dagruns_asset_and_time_populates_consumed_asset_events(session: Session, dag_maker) -> None:
     """
     Regression test: asset-gated runs must carry the consumed AssetEvent rows on
     DagRun.consumed_asset_events so that triggering_asset_events templates,
@@ -16005,7 +16005,7 @@ class TestSchedulerJobQueriesCount:
                 raise AssertionError(f"{prefix}\n\n{joined}")
 
 
-def test_mark_backfills_completed(dag_maker, session):
+def test_mark_backfills_completed(dag_maker, session) -> None:
     clear_db_backfills()
     with dag_maker(serialized=True, dag_id="test_mark_backfills_completed", schedule="@daily") as dag:
         BashOperator(task_id="hi", bash_command="echo hi")
@@ -16035,7 +16035,7 @@ def test_mark_backfills_completed(dag_maker, session):
     assert b.completed_at.timestamp() > 0
 
 
-def test_mark_backfills_complete_skips_initializing_backfill(dag_maker, session):
+def test_mark_backfills_complete_skips_initializing_backfill(dag_maker, session) -> None:
     clear_db_backfills()
     dag_id = "test_backfill_race_lifecycle"
     with dag_maker(serialized=True, dag_id=dag_id, schedule="@daily"):
@@ -16086,7 +16086,7 @@ def test_mark_backfills_complete_skips_initializing_backfill(dag_maker, session)
     assert b.completed_at is not None
 
 
-def test_mark_backfills_complete_cleans_orphan_after_cutoff(dag_maker, session):
+def test_mark_backfills_complete_cleans_orphan_after_cutoff(dag_maker, session) -> None:
     """Backfill with no BackfillDagRun rows older than 2 minutes should be auto-completed."""
     clear_db_backfills()
     dag_id = "test_backfill_orphan_cleanup"
@@ -16114,7 +16114,7 @@ def test_mark_backfills_complete_cleans_orphan_after_cutoff(dag_maker, session):
     assert b.completed_at is not None
 
 
-def test_mark_backfills_complete_keeps_old_backfill_with_running_dagruns(dag_maker, session):
+def test_mark_backfills_complete_keeps_old_backfill_with_running_dagruns(dag_maker, session) -> None:
     """Old backfill (>2 min) with running DagRuns must NOT be marked complete."""
     clear_db_backfills()
     dag_id = "test_backfill_old_with_runs"
@@ -16163,7 +16163,7 @@ def test_mark_backfills_complete_keeps_old_backfill_with_running_dagruns(dag_mak
     assert b.completed_at is None
 
 
-def test_mark_backfills_complete_young_backfill_with_finished_runs(dag_maker, session):
+def test_mark_backfills_complete_young_backfill_with_finished_runs(dag_maker, session) -> None:
     """Young backfill (<2 min) with all SUCCESS DagRuns completes immediately."""
     clear_db_backfills()
     dag_id = "test_backfill_young_finished"
@@ -16211,7 +16211,7 @@ def test_mark_backfills_complete_young_backfill_with_finished_runs(dag_maker, se
     assert b.completed_at is not None
 
 
-def test_mark_backfills_complete_multiple_independent(dag_maker, session):
+def test_mark_backfills_complete_multiple_independent(dag_maker, session) -> None:
     """Two backfills: one finished, one running — only the finished one completes."""
     clear_db_backfills()
     with dag_maker(serialized=True, dag_id="dag_finished", schedule="@daily"):
@@ -16691,7 +16691,7 @@ def test_unbatched_asset_runs_drain_backlog_within_limits(
 
 
 @pytest.mark.need_serialized_dag
-def test_unbatched_catchup_backlog_drains_with_multi_asset_condition(dag_maker, session, monkeypatch):
+def test_unbatched_catchup_backlog_drains_with_multi_asset_condition(dag_maker, session, monkeypatch) -> None:
     monkeypatch.setattr(DagModel, "NUM_DAGS_PER_DAGRUN_QUERY", 1)
     # Asset A is scheduled on through an alias, so its backlog can only be matched via the alias.
     asset_a_model = AssetModel(name="backlog-a", uri="test://backlog-a", group="asset")
@@ -16753,7 +16753,7 @@ def test_unbatched_catchup_backlog_drains_with_multi_asset_condition(dag_maker, 
 @pytest.mark.need_serialized_dag
 @mock.patch.object(DagModel, "NUM_DAGS_PER_DAGRUN_QUERY", 3)
 @pytest.mark.parametrize("batch_first_dag", [False, True])
-def test_asset_runs_share_creation_budget(dag_maker, session, batch_first_dag):
+def test_asset_runs_share_creation_budget(dag_maker, session, batch_first_dag) -> None:
     asset = Asset(name="shared-budget")
     dag_ids = ["budget-consumer-1", "budget-consumer-2"]
     for dag_id in dag_ids:
@@ -16985,7 +16985,7 @@ def test_partitioned_dag_with_invalid_params_keeps_its_apdr_pending(dag_maker: D
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_partitioned_dag_run_with_invalid_mapping(dag_maker: DagMaker, session: Session):
+def test_partitioned_dag_run_with_invalid_mapping(dag_maker: DagMaker, session: Session) -> None:
     session.execute(delete(Log))
     asset_1 = Asset(name="asset-1")
     with dag_maker(
@@ -17056,7 +17056,7 @@ def test_partitioned_dag_run_with_invalid_mapping(dag_maker: DagMaker, session: 
 
 
 @pytest.mark.db_test
-def test_create_dag_runs_partitioned_timetable_skips_when_next_fields_none(session):
+def test_create_dag_runs_partitioned_timetable_skips_when_next_fields_none(session) -> None:
     """
     Partitioned timetables may leave next_dagrun / next_dagrun_create_after unset when no run is due.
     The scheduler must skip the Dag without resolving its serialized definition AND log why,
@@ -17092,7 +17092,7 @@ def test_create_dag_runs_partitioned_timetable_skips_when_next_fields_none(sessi
 
 
 @pytest.mark.db_test
-def test_create_dag_runs_partitioned_timetable_proceeds_when_partition_key_set(session):
+def test_create_dag_runs_partitioned_timetable_proceeds_when_partition_key_set(session) -> None:
     runner = SchedulerJobRunner(
         job=Job(job_type=SchedulerJobRunner.job_type), executors=[MockExecutor(do_update=False)]
     )
@@ -17170,7 +17170,7 @@ def test_partitioned_dag_run_with_customized_mapper(
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_consumer_dag_run_partition_date_identity_passthrough(dag_maker: DagMaker, session: Session):
+def test_consumer_dag_run_partition_date_identity_passthrough(dag_maker: DagMaker, session: Session) -> None:
     """IdentityMapper can't reconstruct a date from its key, so the scheduler resolver falls
     back to the producer's source date carried on the APDR and stamps it on the consumer DagRun.
 
@@ -18061,7 +18061,7 @@ def _make_rng_starting_at(index: int) -> random.Random:
 
 @pytest.mark.db_test
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_pending_apdr_claim_locks_rows_with_skip_locked(dag_maker: DagMaker, session: Session):
+def test_pending_apdr_claim_locks_rows_with_skip_locked(dag_maker: DagMaker, session: Session) -> None:
     """
     The pending-APDR claim must lock with ``with_row_locks(skip_locked=True)``
     so HA scheduler replicas don't both grab the same satisfied APDR and race the
@@ -18092,7 +18092,7 @@ def test_pending_apdr_claim_locks_rows_with_skip_locked(dag_maker: DagMaker, ses
 
 @pytest.mark.db_test
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_pending_apdr_claim_checks_the_dag_of_the_locked_row(dag_maker: DagMaker, session: Session):
+def test_pending_apdr_claim_checks_the_dag_of_the_locked_row(dag_maker: DagMaker, session: Session) -> None:
     """
     An id that now belongs to a pending APDR of a paused Dag is not claimed, whatever Dag it belonged to.
 
@@ -18771,7 +18771,7 @@ def _get_cap_reached_levels(caplog) -> list[str]:
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_partition_cap_at_exactly_n_processes_all(dag_maker: DagMaker, session: Session):
+def test_partition_cap_at_exactly_n_processes_all(dag_maker: DagMaker, session: Session) -> None:
     """
     cap == APDR count: every pending APDR fires in a single tick.
 
@@ -18801,7 +18801,7 @@ def test_partition_cap_at_exactly_n_processes_all(dag_maker: DagMaker, session: 
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.usefixtures("clear_asset_partition_rows", "clear_audit_log_rows")
-def test_partition_cap_at_n_minus_one_leaves_one_pending(dag_maker: DagMaker, session: Session):
+def test_partition_cap_at_n_minus_one_leaves_one_pending(dag_maker: DagMaker, session: Session) -> None:
     """
     cap == APDR count - 1: cap APDRs fire, one remains pending and fires on the next tick.
 
@@ -19394,7 +19394,7 @@ def _set_asset_active(*, name: str, uri: str, session: Session, active: bool) ->
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_partitioned_dag_run_skips_when_asset_is_inactive(dag_maker: DagMaker, session: Session):
+def test_partitioned_dag_run_skips_when_asset_is_inactive(dag_maker: DagMaker, session: Session) -> None:
     """
     An otherwise-satisfied APDR does not fire while its upstream asset is inactive.
 
@@ -19425,7 +19425,7 @@ def test_partitioned_dag_run_skips_when_asset_is_inactive(dag_maker: DagMaker, s
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_partitioned_dag_run_resumes_when_asset_reactivates(dag_maker: DagMaker, session: Session):
+def test_partitioned_dag_run_resumes_when_asset_reactivates(dag_maker: DagMaker, session: Session) -> None:
     """
     A frozen APDR fires automatically once its asset is reactivated.
 
@@ -20402,7 +20402,7 @@ def test_partition_oldest_pending_age_is_reset_once_by_a_new_scheduler_with_noth
 
 @pytest.mark.need_serialized_dag
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_partition_loop_without_changes_writes_nothing(dag_maker: DagMaker, session: Session):
+def test_partition_loop_without_changes_writes_nothing(dag_maker: DagMaker, session: Session) -> None:
     """A loop over pending APDRs that nothing changed writes nothing: the rotation lives in memory."""
     _make_blocked_apdrs(
         consumer_dag_id="idle-consumer",
@@ -20464,7 +20464,7 @@ def test_partition_claim_queries_do_not_grow_with_pending_apdrs(
 @pytest.mark.db_test
 @pytest.mark.usefixtures("clear_asset_partition_rows")
 @mock.patch("airflow.jobs.scheduler_job_runner._PARTITION_ELIGIBILITY_CHUNK_SIZE", 2)
-def test_partition_dag_eligibility_is_read_in_chunks(dag_maker: DagMaker, session: Session):
+def test_partition_dag_eligibility_is_read_in_chunks(dag_maker: DagMaker, session: Session) -> None:
     """The eligibility of the Dags with pending APDRs is read in chunks, which bounds the bind parameters of a query."""
     for dag_id in ("chunk-a", "chunk-b", "chunk-c"):
         with dag_maker(dag_id=dag_id, session=session):
@@ -20486,7 +20486,7 @@ def test_partition_dag_eligibility_is_read_in_chunks(dag_maker: DagMaker, sessio
 
 @pytest.mark.db_test
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_partition_full_read_streams_the_pending_ids(dag_maker: DagMaker, session: Session):
+def test_partition_full_read_streams_the_pending_ids(dag_maker: DagMaker, session: Session) -> None:
     """The full read streams the pending ids rather than buffer every row before the ring copies them."""
     with dag_maker(dag_id="stream-consumer", session=session):
         EmptyOperator(task_id="hi")
@@ -20509,7 +20509,7 @@ def test_partition_full_read_streams_the_pending_ids(dag_maker: DagMaker, sessio
 
 @pytest.mark.db_test
 @pytest.mark.usefixtures("clear_asset_partition_rows")
-def test_partition_new_apdrs_take_at_most_half_of_a_loop(dag_maker: DagMaker, session: Session):
+def test_partition_new_apdrs_take_at_most_half_of_a_loop(dag_maker: DagMaker, session: Session) -> None:
     """APDRs not seen before take at most half the per-loop cap, so that the rotation keeps at least half of each loop."""
     with dag_maker(dag_id="fresh-split-consumer", session=session):
         EmptyOperator(task_id="hi")
@@ -20666,7 +20666,7 @@ class TestPartitionRing:
         ring.advance(len(picked), [], now=now)
         return picked
 
-    def test_rows_not_seen_before_are_claimed_ahead_of_the_rotation(self):
+    def test_rows_not_seen_before_are_claimed_ahead_of_the_rotation(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a"), (3, "a")], max_id=3, now=0.0)
         assert self._claim(ring, {"a"}, limit=2) == [1, 2]
@@ -20679,7 +20679,7 @@ class TestPartitionRing:
         assert self._claim(ring, {"a"}, limit=3) == [1, 2, 3]
         assert self._claim(ring, {"a"}, limit=3) == [4, 6, 1]
 
-    def test_refresh_marks_rows_it_had_not_seen_as_new_except_on_the_first_read(self):
+    def test_refresh_marks_rows_it_had_not_seen_as_new_except_on_the_first_read(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(2, "a"), (5, "a")], max_id=5, now=0.0)
         assert ring.fresh == []
@@ -20691,20 +20691,20 @@ class TestPartitionRing:
         assert ring.gone == set()
         assert ring.max_seen == 6
 
-    def test_rows_of_ineligible_dags_are_skipped_without_counting_towards_the_limit(self):
+    def test_rows_of_ineligible_dags_are_skipped_without_counting_towards_the_limit(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "paused"), (2, "paused"), (3, "paused"), (4, "a")], max_id=4, now=0.0)
 
         assert self._claim(ring, {"a"}, limit=1) == [4]
 
-    def test_rows_fired_or_deleted_are_skipped_until_the_next_full_read(self):
+    def test_rows_fired_or_deleted_are_skipped_until_the_next_full_read(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a"), (3, "a")], max_id=3, now=0.0)
         ring.discard([2])
 
         assert self._claim(ring, {"a"}) == [1, 3]
 
-    def test_rows_not_seen_before_take_at_most_the_fresh_limit(self):
+    def test_rows_not_seen_before_take_at_most_the_fresh_limit(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a"), (3, "a"), (4, "a")], max_id=4, now=0.0)
         assert self._claim(ring, {"a"}, limit=2) == [1, 2]
@@ -20712,7 +20712,7 @@ class TestPartitionRing:
 
         assert self._claim(ring, {"a"}, limit=4, fresh_limit=2) == [5, 6, 3, 4]
 
-    def test_rotation_stays_in_id_order_when_a_lower_id_is_read_after_a_higher_one(self):
+    def test_rotation_stays_in_id_order_when_a_lower_id_is_read_after_a_higher_one(self) -> None:
         # Row 3 committed between the read of the table's highest id (1) and the read of the pending
         # rows, and row 2 after both: the tail read returns row 2 after the full read returned row 3.
         ring = _PartitionRing(rng=_make_rng_starting_at(1))
@@ -20722,7 +20722,7 @@ class TestPartitionRing:
 
         assert self._claim(ring, {"a"}, limit=2, fresh_limit=0) == [1, 2]
 
-    def test_rewind_undoes_the_progress_since_the_last_commit(self):
+    def test_rewind_undoes_the_progress_since_the_last_commit(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a"), (3, "a"), (4, "a")], max_id=4, now=0.0)
         assert self._claim(ring, {"a"}, limit=2) == [1, 2]
@@ -20737,7 +20737,7 @@ class TestPartitionRing:
         # The row read since the commit is new again, and the rows claimed since then are claimed again.
         assert self._claim(ring, {"a"}, limit=3) == [5, 3, 4]
 
-    def test_rows_claimed_in_a_committed_loop_are_not_new_again(self):
+    def test_rows_claimed_in_a_committed_loop_are_not_new_again(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a"), (3, "a"), (4, "a")], max_id=4, now=0.0)
         assert self._claim(ring, {"a"}, limit=2, fresh_limit=1) == [1, 2]
@@ -20751,7 +20751,7 @@ class TestPartitionRing:
         # Row 5 is not claimed as new again: it waits for the next pass, which starts at row 1.
         assert self._claim(ring, {"a"}, limit=2, fresh_limit=1) == [4, 1]
 
-    def test_rows_a_full_read_found_new_stay_new_after_a_rewind(self):
+    def test_rows_a_full_read_found_new_stay_new_after_a_rewind(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a"), (3, "a")], max_id=3, now=0.0)
         assert self._claim(ring, {"a"}, limit=1, fresh_limit=1) == [1]
@@ -20763,7 +20763,7 @@ class TestPartitionRing:
 
         assert self._claim(ring, {"a"}, limit=2, fresh_limit=1) == [4, 2]
 
-    def test_rows_not_seen_before_are_claimed_in_id_order(self):
+    def test_rows_not_seen_before_are_claimed_in_id_order(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a")], max_id=1, now=0.0)
         self._claim(ring, {"a"}, limit=1, fresh_limit=0)
@@ -20773,7 +20773,7 @@ class TestPartitionRing:
 
         assert self._claim(ring, {"a"}, limit=1, fresh_limit=1) == [4]
 
-    def test_new_rows_of_an_ineligible_dag_take_no_slot(self):
+    def test_new_rows_of_an_ineligible_dag_take_no_slot(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a")], max_id=1, now=0.0)
         assert self._claim(ring, {"a"}, limit=2, fresh_limit=1) == [1]
@@ -20781,14 +20781,14 @@ class TestPartitionRing:
 
         assert self._claim(ring, {"a"}, limit=2, fresh_limit=1) == [3, 1]
 
-    def test_rows_of_a_dag_that_leaves_the_eligible_set_leave_the_rotation(self):
+    def test_rows_of_a_dag_that_leaves_the_eligible_set_leave_the_rotation(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "b")], max_id=2, now=0.0)
         assert self._claim(ring, {"a", "b"}, limit=2, fresh_limit=0) == [1, 2]
 
         assert self._claim(ring, {"a"}, limit=2, fresh_limit=0) == [1]
 
-    def test_rows_of_a_dag_that_becomes_eligible_join_the_rotation_in_id_order(self):
+    def test_rows_of_a_dag_that_becomes_eligible_join_the_rotation_in_id_order(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         rows = [(apdr_id, "b" if apdr_id % 2 == 0 and apdr_id <= 20 else "a") for apdr_id in range(1, 24)]
         ring.refresh(rows, max_id=len(rows), now=0.0)
@@ -20798,7 +20798,7 @@ class TestPartitionRing:
 
         assert claimed == [apdr_id for apdr_id, _ in rows][1:] + [1]
 
-    def test_full_read_while_a_dag_becomes_eligible_rebuilds_the_rotation(self):
+    def test_full_read_while_a_dag_becomes_eligible_rebuilds_the_rotation(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a"), (3, "b")], max_id=3, now=0.0)
         assert self._claim(ring, {"a"}, limit=1, fresh_limit=0) == [1]
@@ -20807,7 +20807,7 @@ class TestPartitionRing:
 
         assert self._claim(ring, {"a", "b"}, limit=10, fresh_limit=0) == [2, 3, 4]
 
-    def test_rewind_undoes_the_pass_bookkeeping(self):
+    def test_rewind_undoes_the_pass_bookkeeping(self) -> None:
         base = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
         created = {1: base + timedelta(minutes=30), 2: base, 3: base + timedelta(minutes=45)}
         apdrs = {
@@ -20836,7 +20836,7 @@ class TestPartitionRing:
 
         assert reported == [None, None, (1, 1.0, base), None, (2, 2.0, base)]
 
-    def test_rewind_drops_a_pass_that_the_rolled_back_loop_ended(self):
+    def test_rewind_drops_a_pass_that_the_rolled_back_loop_ended(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a")], max_id=2, now=0.0)
         ring.advance(len(ring.pick({"a"}, limit=2, fresh_limit=0)), [], now=1.0)
@@ -20849,7 +20849,7 @@ class TestPartitionRing:
 
         assert ring.commit() is None
 
-    def test_loops_with_nothing_eligible_are_not_counted_in_a_pass(self):
+    def test_loops_with_nothing_eligible_are_not_counted_in_a_pass(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a"), (3, "a")], max_id=3, now=0.0)
         reported = []
@@ -20862,7 +20862,7 @@ class TestPartitionRing:
         # The pass interrupted by the pause is not reported, rather than as a pass that spans the pause.
         assert [pass_.loops for pass_ in reported if pass_] == [1, 1, 2, 1]
 
-    def test_a_pass_ends_when_the_rotation_reaches_its_end_and_the_first_pass_is_not_reported(self):
+    def test_a_pass_ends_when_the_rotation_reaches_its_end_and_the_first_pass_is_not_reported(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(1))
         ring.refresh([(1, "a"), (2, "a"), (3, "a")], max_id=3, now=0.0)
         reported = []
@@ -20875,7 +20875,7 @@ class TestPartitionRing:
         # the end), [2, 3] (reaches the end), [1, 2].
         assert reported == [None, None, (2, 2.0, None), (1, 1.0, None), None]
 
-    def test_a_pass_ends_at_the_highest_id_it_started_with_while_new_rows_keep_arriving(self):
+    def test_a_pass_ends_at_the_highest_id_it_started_with_while_new_rows_keep_arriving(self) -> None:
         # Two new rows per loop that stay pending take the two new-row slots, and the rotation gets
         # the other two: an end that moved with the new rows would never be reached.
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
@@ -20892,7 +20892,7 @@ class TestPartitionRing:
         # covers the rows pending when it started (10, then 20), which double meanwhile.
         assert [pass_.loops for pass_ in reported if pass_] == [5, 10]
 
-    def test_rewind_restores_the_end_of_the_pass_in_progress(self):
+    def test_rewind_restores_the_end_of_the_pass_in_progress(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a")], max_id=2, now=0.0)
         self._claim(ring, {"a"}, limit=2, fresh_limit=0)
@@ -20906,7 +20906,7 @@ class TestPartitionRing:
 
         assert ring.pass_end == 2
 
-    def test_a_row_the_next_pass_skips_after_the_end_counts_towards_its_oldest(self):
+    def test_a_row_the_next_pass_skips_after_the_end_counts_towards_its_oldest(self) -> None:
         base = datetime.datetime(2026, 1, 1, tzinfo=datetime.UTC)
         apdrs = {
             19: AssetPartitionDagRun(id=19, target_dag_id="a", partition_key="k19", created_at=base),
@@ -20947,7 +20947,7 @@ class TestPartitionRing:
 
         assert [pass_.loops for pass_ in reported if pass_] == [1, 1, 1]
 
-    def test_a_pick_that_stops_before_rows_fired_since_the_last_full_read_reaches_the_end(self):
+    def test_a_pick_that_stops_before_rows_fired_since_the_last_full_read_reaches_the_end(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(apdr_id, "a") for apdr_id in range(1, 6)], max_id=5, now=0.0)
         reported = []
@@ -20979,7 +20979,7 @@ class TestPartitionRing:
 
         assert ring.fresh == []
 
-    def test_a_pass_interrupted_in_a_rolled_back_loop_stays_interrupted(self):
+    def test_a_pass_interrupted_in_a_rolled_back_loop_stays_interrupted(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(1, "a"), (2, "a")], max_id=2, now=0.0)
         for now in (1.0, 2.0):
@@ -20995,7 +20995,7 @@ class TestPartitionRing:
 
         assert ring.commit() is None
 
-    def test_rows_not_seen_before_stay_new_beyond_the_pick_limit(self):
+    def test_rows_not_seen_before_stay_new_beyond_the_pick_limit(self) -> None:
         ring = _PartitionRing(rng=_make_rng_starting_at(0))
         ring.refresh([(apdr_id, "a") for apdr_id in range(1, 21)], max_id=20, now=0.0)
         ring.add_tail([(apdr_id, "a", None) for apdr_id in range(21, 31)])
@@ -21135,7 +21135,7 @@ class TestSchedulerCallbackBundleInfoDagVersionNullable:
             pytest.param("custom-bundle", "v99.0", id="custom"),
         ],
     )
-    def test_bundle_info_from_dag_version_when_present(self, dv_bundle_name, dv_bundle_version):
+    def test_bundle_info_from_dag_version_when_present(self, dv_bundle_name, dv_bundle_version) -> None:
         """When dag_version is set, bundle info must come from it."""
         dv = _make_dag_version(bundle_name=dv_bundle_name, bundle_version=dv_bundle_version)
         ti = _make_ti_with_dag_version(dag_version=dv, dag_model_bundle_name="SHOULD-NOT-USE")
@@ -21173,7 +21173,7 @@ class TestSchedulerCallbackBundleInfoDagVersionNullable:
             pytest.param(False, id="dag_version_none"),
         ],
     )
-    def test_no_attribute_error_regardless_of_dag_version(self, dag_version_present):
+    def test_no_attribute_error_regardless_of_dag_version(self, dag_version_present) -> None:
         """
         The old code crashed with AttributeError when ti.dag_version was None.
         The new fallback must never raise regardless of dag_version state.
@@ -21188,7 +21188,7 @@ class TestSchedulerCallbackBundleInfoDagVersionNullable:
 
     # ── Precedence: dag_version wins over fallback ─────────────────────────
 
-    def test_dag_version_takes_precedence_over_fallback_values(self):
+    def test_dag_version_takes_precedence_over_fallback_values(self) -> None:
         """When dag_version is set, dag_model/dag_run fallbacks must NOT be used."""
         dv = _make_dag_version(bundle_name="preferred-bundle", bundle_version="preferred-v1")
         ti = _make_ti_with_dag_version(
@@ -21200,7 +21200,7 @@ class TestSchedulerCallbackBundleInfoDagVersionNullable:
         assert _extract_bundle_name(ti) == "preferred-bundle"
         assert _extract_bundle_version(ti) == "preferred-v1"
 
-    def test_fallback_values_used_only_when_dag_version_is_none(self):
+    def test_fallback_values_used_only_when_dag_version_is_none(self) -> None:
         """When dag_version is None, fallback values must be used."""
         ti = _make_ti_with_dag_version(
             dag_version=None,
@@ -21211,7 +21211,7 @@ class TestSchedulerCallbackBundleInfoDagVersionNullable:
         assert _extract_bundle_name(ti) == "fallback-bundle"
         assert _extract_bundle_version(ti) == "fallback-v1"
 
-    def test_unpinned_dag_run_overrides_dag_version_bundle_version(self):
+    def test_unpinned_dag_run_overrides_dag_version_bundle_version(self) -> None:
         """
         When dag_run.bundle_version is None (e.g. dag.disable_bundle_versioning=True
         leaves it unpinned even though DagVersion was written with a SHA), the
@@ -21269,7 +21269,7 @@ class TestDispatchConnectionTests:
             "AIRFLOW__CONNECTION_TEST__TIMEOUT": "60",
         },
     )
-    def test_dispatch_pending_tests(self, scheduler_job_runner_for_connection_tests, session):
+    def test_dispatch_pending_tests(self, scheduler_job_runner_for_connection_tests, session) -> None:
         """Pending connection tests are dispatched to a supporting executor."""
         ct = ConnectionTestRequest(conn_type="test_type", connection_id="test_conn")
         session.add(ct)
@@ -21297,7 +21297,7 @@ class TestDispatchConnectionTests:
             "AIRFLOW__CONNECTION_TEST__TIMEOUT": "60",
         },
     )
-    def test_dispatch_reads_team_from_row(self, scheduler_job_runner_for_connection_tests, session):
+    def test_dispatch_reads_team_from_row(self, scheduler_job_runner_for_connection_tests, session) -> None:
         """In multi-team mode the executor is loaded for the team persisted on the row."""
         runner = scheduler_job_runner_for_connection_tests
         runner._multi_team = True
@@ -21530,7 +21530,7 @@ class TestDispatchConnectionTests:
             "AIRFLOW__CONNECTION_TEST__TIMEOUT": "60",
         },
     )
-    def test_dispatch_executor_matched_by_alias(self, session):
+    def test_dispatch_executor_matched_by_alias(self, session) -> None:
         """When executor is specified, the executor whose name.alias matches is selected."""
         session.execute(delete(ConnectionTestRequest))
         session.commit()
@@ -21561,7 +21561,7 @@ class TestDispatchConnectionTests:
             "AIRFLOW__CONNECTION_TEST__TIMEOUT": "60",
         },
     )
-    def test_dispatch_executor_matched_by_module_path(self, session):
+    def test_dispatch_executor_matched_by_module_path(self, session) -> None:
         """When executor is specified by module_path, the matching executor is selected."""
         session.execute(delete(ConnectionTestRequest))
         session.commit()
@@ -21587,7 +21587,7 @@ class TestDispatchConnectionTests:
         assert len(executor_b.executor_queues[WorkloadType.TEST_CONNECTION]) == 1
         assert len(executor_a.executor_queues[WorkloadType.TEST_CONNECTION]) == 0
 
-    def test_dispatch_executor_matched_by_class_name(self, session):
+    def test_dispatch_executor_matched_by_class_name(self, session) -> None:
         """When executor is specified by class name only, the matching executor is selected."""
         session.execute(delete(ConnectionTestRequest))
         session.commit()
@@ -21641,7 +21641,7 @@ class TestDispatchConnectionTests:
 
 class TestReapStaleConnectionTests:
     @mock.patch.dict(os.environ, {"AIRFLOW__CONNECTION_TEST__TIMEOUT": "60"})
-    def test_reap_stale_queued_test(self, scheduler_job_runner_for_connection_tests, session):
+    def test_reap_stale_queued_test(self, scheduler_job_runner_for_connection_tests, session) -> None:
         """Stale QUEUED tests are marked as FAILED by the reaper."""
         initial_time = timezone.utcnow()
 
@@ -21681,7 +21681,7 @@ class TestReapStaleConnectionTests:
         assert ct.state == ConnectionTestState.FAILED
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CONNECTION_TEST__TIMEOUT": "60"})
-    def test_does_not_reap_fresh_tests(self, scheduler_job_runner_for_connection_tests, session):
+    def test_does_not_reap_fresh_tests(self, scheduler_job_runner_for_connection_tests, session) -> None:
         """Fresh QUEUED tests are not reaped."""
         ct = ConnectionTestRequest(conn_type="test_type", connection_id="test_conn")
         ct.state = ConnectionTestState.QUEUED
@@ -21695,7 +21695,7 @@ class TestReapStaleConnectionTests:
         assert ct.state == ConnectionTestState.QUEUED
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CONNECTION_TEST__TIMEOUT": "60"})
-    def test_reap_stale_running_test(self, scheduler_job_runner_for_connection_tests, session):
+    def test_reap_stale_running_test(self, scheduler_job_runner_for_connection_tests, session) -> None:
         """Stale RUNNING tests are also reaped by the reaper."""
         initial_time = timezone.utcnow()
         with time_machine.travel(initial_time, tick=False):
@@ -21713,7 +21713,7 @@ class TestReapStaleConnectionTests:
         assert "timed out" in ct.result_message
 
     @mock.patch.dict(os.environ, {"AIRFLOW__CONNECTION_TEST__TIMEOUT": "60"})
-    def test_reaper_ignores_terminal_states(self, scheduler_job_runner_for_connection_tests, session):
+    def test_reaper_ignores_terminal_states(self, scheduler_job_runner_for_connection_tests, session) -> None:
         """Tests in terminal states (SUCCESS, FAILED) are not touched by the reaper."""
         initial_time = timezone.utcnow()
         with time_machine.travel(initial_time, tick=False):
@@ -21933,7 +21933,7 @@ _CARRIED_DATE = datetime.datetime(2026, 5, 20, 1, 0, 0, tzinfo=datetime.UTC)
         ),
     ],
 )
-def test_resolve_partition_date(mappers, partition_key, carried_partition_date, expected):
+def test_resolve_partition_date(mappers, partition_key, carried_partition_date, expected) -> None:
     """_resolve_partition_date over mapper compositions: temporal / fan-out / agree / conflict / failure.
 
     The carried date (the producer's source date stamped on the APDR, set only for IdentityMapper)
@@ -21968,7 +21968,7 @@ class TestSchedulerObservabilityMetrics:
 
     # --- scheduler.loop_exceptions ---
 
-    def test_loop_exceptions_incr_on_scheduler_loop_failure(self):
+    def test_loop_exceptions_incr_on_scheduler_loop_failure(self) -> None:
         """scheduler.loop_exceptions is emitted with exception_class tag when _run_scheduler_loop raises."""
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
@@ -21985,7 +21985,7 @@ class TestSchedulerObservabilityMetrics:
 
         mock_stats.incr.assert_any_call("scheduler.loop_exceptions", tags={"exception_class": "RuntimeError"})
 
-    def test_loop_exceptions_not_emitted_on_clean_exit(self):
+    def test_loop_exceptions_not_emitted_on_clean_exit(self) -> None:
         """scheduler.loop_exceptions is NOT emitted when _run_scheduler_loop returns normally."""
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
@@ -22004,7 +22004,7 @@ class TestSchedulerObservabilityMetrics:
 
     # --- scheduler.executor_events.{batch_size,processed,failed} ---
 
-    def test_executor_events_batch_metrics_emitted_on_success(self):
+    def test_executor_events_batch_metrics_emitted_on_success(self) -> None:
         """batch_size gauge and processed counter are emitted via the early-return path."""
         # Empty event buffer → tis_with_right_state is empty → early return with num_events=0
         mock_executor = MagicMock(spec=BaseExecutor)
@@ -22019,7 +22019,7 @@ class TestSchedulerObservabilityMetrics:
         mock_stats.gauge.assert_called_once_with("scheduler.executor_events.batch_size", 0)
         mock_stats.incr.assert_called_once_with("scheduler.executor_events.processed", 0)
 
-    def test_executor_events_failed_metric_emitted_on_exception(self):
+    def test_executor_events_failed_metric_emitted_on_exception(self) -> None:
         """failed counter is emitted in _process_executor_events when process_executor_events raises."""
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
@@ -22040,7 +22040,7 @@ class TestSchedulerObservabilityMetrics:
 
     # --- scheduler.zombies.detected ---
 
-    def test_zombies_detected_heartbeat_timeout_emitted(self):
+    def test_zombies_detected_heartbeat_timeout_emitted(self) -> None:
         """scheduler.zombies.detected{reason:heartbeat_timeout} is emitted when zombies are found."""
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)
@@ -22065,7 +22065,7 @@ class TestSchedulerObservabilityMetrics:
             "scheduler.zombies.detected", 3, tags={"reason": "heartbeat_timeout"}
         )
 
-    def test_zombies_detected_not_emitted_when_no_heartbeat_timeout(self):
+    def test_zombies_detected_not_emitted_when_no_heartbeat_timeout(self) -> None:
         """scheduler.zombies.detected is NOT emitted when no zombie task instances are found."""
         scheduler_job = Job()
         self.job_runner = SchedulerJobRunner(job=scheduler_job)

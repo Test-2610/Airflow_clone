@@ -58,7 +58,7 @@ def queued_callback(session):
 
 
 class TestRunCallback:
-    def test_run_is_single_use(self, client, session, queued_callback):
+    def test_run_is_single_use(self, client, session, queued_callback) -> None:
         """First call moves QUEUED -> RUNNING and swaps the token; a replay is rejected with 409."""
         response = client.patch(f"/execution/callbacks/{queued_callback.id}/run")
 
@@ -78,7 +78,7 @@ class TestRunCallback:
         assert detail["previous_state"] == CallbackState.RUNNING
 
     @pytest.mark.parametrize("state", [CallbackState.SUCCESS, CallbackState.FAILED, CallbackState.PENDING])
-    def test_run_rejects_non_queued_state(self, client, session, queued_callback, state):
+    def test_run_rejects_non_queued_state(self, client, session, queued_callback, state) -> None:
         """The token can only be exchanged while the callback is QUEUED."""
         queued_callback.state = state
         session.commit()
@@ -87,7 +87,7 @@ class TestRunCallback:
         assert response.status_code == 409
         assert response.json()["detail"]["reason"] == "invalid_state"
 
-    def test_run_returns_404_for_nonexistent(self, client):
+    def test_run_returns_404_for_nonexistent(self, client) -> None:
         """Exchanging a token for an unknown callback returns 404."""
         response = client.patch("/execution/callbacks/00000000-0000-0000-0000-000000000000/run")
         assert response.status_code == 404
@@ -147,7 +147,7 @@ class TestUpdateCallbackState:
         assert running_callback.state == state
         assert running_callback.output == output
 
-    def test_output_is_left_alone_when_omitted(self, client, session, running_callback):
+    def test_output_is_left_alone_when_omitted(self, client, session, running_callback) -> None:
         running_callback.output = "captured earlier"
         session.commit()
 
@@ -162,7 +162,7 @@ class TestUpdateCallbackState:
         "state",
         [CallbackState.QUEUED, CallbackState.PENDING, CallbackState.FAILED],
     )
-    def test_only_a_running_callback_can_be_reported(self, client, session, running_callback, state):
+    def test_only_a_running_callback_can_be_reported(self, client, session, running_callback, state) -> None:
         """A row that is neither RUNNING nor already in the reported state is refused."""
         running_callback.state = state
         session.commit()
@@ -215,7 +215,7 @@ class TestUpdateCallbackState:
         assert running_callback.state == CallbackState.FAILED
         assert running_callback.output == "exited with code 3"
 
-    def test_returns_404_for_nonexistent(self, client):
+    def test_returns_404_for_nonexistent(self, client) -> None:
         response = client.patch(
             "/execution/callbacks/00000000-0000-0000-0000-000000000000/state",
             json={"state": "success"},
@@ -231,7 +231,7 @@ class TestUpdateCallbackState:
             pytest.param({}, id="missing-state"),
         ],
     )
-    def test_rejects_a_malformed_payload(self, client, running_callback, body):
+    def test_rejects_a_malformed_payload(self, client, running_callback, body) -> None:
         response = client.patch(f"/execution/callbacks/{running_callback.id}/state", json=body)
         assert response.status_code == 422
 

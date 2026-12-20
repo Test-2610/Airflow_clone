@@ -84,7 +84,7 @@ def clean_db():
 
 
 @pytest.mark.parametrize("dep_on_past", [True, False])
-def test_reverse_and_depends_on_past_fails(dep_on_past, dag_maker, session):
+def test_reverse_and_depends_on_past_fails(dep_on_past, dag_maker, session) -> None:
     with dag_maker() as dag:
         PythonOperator(task_id="hi", python_callable=print, depends_on_past=dep_on_past)
     session.commit()
@@ -113,7 +113,7 @@ def test_reverse_and_depends_on_past_fails(dep_on_past, dag_maker, session):
 
 @pytest.mark.parametrize("reverse", [True, False])
 @pytest.mark.parametrize("existing", [["2021-01-02", "2021-01-03"], []])
-def test_create_backfill_simple(reverse, existing, dag_maker, session):
+def test_create_backfill_simple(reverse, existing, dag_maker, session) -> None:
     """
     Verify simple case behavior.
 
@@ -289,7 +289,7 @@ def test_create_backfill_keeps_dag_row_available_until_runs_are_created(
 
 
 @pytest.mark.parametrize("run_on_latest_version", [True, False])
-def test_create_backfill_clear_existing_bundle_version(dag_maker, session, run_on_latest_version):
+def test_create_backfill_clear_existing_bundle_version(dag_maker, session, run_on_latest_version) -> None:
     """
     Verify that when backfill clears an existing dag run, bundle version is cleared.
     """
@@ -370,7 +370,7 @@ def test_create_backfill_clear_existing_bundle_version(dag_maker, session, run_o
         pendulum.parse("2026-02-20"),
     ],
 )
-def test_create_backfill_partitioned(reverse, existing, start_date, dag_maker, session):
+def test_create_backfill_partitioned(reverse, existing, start_date, dag_maker, session) -> None:
     """Verify partitioned backfill creates new runs per partition."""
     with dag_maker(schedule=CronPartitionTimetable("0 0 * * *", timezone="Asia/Taipei")) as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -435,7 +435,7 @@ def test_create_backfill_partitioned(reverse, existing, start_date, dag_maker, s
     assert [x.partition_date for x in dag_runs] == [partition_date_by_key[x.partition_key] for x in dag_runs]
 
 
-def test_create_backfill_partitioned_key_uses_timetable_timezone(dag_maker, session):
+def test_create_backfill_partitioned_key_uses_timetable_timezone(dag_maker, session) -> None:
     """partition_key is labelled in the timetable timezone, not UTC.
 
     An Asia/Taipei midnight partition is the 16:00Z instant of the previous UTC day, so its
@@ -462,7 +462,7 @@ def test_create_backfill_partitioned_key_uses_timetable_timezone(dag_maker, sess
     assert [x.partition_date for x in dag_runs] == [pendulum.datetime(2026, 2, 17, 16, tz="UTC")]
 
 
-def test_backfill_partitioned_does_not_duplicate_legacy_utc_keyed_run(dag_maker, session):
+def test_backfill_partitioned_does_not_duplicate_legacy_utc_keyed_run(dag_maker, session) -> None:
     """A backfill must not duplicate a run that was keyed with the old UTC-instant label.
 
     CronPartitionTimetable shipped in 3.2.0/3.2.1 formatting partition_key off the UTC
@@ -529,7 +529,7 @@ def test_backfill_partitioned_does_not_duplicate_legacy_utc_keyed_run(dag_maker,
         ),
     ],
 )
-def test_backfill_partitioned_unfinished_run_is_in_flight(dag_maker, session, runs):
+def test_backfill_partitioned_unfinished_run_is_in_flight(dag_maker, session, runs) -> None:
     """Any queued or running run of the partition blocks reprocessing, whatever its timestamps."""
     with dag_maker(schedule=CronPartitionTimetable("0 0 * * *", timezone="UTC")) as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -592,7 +592,7 @@ def test_backfill_partitioned_unfinished_run_is_in_flight(dag_maker, session, ru
         (ReprocessBehavior.COMPLETED, 6, {"2021-01-07": "in flight"}),
     ],
 )
-def test_reprocess_behavior(reprocess_behavior, num_in_b, exc_reasons, dag_maker, session):
+def test_reprocess_behavior(reprocess_behavior, num_in_b, exc_reasons, dag_maker, session) -> None:
     """
     We have two modes whereby when there's an existing run(s) in the range
     of the backfill, we will clear an existing run.
@@ -683,7 +683,7 @@ def test_reprocess_behavior(reprocess_behavior, num_in_b, exc_reasons, dag_maker
     "reprocess_behavior",
     [ReprocessBehavior.FAILED, ReprocessBehavior.COMPLETED],
 )
-def test_backfill_conf_overrides_existing_dag_run(reprocess_behavior, dag_maker, session):
+def test_backfill_conf_overrides_existing_dag_run(reprocess_behavior, dag_maker, session) -> None:
     """When reprocessing an existing DagRun, the backfill's dag_run_conf should override the existing conf."""
     with dag_maker(schedule="@daily") as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -728,7 +728,7 @@ def test_backfill_conf_overrides_existing_dag_run(reprocess_behavior, dag_maker,
     assert all(x.conf == new_conf for x in all_backfill_runs)
 
 
-def test_backfill_none_conf_preserves_existing_dag_run_conf(dag_maker, session):
+def test_backfill_none_conf_preserves_existing_dag_run_conf(dag_maker, session) -> None:
     """When backfill dag_run_conf is None, existing DagRun conf should be preserved."""
     with dag_maker(schedule="@daily") as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -766,7 +766,7 @@ def test_backfill_none_conf_preserves_existing_dag_run_conf(dag_maker, session):
     assert reprocessed_dr.conf == original_conf
 
 
-def test_backfill_empty_conf_overrides_existing_dag_run(dag_maker, session):
+def test_backfill_empty_conf_overrides_existing_dag_run(dag_maker, session) -> None:
     """When backfill dag_run_conf is {}, existing DagRun conf should be updated to {}."""
     with dag_maker(schedule="@daily") as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -805,7 +805,7 @@ def test_backfill_empty_conf_overrides_existing_dag_run(dag_maker, session):
 
 @mock.patch.object(settings.task_instance_mutation_hook, "is_noop", False)
 @mock.patch.object(get_policy_plugin_manager().hook, "task_instance_mutation_hook", autospec=True)
-def test_reprocessed_dag_run_mutation_hook_sees_backfill(mock_hook, dag_maker, session):
+def test_reprocessed_dag_run_mutation_hook_sees_backfill(mock_hook, dag_maker, session) -> None:
     """The mutation hook re-run when clearing a reprocessed run sees the backfill's run_type and conf."""
     with dag_maker(schedule="@daily") as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -853,7 +853,7 @@ def test_reprocessed_dag_run_mutation_hook_sees_backfill(mock_hook, dag_maker, s
     assert queue == "backfill_q"
 
 
-def test_backfill_rejects_invalid_conf(dag_maker, session):
+def test_backfill_rejects_invalid_conf(dag_maker, session) -> None:
     """Backfill with invalid conf should fail validation before creating any runs."""
 
     with dag_maker(
@@ -877,7 +877,7 @@ def test_backfill_rejects_invalid_conf(dag_maker, session):
     assert session.scalar(select(DagRun).where(DagRun.dag_id == dag.dag_id)) is None
 
 
-def test_backfill_without_conf_rejects_invalid_stored_default(dag_maker, session):
+def test_backfill_without_conf_rejects_invalid_stored_default(dag_maker, session) -> None:
     """A stored invalid default must fail validation even when no conf is given, before any row is written."""
 
     with dag_maker(schedule="@daily") as dag:
@@ -899,7 +899,7 @@ def test_backfill_without_conf_rejects_invalid_stored_default(dag_maker, session
     assert session.scalar(select(Backfill).where(Backfill.dag_id == dag.dag_id)) is None
 
 
-def test_do_dry_run_rejects_invalid_conf(dag_maker, session):
+def test_do_dry_run_rejects_invalid_conf(dag_maker, session) -> None:
     """Dry run with invalid conf should fail validation."""
 
     with dag_maker(
@@ -922,7 +922,7 @@ def test_do_dry_run_rejects_invalid_conf(dag_maker, session):
         )
 
 
-def test_params_stored_correctly(dag_maker, session):
+def test_params_stored_correctly(dag_maker, session) -> None:
     with dag_maker(schedule="@daily") as dag:
         PythonOperator(task_id="hi", python_callable=print)
     b = _create_backfill(
@@ -947,7 +947,7 @@ def test_params_stored_correctly(dag_maker, session):
     )
 
 
-def test_active_dag_run(dag_maker, session):
+def test_active_dag_run(dag_maker, session) -> None:
     with dag_maker(schedule="@daily") as dag:
         PythonOperator(task_id="hi", python_callable=print)
     session.commit()
@@ -1076,7 +1076,7 @@ def test_ignore_first_depends_on_past(first_run_type, days_between, catchup, is_
 
 @pytest.mark.parametrize("behavior", [None, *ReprocessBehavior])
 @pytest.mark.parametrize("dep_on_past", [True, False])
-def test_depends_on_past_requires_reprocess_failed(dep_on_past, behavior, dag_maker):
+def test_depends_on_past_requires_reprocess_failed(dep_on_past, behavior, dag_maker) -> None:
     with dag_maker(dag_id="abc123", serialized=True, catchup=True) as dag:
         PythonOperator(
             task_id="dep_on_past",
@@ -1104,7 +1104,7 @@ def test_depends_on_past_requires_reprocess_failed(dep_on_past, behavior, dag_ma
         )
 
 
-def test_get_latest_dag_run_row_partitioned(session: Session):
+def test_get_latest_dag_run_row_partitioned(session: Session) -> None:
     """Deduplication matches on partition_date, independent of the partition_key string.
 
     The seeded runs stand in for historical scheduled runs keyed with the UTC-instant label
@@ -1169,7 +1169,7 @@ def test_get_latest_dag_run_row_partitioned(session: Session):
         ),
     ],
 )
-def test_create_backfill_non_periodic_schedule_rejected(schedule, dag_kwargs, dag_maker, session):
+def test_create_backfill_non_periodic_schedule_rejected(schedule, dag_kwargs, dag_maker, session) -> None:
     with dag_maker(schedule=schedule, **dag_kwargs) as dag:
         PythonOperator(task_id="hi", python_callable=print)
     session.commit()
@@ -1202,7 +1202,7 @@ def test_create_backfill_non_periodic_schedule_rejected(schedule, dag_kwargs, da
         ),
     ],
 )
-def test_do_dry_run_non_periodic_schedule_rejected(schedule, dag_kwargs, dag_maker, session):
+def test_do_dry_run_non_periodic_schedule_rejected(schedule, dag_kwargs, dag_maker, session) -> None:
     with dag_maker(schedule=schedule, **dag_kwargs) as dag:
         PythonOperator(task_id="hi", python_callable=print)
     session.commit()
@@ -1222,7 +1222,7 @@ def test_do_dry_run_non_periodic_schedule_rejected(schedule, dag_kwargs, dag_mak
         )
 
 
-def test_create_backfill_from_date_after_to_date_raises(dag_maker, session):
+def test_create_backfill_from_date_after_to_date_raises(dag_maker, session) -> None:
     with dag_maker(schedule="@daily") as dag:
         PythonOperator(task_id="hi", python_callable=print)
     session.commit()
@@ -1239,7 +1239,7 @@ def test_create_backfill_from_date_after_to_date_raises(dag_maker, session):
         )
 
 
-def test_create_backfill_partitioned_from_date_after_to_date_raises(dag_maker, session):
+def test_create_backfill_partitioned_from_date_after_to_date_raises(dag_maker, session) -> None:
     """Partitioned Dag + from_date > to_date raises InvalidBackfillDateRange."""
     with dag_maker(schedule=CronPartitionTimetable("0 0 * * *", timezone="Asia/Taipei")) as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -1258,7 +1258,7 @@ def test_create_backfill_partitioned_from_date_after_to_date_raises(dag_maker, s
 
 
 @pytest.mark.parametrize("reverse", [False, True])
-def test_backfill_partitioned_with_partition_window(reverse, dag_maker, session):
+def test_backfill_partitioned_with_partition_window(reverse, dag_maker, session) -> None:
     """Partitioned Dag: from/to window of 3 days produces 3 runs (auto-detected)."""
     with dag_maker(schedule=CronPartitionTimetable("0 0 * * *", timezone="Asia/Taipei")) as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -1289,7 +1289,7 @@ def test_backfill_partitioned_with_partition_window(reverse, dag_maker, session)
     assert partition_date_labels == expected
 
 
-def test_backfill_partitioned_at_cap_single_day(dag_maker, session):
+def test_backfill_partitioned_at_cap_single_day(dag_maker, session) -> None:
     """Partitioned Dag: from_date == to_date produces exactly one run (at-cap boundary, auto-detected)."""
     with dag_maker(schedule=CronPartitionTimetable("0 0 * * *", timezone="Asia/Taipei")) as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -1312,7 +1312,7 @@ def test_backfill_partitioned_at_cap_single_day(dag_maker, session):
     )
 
 
-def test_backfill_orm_from_to_synthesised(dag_maker, session):
+def test_backfill_orm_from_to_synthesised(dag_maker, session) -> None:
     """Partitioned Dag: Backfill.from_date / to_date match the provided from/to range."""
     with dag_maker(schedule=CronPartitionTimetable("0 0 * * *", timezone="Asia/Taipei")) as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -1337,7 +1337,7 @@ def test_backfill_orm_from_to_synthesised(dag_maker, session):
     assert br.to_date.date() == pde.date()
 
 
-def test_do_dry_run_with_partition_window(dag_maker, session):
+def test_do_dry_run_with_partition_window(dag_maker, session) -> None:
     """_do_dry_run with partitioned Dag returns infos within the from/to window (auto-detected)."""
     with dag_maker(schedule=CronPartitionTimetable("0 0 * * *", timezone="Asia/Taipei")) as dag:
         PythonOperator(task_id="hi", python_callable=print)
@@ -1358,7 +1358,7 @@ def test_do_dry_run_with_partition_window(dag_maker, session):
 
 
 @pytest.mark.db_test
-def test_create_backfill_partitioned_non_utc_boundary(dag_maker, session):
+def test_create_backfill_partitioned_non_utc_boundary(dag_maker, session) -> None:
     """
     Guard: the production backfill path supplies UTC-midnight bounds; the first
     partition-day must not be dropped even when the timetable timezone is UTC+8.
@@ -1409,7 +1409,7 @@ def test_create_backfill_partitioned_non_utc_boundary(dag_maker, session):
 
 
 @pytest.mark.db_test
-def test_create_backfill_partitioned_sub_day_window_not_widened(dag_maker, session):
+def test_create_backfill_partitioned_sub_day_window_not_widened(dag_maker, session) -> None:
     """
     Guard: a narrow hourly window must not be widened to a full day after the
     wall-clock localization fix.
@@ -1459,7 +1459,7 @@ def test_create_backfill_partitioned_sub_day_window_not_widened(dag_maker, sessi
 
 @pytest.mark.db_test
 @pytest.mark.parametrize("run_offset", [1, 2, -1, -2])
-def test_backfill_partitioned_nonzero_offset_full_window(run_offset, dag_maker, session):
+def test_backfill_partitioned_nonzero_offset_full_window(run_offset, dag_maker, session) -> None:
     """Non-zero run_offset: backfill returns exactly the requested partition window (no leaks, no gaps).
 
     Proves that direct partition-axis enumeration via timetable.iter_partition_dagrun_infos
@@ -1563,7 +1563,7 @@ def test_backfill_partitioned_nonzero_offset_at_cap_single_day(
 
 
 @pytest.mark.db_test
-def test_backfill_partitioned_offset_zero_behavior_unchanged(dag_maker, session):
+def test_backfill_partitioned_offset_zero_behavior_unchanged(dag_maker, session) -> None:
     """offset==0: direct partition-axis enumeration produces the same result as the previous implementation.
 
     Regression guard that ensures offset==0 results are unchanged after the refactor to
@@ -1595,7 +1595,7 @@ def test_backfill_partitioned_offset_zero_behavior_unchanged(dag_maker, session)
     assert partition_date_labels == ["2026-02-18", "2026-02-19", "2026-02-20"]
 
 
-def test_partitioned_backfill_reprocess_failed(dag_maker, session):
+def test_partitioned_backfill_reprocess_failed(dag_maker, session) -> None:
     """Partitioned backfill with reprocess_behavior=FAILED creates a new run, keeping the failed one.
 
     Unlike non-partitioned Dags (which clear and re-queue), partitioned backfills create a
@@ -1700,7 +1700,7 @@ def test_do_dry_run_empty_window_returns_empty_iterable(mock_get_info_list, dag_
     assert infos == []
 
 
-def test_create_backfill_real_empty_window_no_orphan(dag_maker, session):
+def test_create_backfill_real_empty_window_no_orphan(dag_maker, session) -> None:
     """_create_backfill with a real empty window raises NoBackfillRunsToCreate without leaving an orphan.
 
     Uses a weekly-Monday timetable; 2026-02-18 is a Wednesday so _get_info_list returns [] for real.
@@ -1747,7 +1747,7 @@ def test_create_backfill_real_empty_window_no_orphan(dag_maker, session):
     assert br is not None
 
 
-def test_handle_clear_run_preserves_partition_key(dag_maker, session):
+def test_handle_clear_run_preserves_partition_key(dag_maker, session) -> None:
     """BackfillDagRun created via the clear/reprocess path carries partition_key from info."""
 
     with dag_maker(schedule="@daily") as dag:
@@ -1803,6 +1803,6 @@ def test_handle_clear_run_preserves_partition_key(dag_maker, session):
 
 
 @pytest.mark.parametrize("member", [*ReprocessBehavior, *BackfillDagRunExceptionReason])
-def test_enum_str_is_value(member):
+def test_enum_str_is_value(member) -> None:
     # DB drivers may bind str-Enum members through str(); mysqlclient>=2.3.1 does.
     assert str(member) == member.value

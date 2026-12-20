@@ -188,13 +188,13 @@ class TestImpersonation(BaseImpersonationTest):
     def setup_class(cls):
         cls.dagbag = cls.get_dagbag(TEST_DAG_FOLDER)
 
-    def test_impersonation(self):
+    def test_impersonation(self) -> None:
         """
         Tests that impersonating a unix user works
         """
         self.run_dag("test_impersonation", "test_impersonated_user")
 
-    def test_no_impersonation(self):
+    def test_no_impersonation(self) -> None:
         """
         If default_impersonation=None, tests that the job is run
         as the current user (which will be a sudoer)
@@ -204,7 +204,7 @@ class TestImpersonation(BaseImpersonationTest):
             "test_superuser",
         )
 
-    def test_default_impersonation(self, monkeypatch):
+    def test_default_impersonation(self, monkeypatch) -> None:
         """
         If default_impersonation=TEST_USER, tests that the job defaults
         to running as TEST_USER for a test without 'run_as_user' set.
@@ -221,7 +221,7 @@ class TestImpersonationWithCustomPythonPath(BaseImpersonationTest):
         self.dagbag = self.get_dagbag(TEST_DAG_CORRUPTED_FOLDER)
         monkeypatch.undo()
 
-    def test_impersonation_custom(self, monkeypatch):
+    def test_impersonation_custom(self, monkeypatch) -> None:
         """
         Tests that impersonation using a unix user works with custom packages in PYTHONPATH.
         """

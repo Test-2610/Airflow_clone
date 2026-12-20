@@ -168,12 +168,12 @@ class TestCallback:
             ),
         ],
     )
-    def test_create_from_sdk_def(self, callback_def, expected_cb_instance):
+    def test_create_from_sdk_def(self, callback_def, expected_cb_instance) -> None:
         returned_cb = Callback.create_from_sdk_def(callback_def)
         assert isinstance(returned_cb, type(expected_cb_instance))
         assert returned_cb.data == expected_cb_instance.data
 
-    def test_create_from_sdk_def_unknown_type(self):
+    def test_create_from_sdk_def_unknown_type(self) -> None:
         """Test that unknown callback type raises ValueError"""
 
         class UnknownCallback:
@@ -184,7 +184,7 @@ class TestCallback:
         with pytest.raises(ValueError, match="Cannot handle Callback of type"):
             Callback.create_from_sdk_def(unknown_callback)
 
-    def test_get_metric_info(self):
+    def test_get_metric_info(self) -> None:
         ids = {
             DEADLINE_CONTEXT_KEY: {
                 "run_id": "r",
@@ -215,7 +215,7 @@ class TestCallback:
         ],
     )
     @pytest.mark.usefixtures("allow_tracked_kwarg")
-    def test_metric_tags_and_repr_show_kwargs_readably(self, encoded_interval):
+    def test_metric_tags_and_repr_show_kwargs_readably(self, encoded_interval) -> None:
         kwargs = {
             "interval": encoded_interval,
             "pair": {serde.CLASSNAME: "builtins.tuple", serde.VERSION: 1, serde.DATA: [1, 2]},
@@ -244,7 +244,7 @@ class TestCallback:
             pytest.param("an hour", "datetime.timedelta(an hour)", id="not-a-number"),
         ],
     )
-    def test_metric_tags_and_repr_fall_back_for_unusable_intervals(self, data, expected):
+    def test_metric_tags_and_repr_fall_back_for_unusable_intervals(self, data, expected) -> None:
         kwargs = {"interval": {serde.CLASSNAME: "datetime.timedelta", serde.VERSION: 2, serde.DATA: data}}
         callback = TriggererCallback(AsyncCallback(async_callback, kwargs=kwargs))
 
@@ -253,7 +253,7 @@ class TestCallback:
         assert tags["kwargs"] == json.dumps({"interval": expected})
         assert repr(callback) == f"{callback.data['path']}({ {'interval': expected} }) on a triggerer"
 
-    def test_get_metric_info_includes_queue(self):
+    def test_get_metric_info_includes_queue(self) -> None:
         """``queue`` is stored in ``self.data`` for a queued AsyncCallback, so it flows into metric tags."""
         queued_callback = AsyncCallback(async_callback, kwargs=TEST_CALLBACK_KWARGS, queue="custom-queue")
         callback = TriggererCallback(queued_callback, prefix="deadline_alerts", dag_id=TEST_DAG_ID)
@@ -262,7 +262,7 @@ class TestCallback:
 
         assert metric_info["tags"]["queue"] == "custom-queue"
 
-    def test_get_metric_info_dict_values_are_stringified(self):
+    def test_get_metric_info_dict_values_are_stringified(self) -> None:
         """
         Regression for ``TypeError: unhashable type: 'dict'`` raised by OpenTelemetry's
         ``_view_instrument_match`` when callback metric tags contain dict/list values.
@@ -295,7 +295,7 @@ class TestCallback:
             pytest.param(None, False, id="without_team"),
         ],
     )
-    def test_get_metric_info_includes_team_name(self, team_name, expect_tag):
+    def test_get_metric_info_includes_team_name(self, team_name, expect_tag) -> None:
         callback = TriggererCallback(TEST_ASYNC_CALLBACK, prefix="deadline_alerts", dag_id=TEST_DAG_ID)
         metric_info = callback.get_metric_info(CallbackState.SUCCESS, "0", team_name=team_name)
         if expect_tag:
@@ -305,7 +305,7 @@ class TestCallback:
 
 
 class TestTriggererCallback:
-    def test_polymorphic_serde(self, session):
+    def test_polymorphic_serde(self, session) -> None:
         """Test that TriggererCallback can be serialized and deserialized"""
         callback = TriggererCallback(TEST_ASYNC_CALLBACK)
         session.add(callback)
@@ -321,7 +321,7 @@ class TestTriggererCallback:
         assert retrieved.created_at is not None
         assert retrieved.trigger_id is None
 
-    def test_queue(self, session):
+    def test_queue(self, session) -> None:
         callback = TriggererCallback(TEST_ASYNC_CALLBACK)
         assert callback.state == CallbackState.SCHEDULED
         assert callback.trigger is None
@@ -334,7 +334,7 @@ class TestTriggererCallback:
         assert callback.state == CallbackState.QUEUED
         assert callback.trigger.used_by_ref == {"callback_id": str(callback.id)}
 
-    def test_queue_records_its_dag_on_the_trigger(self, session):
+    def test_queue_records_its_dag_on_the_trigger(self, session) -> None:
         callback = TriggererCallback(TEST_ASYNC_CALLBACK, dag_id=TEST_DAG_ID)
 
         callback.queue(session=session)
@@ -343,7 +343,7 @@ class TestTriggererCallback:
 
     @pytest.mark.usefixtures("allow_tracked_kwarg")
     @pytest.mark.parametrize("encoding", ["current", "legacy"])
-    def test_queue_leaves_kwargs_for_the_triggerer_to_decode(self, session, encoding):
+    def test_queue_leaves_kwargs_for_the_triggerer_to_decode(self, session, encoding) -> None:
         callback_def = _decode_callback_def(
             AsyncCallback(async_callback, kwargs=TEST_CALLBACK_KWARGS), ENCODED_CALLBACK_KWARGS[encoding]
         )
@@ -364,7 +364,7 @@ class TestTriggererCallback:
         assert trigger.callback_path == callback_def.path
         _assert_decoded(trigger.callback_kwargs)
 
-    def test_queue_populates_trigger_queue(self, session):
+    def test_queue_populates_trigger_queue(self, session) -> None:
         queued_callback = AsyncCallback(async_callback, kwargs=TEST_CALLBACK_KWARGS, queue="custom-queue")
         callback = TriggererCallback(queued_callback)
 
@@ -434,7 +434,7 @@ class TestTriggererCallback:
             pytest.param(TriggerEvent({PAYLOAD_STATUS_KEY: "unknown_state"}), False, id="unknown_event"),
         ],
     )
-    def test_handle_event(self, session, event, terminal_state):
+    def test_handle_event(self, session, event, terminal_state) -> None:
         callback = TriggererCallback(TEST_ASYNC_CALLBACK)
         callback.queue(session=session)
         callback.handle_event(event, session)
@@ -456,7 +456,7 @@ class TestTriggererCallback:
             pytest.param([1, "a"], '[1, "a"]', id="list"),
         ],
     )
-    def test_handle_event_stores_a_non_string_result_as_text(self, session, result, expected):
+    def test_handle_event_stores_a_non_string_result_as_text(self, session, result, expected) -> None:
         callback = TriggererCallback(TEST_ASYNC_CALLBACK)
         callback.queue(session=session)
         session.add(callback)
@@ -503,7 +503,7 @@ class TestTriggererCallback:
 
 
 class TestExecutorCallback:
-    def test_polymorphic_serde(self, session):
+    def test_polymorphic_serde(self, session) -> None:
         """Test that ExecutorCallback can be serialized and deserialized"""
         callback = ExecutorCallback(TEST_SYNC_CALLBACK, fetch_method=CallbackFetchMethod.IMPORT_PATH)
         session.add(callback)
@@ -519,7 +519,7 @@ class TestExecutorCallback:
         assert retrieved.created_at is not None
         assert retrieved.trigger_id is None
 
-    def test_queue(self, session):
+    def test_queue(self, session) -> None:
         callback = ExecutorCallback(TEST_SYNC_CALLBACK, fetch_method=CallbackFetchMethod.DAG_ATTRIBUTE)
         assert callback.state == CallbackState.SCHEDULED
 
@@ -528,7 +528,7 @@ class TestExecutorCallback:
 
     @pytest.mark.usefixtures("allow_tracked_kwarg")
     @pytest.mark.parametrize("encoding", ["current", "legacy"])
-    def test_workload_leaves_kwargs_for_the_callback_runner_to_decode(self, session, encoding):
+    def test_workload_leaves_kwargs_for_the_callback_runner_to_decode(self, session, encoding) -> None:
         callback_def = _decode_callback_def(
             SyncCallback(recording_sync_callback, kwargs=TEST_CALLBACK_KWARGS),
             ENCODED_CALLBACK_KWARGS[encoding],
@@ -559,7 +559,7 @@ class TestExecutorCallback:
         assert (success, error) == (True, None)
         _assert_decoded(received_sync_kwargs)
 
-    def test_kwargs_are_stored_encoded_with_their_encoding(self):
+    def test_kwargs_are_stored_encoded_with_their_encoding(self) -> None:
         callback = ExecutorCallback(
             SyncCallback(sync_callback, kwargs={"interval": timedelta(hours=1), "arg1": "value1"}),
             fetch_method=CallbackFetchMethod.IMPORT_PATH,
@@ -571,7 +571,7 @@ class TestExecutorCallback:
             CALLBACK_KWARGS_ENCODING_KEY not in callback.get_metric_info(CallbackState.SUCCESS, "ok")["tags"]
         )
 
-    def test_session_get_requires_uuid_not_str(self, session):
+    def test_session_get_requires_uuid_not_str(self, session) -> None:
         """Filtering the UUID id column with a plain str breaks on SQLite, so
         callers must wrap with ``UUID(...)`` before querying."""
         from uuid import UUID
@@ -587,7 +587,7 @@ class TestExecutorCallback:
 
 
 class TestDagProcessorCallback:
-    def test_polymorphic_serde(self, session):
+    def test_polymorphic_serde(self, session) -> None:
         callback_request = DagCallbackRequest(
             dag_id="test_start_date_scheduling",
             bundle_name="testing",
@@ -609,36 +609,36 @@ class TestDagProcessorCallback:
 
 
 class TestAcceptsContext:
-    def test_true_when_var_keyword_present(self):
+    def test_true_when_var_keyword_present(self) -> None:
         def func_with_var_keyword(**kwargs):
             pass
 
         assert accepts_context(func_with_var_keyword) is True
 
-    def test_true_when_context_param_present(self):
+    def test_true_when_context_param_present(self) -> None:
         def func_with_context(context, alert_type):
             pass
 
         assert accepts_context(func_with_context) is True
 
-    def test_false_when_no_context_or_var_keyword(self):
+    def test_false_when_no_context_or_var_keyword(self) -> None:
         def func_without_context(a, b):
             pass
 
         assert accepts_context(func_without_context) is False
 
-    def test_false_when_no_params(self):
+    def test_false_when_no_params(self) -> None:
         def func_no_params():
             pass
 
         assert accepts_context(func_no_params) is False
 
-    def test_true_for_uninspectable_callable(self):
+    def test_true_for_uninspectable_callable(self) -> None:
         with patch("airflow._shared.module_loading.inspect.signature", side_effect=ValueError):
             assert accepts_context(lambda: None) is True
 
 
 @pytest.mark.parametrize("member", [*CallbackType, *CallbackFetchMethod])
-def test_enum_str_is_value(member):
+def test_enum_str_is_value(member) -> None:
     # DB drivers may bind str-Enum members through str(); mysqlclient>=2.3.1 does.
     assert str(member) == member.value

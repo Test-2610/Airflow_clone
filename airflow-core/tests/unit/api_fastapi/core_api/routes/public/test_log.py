@@ -90,7 +90,7 @@ class TestTaskInstancesLog:
         session.commit()
         return history, current, previous_region, current_region
 
-    def test_external_link_uses_the_selected_archived_try(self, session):
+    def test_external_link_uses_the_selected_archived_try(self, session) -> None:
         history, current, previous_region, _ = self._place_tries_in_sibling_regions(session)
         with mock.patch(
             "airflow.api_fastapi.core_api.routes.public.log.TaskLogReader", autospec=True
@@ -134,7 +134,7 @@ class TestTaskInstancesLog:
             assert try_number == requested_try
 
     @pytest.mark.parametrize("selected_try", ["history", "current"])
-    def test_log_reads_the_execution_in_the_selected_region(self, session, selected_try):
+    def test_log_reads_the_execution_in_the_selected_region(self, session, selected_try) -> None:
         history, current, previous_region, current_region = self._place_tries_in_sibling_regions(session)
         current.try_number = 1
         session.commit()
@@ -258,7 +258,7 @@ class TestTaskInstancesLog:
         clear_db_runs()
 
     @pytest.mark.parametrize("try_number", [1, 2])
-    def test_should_respond_200_json(self, try_number):
+    def test_should_respond_200_json(self, try_number) -> None:
         key = self.app.state.secret_key
         serializer = URLSafeSerializer(key)
         token = serializer.dumps({"download_logs": False})
@@ -390,7 +390,7 @@ class TestTaskInstancesLog:
         assert log_content in resp_content
 
     @pytest.mark.parametrize("try_number", [1, 2])
-    def test_get_logs_response_with_ti_equal_to_none(self, try_number):
+    def test_get_logs_response_with_ti_equal_to_none(self, try_number) -> None:
         key = self.app.state.secret_key
         serializer = URLSafeSerializer(key)
         token = serializer.dumps({"download_logs": True})
@@ -403,7 +403,7 @@ class TestTaskInstancesLog:
         assert response.json() == {"detail": "TaskInstance not found"}
 
     @pytest.mark.parametrize("try_number", [1, 2])
-    def test_get_logs_with_metadata_as_download_large_file(self, try_number):
+    def test_get_logs_with_metadata_as_download_large_file(self, try_number) -> None:
         from airflow.utils.log.file_task_handler import StructuredLogMessage
 
         with mock.patch("airflow.utils.log.file_task_handler.FileTaskHandler.read") as read_mock:
@@ -435,7 +435,7 @@ class TestTaskInstancesLog:
 
     @pytest.mark.parametrize("try_number", [1, 2])
     @mock.patch("airflow.api_fastapi.core_api.routes.public.log.TaskLogReader")
-    def test_get_logs_for_handler_without_read_method(self, mock_log_reader, try_number):
+    def test_get_logs_for_handler_without_read_method(self, mock_log_reader, try_number) -> None:
         type(mock_log_reader.return_value).supports_read = PropertyMock(return_value=False)
 
         key = self.app.state.secret_key
@@ -452,7 +452,7 @@ class TestTaskInstancesLog:
         assert "Task log handler does not support read logs." in response.content.decode("utf-8")
 
     @mock.patch("airflow.api_fastapi.core_api.routes.public.log.TaskLogReader", autospec=True)
-    def test_get_logs_resolves_task_for_unversioned_run(self, mock_log_reader, session):
+    def test_get_logs_resolves_task_for_unversioned_run(self, mock_log_reader, session) -> None:
         reader = mock_log_reader.return_value
         reader.supports_read = True
         reader.read_log_chunks.return_value = (iter([]), {"end_of_log": True})
@@ -472,7 +472,7 @@ class TestTaskInstancesLog:
         assert response.status_code == 200, response.json()
         assert reader.read_log_chunks.call_args.args[0].task.task_id == self.TASK_ID
 
-    def test_bad_signature_raises(self):
+    def test_bad_signature_raises(self) -> None:
         token = {"download_logs": False}
 
         response = self.client.get(
@@ -483,21 +483,21 @@ class TestTaskInstancesLog:
         # assert response.status_code == 400
         assert response.json() == {"detail": "Bad Signature. Please use only the tokens provided by the API."}
 
-    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client):
+    def test_should_raises_401_unauthenticated(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get(
             f"/dags/{self.DAG_ID}/dagRuns/{self.RUN_ID}/taskInstances/{self.TASK_ID}/logs/1",
             headers={"Accept": "application/json"},
         )
         assert response.status_code == 401
 
-    def test_should_raises_403_unauthorized(self, unauthorized_test_client):
+    def test_should_raises_403_unauthorized(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get(
             f"/dags/{self.DAG_ID}/dagRuns/{self.RUN_ID}/taskInstances/{self.TASK_ID}/logs/1",
             headers={"Accept": "application/json"},
         )
         assert response.status_code == 403
 
-    def test_raises_404_for_invalid_dag_run_id(self):
+    def test_raises_404_for_invalid_dag_run_id(self) -> None:
         response = self.client.get(
             f"/dags/{self.DAG_ID}/dagRuns/NO_DAG_RUN/"  # invalid run_id
             f"taskInstances/{self.TASK_ID}/logs/1?",
@@ -506,7 +506,7 @@ class TestTaskInstancesLog:
         assert response.status_code == 404
         assert response.json() == {"detail": "TaskInstance not found"}
 
-    def test_should_raise_404_when_missing_map_index_param_for_mapped_task(self):
+    def test_should_raise_404_when_missing_map_index_param_for_mapped_task(self) -> None:
         key = self.app.state.secret_key
         serializer = URLSafeSerializer(key)
         token = serializer.dumps({"download_logs": True})
@@ -519,7 +519,7 @@ class TestTaskInstancesLog:
         assert response.status_code == 404
         assert response.json()["detail"] == "Task instance not found for selected coordinates"
 
-    def test_should_raise_404_when_filtering_on_map_index_for_unmapped_task(self):
+    def test_should_raise_404_when_filtering_on_map_index_for_unmapped_task(self) -> None:
         key = self.app.state.secret_key
         serializer = URLSafeSerializer(key)
         token = serializer.dumps({"download_logs": True})

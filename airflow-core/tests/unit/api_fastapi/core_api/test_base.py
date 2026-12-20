@@ -52,46 +52,46 @@ ModelWithFieldAttributesPartial = make_partial_model(ModelWithFieldAttributes)
 
 
 class TestMakePartialModel:
-    def test_all_fields_become_optional(self):
+    def test_all_fields_become_optional(self) -> None:
         instance = SampleModelPartial()
         assert instance.name is None
         assert instance.age is None
         assert instance.email is None
 
-    def test_partial_model_accepts_subset_of_fields(self):
+    def test_partial_model_accepts_subset_of_fields(self) -> None:
         instance = SampleModelPartial(name="Alice")
         assert instance.name == "Alice"
         assert instance.age is None
 
-    def test_full_model_still_requires_fields(self):
+    def test_full_model_still_requires_fields(self) -> None:
         with pytest.raises(ValidationError):
             SampleModel(email="test@example.com")
 
-    def test_validators_are_preserved(self):
+    def test_validators_are_preserved(self) -> None:
         with pytest.raises(ValidationError, match="name must not be empty"):
             SampleModelPartial(name="   ")
 
-    def test_field_metadata_preserved(self):
+    def test_field_metadata_preserved(self) -> None:
         with pytest.raises(ValidationError):
             SampleModelPartial(name="x" * 51)
 
-    def test_extra_forbid_preserved(self):
+    def test_extra_forbid_preserved(self) -> None:
         with pytest.raises(ValidationError):
             SampleModelPartial(unknown_field="test")
 
-    def test_already_optional_fields_stay_optional(self):
+    def test_already_optional_fields_stay_optional(self) -> None:
         instance = SampleModelPartial(email="test@example.com")
         assert instance.email == "test@example.com"
         assert instance.name is None
 
-    def test_partial_model_name(self):
+    def test_partial_model_name(self) -> None:
         assert SampleModelPartial.__name__ == "SampleModelPartial"
 
-    def test_field_alias_preserved(self):
+    def test_field_alias_preserved(self) -> None:
         instance = ModelWithFieldAttributesPartial(user_name="Alice")
         assert instance.name == "Alice"
 
-    def test_field_title_and_description_preserved(self):
+    def test_field_title_and_description_preserved(self) -> None:
         name_field = ModelWithFieldAttributesPartial.model_fields["name"]
         assert name_field.alias == "user_name"
         assert name_field.title == "User Name"
@@ -101,7 +101,7 @@ class TestMakePartialModel:
         assert age_field.title == "Age"
         assert age_field.description == "Age in years"
 
-    def test_field_ge_le_constraints_preserved(self):
+    def test_field_ge_le_constraints_preserved(self) -> None:
         with pytest.raises(ValidationError):
             ModelWithFieldAttributesPartial(age=-1)
         with pytest.raises(ValidationError):

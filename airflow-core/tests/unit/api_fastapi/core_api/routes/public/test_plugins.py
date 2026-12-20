@@ -89,7 +89,7 @@ class TestGetPlugins:
         assert body["total_entries"] == expected_total_entries
         assert [plugin["name"] for plugin in body["plugins"]] == expected_names
 
-    def test_external_views_model_validator(self, test_client):
+    def test_external_views_model_validator(self, test_client) -> None:
         with assert_queries_count(2):
             response = test_client.get("plugins")
         body = response.json()
@@ -154,22 +154,22 @@ class TestGetPlugins:
 
         assert test_plugin["external_views"] == expected_views
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/plugins")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/plugins")
         assert response.status_code == 403
 
-    def test_applies_to_defaults_to_none_when_omitted(self):
+    def test_applies_to_defaults_to_none_when_omitted(self) -> None:
         from airflow.api_fastapi.core_api.datamodels.plugins import ExternalViewResponse
 
         view = ExternalViewResponse(name="No Filter", href="https://example.com/")
 
         assert view.applies_to is None
 
-    def test_applies_to_accepts_any_field_path(self):
+    def test_applies_to_accepts_any_field_path(self) -> None:
         from airflow.api_fastapi.core_api.datamodels.plugins import ExternalViewResponse
 
         view = ExternalViewResponse(
@@ -190,7 +190,7 @@ class TestGetPlugins:
             "state": ["failed", "upstream_failed"],
         }
 
-    def test_applies_to_rejects_non_list_values(self):
+    def test_applies_to_rejects_non_list_values(self) -> None:
         from pydantic import ValidationError
 
         from airflow.api_fastapi.core_api.datamodels.plugins import ExternalViewResponse
@@ -202,7 +202,7 @@ class TestGetPlugins:
                 applies_to={"state": "failed"},
             )
 
-    def test_ui_actions_schema_stays_discriminated_on_action_type(self):
+    def test_ui_actions_schema_stays_discriminated_on_action_type(self) -> None:
         """The UI and the generated ctl client both dispatch on ``action_type``.
 
         Losing the discriminator in a refactor would still serialize, so nothing else fails.
@@ -217,7 +217,7 @@ class TestGetPlugins:
         assert set(variants["discriminator"]["mapping"]) == {"link", "react"}
         assert len(variants.get("oneOf") or variants.get("anyOf") or []) == 2
 
-    def test_ui_actions_are_served_and_one_bad_action_does_not_drop_the_plugin(self, test_client):
+    def test_ui_actions_are_served_and_one_bad_action_does_not_drop_the_plugin(self, test_client) -> None:
         """A rejected action must cost the plugin that action and nothing else."""
 
         class ActionsPlugin(AirflowPlugin):
@@ -297,7 +297,7 @@ class TestGetPluginImportErrors:
         "airflow.plugins_manager.get_import_errors",
         new=lambda: {"plugins/test_plugin.py": "something went wrong"},
     )
-    def test_should_respond_200(self, test_client, session):
+    def test_should_respond_200(self, test_client, session) -> None:
         with assert_queries_count(2):
             response = test_client.get("/plugins/importErrors")
         assert response.status_code == 200
@@ -313,11 +313,11 @@ class TestGetPluginImportErrors:
             "total_entries": 1,
         }
 
-    def test_should_response_401(self, unauthenticated_test_client):
+    def test_should_response_401(self, unauthenticated_test_client) -> None:
         response = unauthenticated_test_client.get("/plugins/importErrors")
         assert response.status_code == 401
 
-    def test_should_response_403(self, unauthorized_test_client):
+    def test_should_response_403(self, unauthorized_test_client) -> None:
         response = unauthorized_test_client.get("/plugins/importErrors")
         assert response.status_code == 403
 
@@ -340,7 +340,7 @@ class _TeamBPlugin(AirflowPlugin):
 class TestGetPluginsTeamFiltering:
     _plugins = [_GlobalPlugin(), _TeamAPlugin(), _TeamBPlugin()]
 
-    def test_no_filtering_when_multi_team_disabled(self, test_client):
+    def test_no_filtering_when_multi_team_disabled(self, test_client) -> None:
         """With multi_team off, all plugins are returned regardless of team_name."""
         with mock_plugin_manager(plugins=self._plugins):
             response = test_client.get("/plugins")
@@ -351,7 +351,7 @@ class TestGetPluginsTeamFiltering:
 
     @conf_vars({("core", "multi_team"): "True"})
     @mock.patch("airflow.api_fastapi.core_api.routes.public.plugins.get_auth_manager")
-    def test_filters_to_authorized_teams_and_global(self, mock_get_auth_manager, test_client):
+    def test_filters_to_authorized_teams_and_global(self, mock_get_auth_manager, test_client) -> None:
         """A user authorized for team_a sees global + team_a plugins, but not team_b."""
         mock_get_auth_manager.return_value.get_authorized_teams.return_value = {"team_a"}
 
@@ -366,7 +366,7 @@ class TestGetPluginsTeamFiltering:
 
     @conf_vars({("core", "multi_team"): "True"})
     @mock.patch("airflow.api_fastapi.core_api.routes.public.plugins.get_auth_manager")
-    def test_user_with_no_teams_sees_only_global(self, mock_get_auth_manager, test_client):
+    def test_user_with_no_teams_sees_only_global(self, mock_get_auth_manager, test_client) -> None:
         mock_get_auth_manager.return_value.get_authorized_teams.return_value = set()
 
         with mock_plugin_manager(plugins=self._plugins):
@@ -380,7 +380,7 @@ class TestGetPluginsTeamFiltering:
 
     @conf_vars({("core", "multi_team"): "True"})
     @mock.patch("airflow.api_fastapi.core_api.routes.public.plugins.get_auth_manager")
-    def test_team_name_present_in_response(self, mock_get_auth_manager, test_client):
+    def test_team_name_present_in_response(self, mock_get_auth_manager, test_client) -> None:
         mock_get_auth_manager.return_value.get_authorized_teams.return_value = {"team_a"}
 
         with mock_plugin_manager(plugins=self._plugins):
@@ -443,7 +443,7 @@ class TestGetPluginsUIViewTeamFiltering:
 
     @conf_vars({("core", "multi_team"): "True"})
     @mock.patch("airflow.api_fastapi.core_api.routes.public.plugins.get_auth_manager")
-    def test_views_and_apps_scoped_to_authorized_teams(self, mock_get_auth_manager, test_client):
+    def test_views_and_apps_scoped_to_authorized_teams(self, mock_get_auth_manager, test_client) -> None:
         """A team_a user sees global + team_a views/apps, but never team_b's."""
         mock_get_auth_manager.return_value.get_authorized_teams.return_value = {"team_a"}
 
@@ -476,7 +476,7 @@ class TestGetPluginsUIViewTeamFiltering:
         assert self._view_routes(plugins) == {"global_view_plugin_view"}
         assert self._app_routes(plugins) == {"global_view_plugin_app"}
 
-    def test_no_view_filtering_when_multi_team_disabled(self, test_client):
+    def test_no_view_filtering_when_multi_team_disabled(self, test_client) -> None:
         """With multi_team off, every plugin's views/apps are returned."""
         with mock_plugin_manager(plugins=self._plugins()):
             response = test_client.get("/plugins")

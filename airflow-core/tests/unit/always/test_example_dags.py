@@ -198,7 +198,7 @@ def patch_get_dagbag_import_timeout():
 @skip_if_force_lowest_dependencies_marker
 @pytest.mark.db_test
 @pytest.mark.parametrize("example", example_not_excluded_dags())
-def test_should_be_importable(example: str, patch_get_dagbag_import_timeout):
+def test_should_be_importable(example: str, patch_get_dagbag_import_timeout) -> None:
     dagbag = DagBag(
         dag_folder=example,
     )
@@ -215,7 +215,7 @@ def test_should_be_importable(example: str, patch_get_dagbag_import_timeout):
 @skip_if_force_lowest_dependencies_marker
 @pytest.mark.db_test
 @pytest.mark.parametrize("example", example_not_excluded_dags(xfail_db_exception=True))
-def test_should_not_do_database_queries(example: str, patch_get_dagbag_import_timeout):
+def test_should_not_do_database_queries(example: str, patch_get_dagbag_import_timeout) -> None:
     with assert_queries_count(1, stacklevel_from_module=example.rsplit(os.sep, 1)[-1]):
         DagBag(
             dag_folder=example,
@@ -224,7 +224,7 @@ def test_should_not_do_database_queries(example: str, patch_get_dagbag_import_ti
 
 @pytest.mark.db_test
 @pytest.mark.parametrize("example", example_not_excluded_dags(xfail_db_exception=True))
-def test_should_not_run_hook_connections(example: str, patch_get_dagbag_import_timeout):
+def test_should_not_run_hook_connections(example: str, patch_get_dagbag_import_timeout) -> None:
     # Example dags should never run BaseHook.get_connection() class method when parsed
     with patch.object(BaseHook, "get_connection") as mock_get_connection:
         mock_get_connection.return_value = Connection()

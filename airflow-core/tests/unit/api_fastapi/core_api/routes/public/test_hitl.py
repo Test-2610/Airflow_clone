@@ -111,7 +111,7 @@ def _assert_selected_iteration(data, name, ti):
 
 
 @pytest.mark.parametrize("selected", ["original", "rerun"])
-def test_hitl_get_selects_loop_iteration(test_client, dag_maker, session, selected):
+def test_hitl_get_selects_loop_iteration(test_client, dag_maker, session, selected) -> None:
     run, passes = _create_loop_iterations(dag_maker, session)
     url = f"/dags/{run.dag_id}/dagRuns/{run.run_id}/taskInstances/body.work/-1/hitlDetails"
 
@@ -122,7 +122,7 @@ def test_hitl_get_selects_loop_iteration(test_client, dag_maker, session, select
 
 
 @pytest.mark.parametrize("selected", ["original", "rerun"])
-def test_hitl_history_selects_loop_iteration(test_client, dag_maker, session, selected):
+def test_hitl_history_selects_loop_iteration(test_client, dag_maker, session, selected) -> None:
     run, passes = _create_loop_iterations(dag_maker, session)
     for ti in passes.values():
         ti.state = TaskInstanceState.SUCCESS
@@ -136,7 +136,7 @@ def test_hitl_history_selects_loop_iteration(test_client, dag_maker, session, se
     _assert_selected_iteration(response.json(), selected, passes[selected])
 
 
-def test_hitl_list_reports_every_loop_iteration(test_client, dag_maker, session):
+def test_hitl_list_reports_every_loop_iteration(test_client, dag_maker, session) -> None:
     run, passes = _create_loop_iterations(dag_maker, session)
 
     response = test_client.get(
@@ -166,7 +166,7 @@ def test_hitl_list_selects_loop_iteration_by_region(test_client, dag_maker, sess
     _assert_selected_iteration(data["hitl_details"][0], "original", passes["original"])
 
 
-def test_hitl_list_rejects_region_index_without_region_id(test_client, dag_maker, session):
+def test_hitl_list_rejects_region_index_without_region_id(test_client, dag_maker, session) -> None:
     run, _ = _create_loop_iterations(dag_maker, session)
 
     response = test_client.get(
@@ -178,7 +178,7 @@ def test_hitl_list_rejects_region_index_without_region_id(test_client, dag_maker
 
 
 @pytest.mark.parametrize(("selected", "other"), [("original", "rerun"), ("rerun", "original")])
-def test_hitl_respond_selects_loop_iteration(test_client, dag_maker, session, selected, other):
+def test_hitl_respond_selects_loop_iteration(test_client, dag_maker, session, selected, other) -> None:
     run, passes = _create_loop_iterations(dag_maker, session)
     url = f"/dags/{run.dag_id}/dagRuns/{run.run_id}/taskInstances/body.work/-1/hitlDetails"
 
