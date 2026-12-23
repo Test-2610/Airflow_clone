@@ -62,12 +62,15 @@ def find_cycle(source: str) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path, help="JSON file mapping each task to its upstream IDs")
+    parser.add_argument("--quiet", action="store_true", help="Suppress stdout while preserving exit codes")
     args = parser.parse_args(argv)
     try:
         cycle = find_cycle(args.path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
         print(f"{args.path}: {error}", file=sys.stderr)
         return 2
+    if args.quiet:
+        return 0
     if cycle:
         print("Cycle detected: " + " -> ".join(cycle))
         return 1
