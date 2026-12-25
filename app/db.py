@@ -7,3 +7,4 @@ def find_user(email):
 
 def normalize_email(email):
     return email.strip().lower()
+# Emails are normalized before lookup.
